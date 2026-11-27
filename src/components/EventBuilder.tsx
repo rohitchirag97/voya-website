@@ -257,8 +257,10 @@ export function EventPartBuilder({
                   <input aria-label="From rank" inputMode="numeric" value={prize.from} onChange={(e) => setPrize(i, { from: Math.max(1, num(e.target.value)), to: Math.max(prize.to, num(e.target.value)) })} className={`${input} w-16`} />
                   to
                   <input aria-label="To rank" inputMode="numeric" value={prize.to} onChange={(e) => setPrize(i, { to: Math.max(prize.from, num(e.target.value)) })} className={`${input} w-16`} />
-                  <span className="ml-2">needs at least</span>
-                  <input aria-label="Minimum score to win" inputMode="numeric" value={prize.min ?? ""} onChange={(e) => setPrize(i, { min: num(e.target.value) })} placeholder="min" className={`${input} w-28`} />
+                  <label className="ml-2 flex items-center gap-2">
+                    Reward threshold
+                    <input aria-label="Reward threshold: minimum score to win this prize" inputMode="numeric" value={prize.min ?? ""} onChange={(e) => setPrize(i, { min: num(e.target.value) })} placeholder="e.g. 1000" className={`${input} w-28`} />
+                  </label>
                   <button type="button" onClick={() => setPrizes(prizes.filter((_, j) => j !== i))} className="ml-auto text-xs font-semibold text-muted hover:text-danger">
                     Remove prize
                   </button>
@@ -307,7 +309,7 @@ export function EventPartBuilder({
               + Add a prize for more ranks
             </button>
           )}
-          {kind === "board" && <p className="text-xs text-muted">Each prize needs a minimum score: a rank below it wins nothing. It&apos;s shown on the event&apos;s Rules page.</p>}
+          {kind === "board" && <p className="text-xs text-muted">Reward threshold: the minimum score a rank needs to win its prize (below it, that prize isn&apos;t given). Users see it under &quot;Event Rule&quot; as &quot;TOP 1 ≥ 1,000 coins&quot;.</p>}
         </section>
       )}
 
