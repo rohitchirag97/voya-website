@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { supportEmail } from "@/components/Legal";
 
 // Public landing page. Fully static: no session, no client JS.
 const androidUrl = process.env.NEXT_PUBLIC_ANDROID_URL;
-const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
 
 export default function Home() {
   return (
@@ -42,7 +42,6 @@ function Hero() {
           <a href="#features" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Features</a>
           <a href="#safety" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Safety</a>
           <Link href="/salary" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Host salary</Link>
-          <Link href="/login" className="rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">Seller &amp; staff sign in</Link>
         </div>
       </nav>
 
@@ -201,9 +200,13 @@ function Footer() {
     <footer className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <Logo />
       <div className="flex flex-wrap gap-x-6 gap-y-2">
-        {supportEmail && <a href={`mailto:${supportEmail}`} className="hover:text-ink">{supportEmail}</a>}
+        <a href={`mailto:${supportEmail}`} className="hover:text-ink">{supportEmail}</a>
         <Link href="/salary" className="hover:text-ink">Host salary levels</Link>
-        <Link href="/login" className="hover:text-ink">Seller &amp; staff sign in</Link>
+        <Link href="/privacy" className="hover:text-ink">Privacy</Link>
+        <Link href="/terms" className="hover:text-ink">Terms</Link>
+        <Link href="/refund" className="hover:text-ink">Refunds</Link>
+        <Link href="/delete-account" className="hover:text-ink">Delete account</Link>
+        <Link href="/child-safety" className="hover:text-ink">Child safety</Link>
         <span>© {new Date().getFullYear()} VoyaLive</span>
       </div>
     </footer>
