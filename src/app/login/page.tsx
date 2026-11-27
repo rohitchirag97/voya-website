@@ -46,7 +46,6 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
                 <p className="text-sm">
                   Code sent to <b>{phone}</b>
                 </p>
-                {sp.dev && <p className="rounded-lg bg-surface-high px-3 py-2 text-sm">Test server code: <b className="font-mono">{first(sp.dev)}</b></p>}
                 <label className="block text-sm font-semibold">
                   6-digit code
                   <input name="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoFocus autoComplete="one-time-code" className={`${input} mt-1.5 w-full font-mono tracking-[0.4em]`} />

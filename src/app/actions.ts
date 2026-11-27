@@ -64,8 +64,8 @@ export async function requestOtp(f: FormData) {
   const phone = str(f, "phone").replace(/[\s-]/g, "");
   let to: string;
   try {
-    const r = await api<{ devCode?: string }>("POST", "/auth/otp/request", { phone });
-    to = `/login?phone=${encodeURIComponent(phone)}${r.devCode ? `&dev=${r.devCode}` : ""}`;
+    await api("POST", "/auth/otp/request", { phone });
+    to = `/login?phone=${encodeURIComponent(phone)}`;
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     to = `/login?error=${encodeURIComponent(e.message)}`;
