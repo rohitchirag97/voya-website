@@ -122,6 +122,15 @@ export async function setSpecialId(f: FormData) {
   });
 }
 
+// Staff only. Empty officialId gives them a regular 9-digit ID again.
+export async function setOfficialId(f: FormData) {
+  const raw = str(f, "officialId");
+  await run(backTo(f, "/admin"), async () => {
+    const r = await api<{ publicId: number }>("POST", `/admin/users/${str(f, "userId")}/official-id`, { officialId: raw ? Number(raw) : null });
+    return raw ? `Official ID ${r.publicId} given` : `Back to a 9-digit ID: ${r.publicId}`;
+  });
+}
+
 const BAN_LABEL: Record<string, string> = { "24h": "24 hours", "3d": "3 days", "7d": "7 days", "1m": "1 month", "1y": "1 year", life: "life" };
 
 // Ban for a while or for good; they're signed out at once and see the reason and end time when they try to sign in.

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, mintCoins, setSpecialId, setStaffRole, unbanUser } from "../../actions";
+import { banUser, decideSeller, mintCoins, setOfficialId, setSpecialId, setStaffRole, unbanUser } from "../../actions";
 
 type AdminUser = {
   userId: string;
@@ -124,6 +124,28 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                       <Hidden name="back" value={back} />
                       <Hidden name="specialId" value="" />
                       <button className={`${danger} h-8 px-3 text-xs`}>Remove special ID {u.specialId}</button>
+                    </form>
+                  )}
+                  {u.staffRole && (
+                    <form action={setOfficialId}>
+                      <Hidden name="userId" value={u.userId} />
+                      <Hidden name="back" value={back} />
+                      <label className="block text-xs font-semibold text-muted">
+                        Official ID (3 digits, staff only)
+                        <div className="mt-1.5 flex gap-2">
+                          <input name="officialId" defaultValue={u.publicId < 1000 ? u.publicId : ""} required pattern="[1-9][0-9]{2}" maxLength={3} inputMode="numeric" placeholder="e.g. 111 or 999" className={`${input} w-full`} />
+                          <button className={ghost}>{u.publicId < 1000 ? "Change" : "Give"}</button>
+                        </div>
+                      </label>
+                      <p className="mt-1 text-xs text-muted">Shown as a plain “ID 111”, not the gold Special ID. The old ID stops working.</p>
+                    </form>
+                  )}
+                  {u.publicId < 1000 && (
+                    <form action={setOfficialId}>
+                      <Hidden name="userId" value={u.userId} />
+                      <Hidden name="back" value={back} />
+                      <Hidden name="officialId" value="" />
+                      <button className={`${danger} h-8 px-3 text-xs`}>Back to a 9-digit ID</button>
                     </form>
                   )}
                 </div>
