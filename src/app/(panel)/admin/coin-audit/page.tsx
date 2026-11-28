@@ -6,9 +6,10 @@ import { api, ApiError, can, requireMe } from "@/lib/api";
 type Row = { txnId: string; id: number; at: string; userId: string; publicId: number; displayName: string | null; type: string; amount: number; balanceAfter: number | null; reference: string };
 type Total = { type: string; count: number; coinsIn: number; coinsOut: number };
 type Book = { mismatched: number; balances: number; ledger: number };
-type Ledger = { rows: Row[]; nextBefore: number | null; totals: Total[]; check: { wallets: Book; sellers: Book } };
+type Ledger = { rows: Row[]; nextBefore: number | null; totals: Total[]; check: { wallets: Book; sellers: Book; diamonds: Book } };
 
-const BOOKS = { wallet: "User wallets", seller: "Coin-seller wallets" } as const;
+const BOOKS = { wallet: "User wallets", seller: "Coin-seller wallets", diamond: "Diamonds (gifts received)" } as const;
+const CARDS = { wallets: ["User wallets", "coins"], sellers: ["Coin-seller wallets", "coins"], diamonds: ["Diamonds from gifts", "diamonds"] } as const;
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const tone = (n: number) => (n > 0 ? "text-success" : n < 0 ? "text-danger" : "");
 
@@ -20,7 +21,7 @@ export default async function CoinAudit({ searchParams }: PageProps<"/admin/coin
   if (!can(me, "coins.audit")) redirect("/dashboard");
   const sp = await searchParams;
   const f = {
-    book: first(sp.book) === "seller" ? "seller" : "wallet",
+    book: first(sp.book) === "seller" ? "seller" : first(sp.book) === "diamond" ? "diamond" : "wallet",
     user: first(sp.user).trim(),
     type: first(sp.type).trim(),
     from: isDate(first(sp.from)) ? first(sp.from) : "",
@@ -43,21 +44,22 @@ export default async function CoinAudit({ searchParams }: PageProps<"/admin/coin
         <h1 className="text-2xl font-extrabold">Coin audit</h1>
         <p className="mt-1 text-sm text-muted">
           Every coin movement, with its transaction ID, time, wallet, amount and balance after. The database refuses any balance change without a row here, and rows can&apos;t be edited or deleted: a mistake is fixed with a correcting row.
+          A gift takes coins from the sender (GIFT_DEBIT under User wallets) and gives the receiver diamonds (GIFT_RECEIVED under Diamonds); both rows name the other person.
         </p>
       </div>
 
       {data && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {(["wallets", "sellers"] as const).map((k) => {
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(["wallets", "sellers", "diamonds"] as const).map((k) => {
             const b = data!.check[k];
             const ok = b.mismatched === 0 && b.balances === b.ledger;
             return (
               <section key={k} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm text-muted">{k === "wallets" ? BOOKS.wallet : BOOKS.seller}</p>
+                  <p className="text-sm text-muted">{CARDS[k][0]}</p>
                   <Pill tone={ok ? "success" : "danger"}>{ok ? "Books balance" : `${b.mismatched} wallet(s) don't match`}</Pill>
                 </div>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums">{fmt(b.balances)} coins</p>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums">{fmt(b.balances)} {CARDS[k][1]}</p>
                 <p className="text-sm text-muted tabular-nums">Ledger adds up to {fmt(b.ledger)}</p>
               </section>
             );

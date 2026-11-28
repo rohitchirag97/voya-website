@@ -3,6 +3,7 @@ import { can, type Me } from "./api";
 // Every panel menu, the access switch it needs (server lib/permissions.ts), and its sidebar group. A staff member sees
 // only the menus their role allows; the dashboard sends them to the first one.
 export const MENUS = [
+  { group: "Overview", href: "/admin/analytics", label: "Analytics", icon: "chart", perm: "analytics.view" },
   { group: "People", href: "/admin", label: "Users", icon: "users", perm: "users.view" },
   { group: "People", href: "/admin/roles", label: "Roles", icon: "shield", perm: "roles.assign" },
   { group: "People", href: "/admin/agencies", label: "Agencies", icon: "agency", perm: "agencies.manage" },
