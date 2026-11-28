@@ -38,7 +38,7 @@ export default async function Svip({ searchParams }: PageProps<"/admin/svip">) {
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 
-      <Card title="Tier animations" hint="Empty: that tier doesn't have this design. SVGA (up to 15 MB) or a PNG/WebP picture (up to 2 MB, shown still).">
+      <Card title="Tier animations" hint="Empty: that tier doesn't have this design. SVGA (up to 25 MB) or a PNG/WebP picture (up to 2 MB, shown still).">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>

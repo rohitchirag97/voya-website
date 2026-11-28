@@ -129,7 +129,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
             <Field label="Icon in the gift box: PNG or WebP (max 1 MB)">
               <input name="icon" type="file" required accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
             </Field>
-            <Field label="Effect when sent: SVGA, PNG or WebP (max 15 MB)">
+            <Field label="Effect when sent: SVGA, PNG or WebP (max 25 MB)">
               <input name="effect" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
             </Field>
             <div className="flex items-end">

@@ -137,7 +137,7 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
       )}
       <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
         <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
-        <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 15 MB.</span>
+        <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 25 MB.</span>
       </Field>
       <div className="flex flex-wrap items-center gap-4 text-sm font-semibold sm:col-span-2">
         <label className="flex items-center gap-2">
