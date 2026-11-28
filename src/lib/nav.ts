@@ -17,6 +17,7 @@ export const MENUS = [
   { group: "App content", href: "/admin/splash", label: "Splash screens", icon: "megaphone", perm: "splash.manage" },
   { group: "App content", href: "/admin/features", label: "Feature switches", icon: "toggle", perm: "features.manage" },
   { group: "Money", href: "/admin/game-profit", label: "Game profit", icon: "wallet", perm: "games.profit" },
+  { group: "Money", href: "/admin/purchases", label: "Purchases", icon: "wallet", perm: "purchases.view" },
   { group: "Money", href: "/admin/coin-audit", label: "Coin audit", icon: "coins", perm: "coins.audit" },
   { group: "Money", href: "/admin/salaries", label: "Salaries", icon: "salary", perm: "salaries.pay" },
   { group: "Money", href: "/admin/withdrawals", label: "Withdrawals", icon: "withdraw", perm: "withdrawals.decide" },
