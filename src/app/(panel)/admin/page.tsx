@@ -114,17 +114,20 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                     <label className="block text-xs font-semibold text-muted">
                       Special ID (4–6 letters or numbers)
                       <div className="mt-1.5 flex gap-2">
-                        <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" className={`${input} w-full uppercase`} />
-                        {/* The badge's colour in the app. */}
-                        <select name="style" defaultValue={u.specialIdStyle ?? "purple"} aria-label="Special ID design" className={`${input} w-40`}>
-                          <option value="blue">🔵 Diamond Blue</option>
-                          <option value="purple">🟣 Purple</option>
-                          <option value="black">⚫ Black</option>
-                          <option value="red">🔴 Red</option>
-                          <option value="green">🟢 Green</option>
-                        </select>
+                        <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" className={`${input} min-w-0 flex-1 uppercase`} />
                         <button className={ghost}>{u.specialId ? "Change" : "Give"}</button>
                       </div>
+                    </label>
+                    {/* The badge's colour in the app: its own row, so the ID box keeps its width. */}
+                    <label className="mt-2 block text-xs font-semibold text-muted">
+                      Design
+                      <select name="style" defaultValue={u.specialIdStyle ?? "purple"} className={`${input} mt-1.5 w-full`}>
+                        <option value="blue">🔵 Diamond Blue</option>
+                        <option value="purple">🟣 Purple</option>
+                        <option value="black">⚫ Black</option>
+                        <option value="red">🔴 Red</option>
+                        <option value="green">🟢 Green</option>
+                      </select>
                     </label>
                   </form>
                   {u.specialId && (
