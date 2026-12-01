@@ -34,7 +34,7 @@ export default async function Sellers({ searchParams }: PageProps<"/admin/seller
     <>
       <div>
         <h1 className="text-2xl font-extrabold">Coin sellers</h1>
-        <p className="mt-1 text-sm text-muted">Approve applications, top up seller wallets, and revoke sellers. To appoint someone who hasn’t applied, find them under Users &amp; roles.</p>
+        <p className="mt-1 text-sm text-muted">Top up seller wallets and revoke sellers. To appoint a seller, find them under Users &amp; roles. (Applying from the app is switched off; older applications are listed under Applications.)</p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 

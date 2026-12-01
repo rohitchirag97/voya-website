@@ -508,7 +508,7 @@ const ITEMS = "/admin/items";
 // The item form as the API wants it: text fields, colours (bubbles), and the picture / animation files if chosen.
 const itemBody = (f: FormData, editing: boolean) => {
   const body = new FormData();
-  for (const k of ["name", "description", "from", "to", "border", "text"]) if (str(f, k)) body.append(k, str(f, k));
+  for (const k of ["name", "description", "from", "to", "border", "text", "edge"]) if (str(f, k)) body.append(k, str(f, k));
   if (editing) body.append("enabled", f.get("enabled") === "on" ? "true" : "false");
   body.append("forPrize", f.get("forPrize") === "on" ? "true" : "false");
   body.append("forMall", f.get("forMall") === "on" ? "true" : "false");
@@ -589,6 +589,27 @@ export async function deleteRole(f: FormData) {
   await run("/admin/roles", async () => {
     const r = await api<{ members: number }>("DELETE", `/admin/roles/${encodeURIComponent(str(f, "id"))}`);
     return r.members ? `Role deleted. ${r.members} ${r.members === 1 ? "person is" : "people are"} back to regular users.` : "Role deleted";
+  });
+}
+
+// ---------- Level badges ----------
+
+const LEVEL_BADGES = "/admin/level-badges";
+
+export async function uploadLevelBadges(f: FormData) {
+  await run(LEVEL_BADGES, async () => {
+    const body = new FormData();
+    if (str(f, "level")) body.append("level", str(f, "level"));
+    for (const file of f.getAll("art")) if (file instanceof File && file.size) body.append("art", file);
+    const { saved } = await api<{ saved: number[] }>("POST", LEVEL_BADGES, body);
+    return `Saved: Lv ${saved.join(", Lv ")}. Phones get it next time the app opens.`;
+  });
+}
+
+export async function removeLevelBadge(f: FormData) {
+  await run(LEVEL_BADGES, async () => {
+    await api("DELETE", `${LEVEL_BADGES}/${encodeURIComponent(str(f, "level"))}`);
+    return `Lv ${str(f, "level")} badge removed`;
   });
 }
 

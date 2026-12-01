@@ -12,7 +12,7 @@ export default async function Dashboard() {
   return (
     <Card title="Nothing to manage here yet">
       <p className="text-sm text-muted">
-        This panel is for VoyaLive staff and authorised coin sellers. To become a seller, apply in the app: Settings → Authorised Coin Sellers.
+        This panel is for VoyaLive staff and authorised coin sellers. Sellers are appointed by the VoyaLive team.
       </p>
     </Card>
   );

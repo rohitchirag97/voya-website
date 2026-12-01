@@ -13,7 +13,7 @@ type Item = {
   description: string;
   svg: string;
   svga: string | null;
-  style: { gradient: string[]; border: string; text: string } | null;
+  style: { gradient: string[]; border: string; text: string; edge?: number } | null;
   enabled: boolean;
   forPrize: boolean;
   forMall: boolean;
@@ -23,7 +23,7 @@ type Item = {
 const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "BADGE", title: "Badges", hint: "Shown on profiles. A square PNG/WebP (about 200 × 200), or an animated SVGA." },
   { kind: "AVATAR_FRAME", title: "Avatar frames", hint: "Worn around the profile picture. Square PNG/WebP (about 400 × 400) with a clear middle (the photo fills the centre 70%), or an animated SVGA." },
-  { kind: "CARD_DECOR", title: "Profile card decorations", hint: "The picture behind the profile card. Wide PNG/WebP, about 1000 × 400." },
+  { kind: "CARD_DECOR", title: "Profile card decorations", hint: "The trim along the top of the profile card: drawn full width at its own shape, the edge line on the card's top edge (art above it rises over the card). SVGA or PNG/WebP, about 750 wide." },
   { kind: "CHAT_BUBBLE", title: "Chat bubbles", hint: "Pick the bubble's colours. Optional: a small corner picture (PNG/WebP, about 88 × 52)." },
   { kind: "ENTRY_EFFECT", title: "Entry effects", hint: "An SVGA animation that plays when the owner enters a room." },
 ];
@@ -134,6 +134,11 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
             </Field>
           ))}
         </div>
+      )}
+      {kind === "CARD_DECOR" && (
+        <Field label="Card edge line (optional): % from the art's top where the card's top edge goes. Leave empty: the app finds the trim itself">
+          <input name="edge" type="number" min={0} max={100} step={1} defaultValue={item?.style?.edge ?? ""} placeholder="Automatic" className={input} />
+        </Field>
       )}
       <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
         <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />

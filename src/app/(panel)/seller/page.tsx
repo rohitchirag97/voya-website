@@ -39,7 +39,7 @@ export default async function SellerWallet({ searchParams }: PageProps<"/seller"
     if (!(e instanceof ApiError) || e.code !== "NOT_A_SELLER") throw e;
     return (
       <Card title="You're not a coin seller">
-        <p className="text-sm text-muted">Only approved coin sellers and sub sellers have a seller wallet. Apply in the app: Settings → Authorised Coin Sellers.</p>
+        <p className="text-sm text-muted">Only approved coin sellers and sub sellers have a seller wallet. Sellers are appointed by the VoyaLive team.</p>
       </Card>
     );
   }

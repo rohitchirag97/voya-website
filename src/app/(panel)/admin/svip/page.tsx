@@ -6,7 +6,7 @@ import { api, can, requireMe } from "@/lib/api";
 import { createSvipItem, removeSvipFx, updateSvipItem, uploadSvipFx } from "../../../actions";
 
 type Asset = { kind: "entry" | "fullEntry" | "seat" | "name" | "badge"; tier: number; svga: string };
-type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string } | null; minSvip: number; enabled: boolean };
+type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string; edge?: number } | null; minSvip: number; enabled: boolean };
 
 const TIERS = [1, 2, 3, 4, 5, 6];
 const FX: { kind: Asset["kind"]; title: string }[] = [
@@ -19,7 +19,7 @@ const FX: { kind: Asset["kind"]; title: string }[] = [
 const ITEM_KINDS: { kind: Item["kind"]; title: string; hint: string }[] = [
   { kind: "AVATAR_FRAME", title: "SVIP frames", hint: "Members of the tier and above can wear it. Animated SVGA (photo in the middle 80%) or a square PNG/WebP." },
   { kind: "CHAT_BUBBLE", title: "SVIP chat bubbles", hint: "The bubble itself: an SVGA (or PNG/WebP) stretched behind the message, so design it to stretch. Text colour is used on top; the other colours are only for bubbles with no artwork." },
-  { kind: "CARD_DECOR", title: "SVIP profile cards", hint: "The picture behind the profile card. Wide PNG/WebP, about 1000 × 400." },
+  { kind: "CARD_DECOR", title: "SVIP profile cards", hint: "The trim along the top of the profile card: drawn full width at its own shape, the edge line on the card's top edge (art above it rises over the card). SVGA or PNG/WebP, about 750 wide." },
 ];
 
 // Every SVIP design in one place: what each tier plays (entry banner, seat medal, name shimmer, profile title badge) and
@@ -161,6 +161,11 @@ function SvipItemForm({ kind, item }: { kind: Item["kind"]; item?: Item }) {
             </Field>
           ))}
         </div>
+      )}
+      {kind === "CARD_DECOR" && (
+        <Field label="Card edge line (optional): % from the art's top where the card's top edge goes. Leave empty: the app finds the trim itself">
+          <input name="edge" type="number" min={0} max={100} step={1} defaultValue={item?.style?.edge ?? ""} placeholder="Automatic" className={input} />
+        </Field>
       )}
       <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (the bubble)" : ""}`}>
         <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />

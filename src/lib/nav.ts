@@ -14,6 +14,7 @@ export const MENUS = [
   { group: "App content", href: "/admin/notices", label: "Notices", icon: "megaphone", perm: "notices.manage" },
   { group: "App content", href: "/admin/items", label: "Items", icon: "gift", perm: "items.manage" },
   { group: "App content", href: "/admin/svip", label: "SVIP designs", icon: "crown", perm: "svip.manage" },
+  { group: "App content", href: "/admin/level-badges", label: "Level badges", icon: "crown", perm: "items.manage" },
   { group: "App content", href: "/admin/splash", label: "Splash screens", icon: "megaphone", perm: "splash.manage" },
   { group: "App content", href: "/admin/features", label: "Feature switches", icon: "toggle", perm: "features.manage" },
   { group: "Money", href: "/admin/game-profit", label: "Game profit", icon: "wallet", perm: "games.profit" },
