@@ -5,19 +5,20 @@ import { button, Card, Flash, ghost, Hidden, input, Pill } from "@/components/ui
 import { api, can, requireMe } from "@/lib/api";
 import { createSvipItem, removeSvipFx, updateSvipItem, uploadSvipFx } from "../../../actions";
 
-type Asset = { kind: "entry" | "seat" | "name" | "badge"; tier: number; svga: string };
+type Asset = { kind: "entry" | "fullEntry" | "seat" | "name" | "badge"; tier: number; svga: string };
 type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string } | null; minSvip: number; enabled: boolean };
 
 const TIERS = [1, 2, 3, 4, 5, 6];
 const FX: { kind: Asset["kind"]; title: string }[] = [
   { kind: "entry", title: "Entry banner" },
+  { kind: "fullEntry", title: "Full-screen entrance" }, // optional: leave a tier empty and it has none
   { kind: "seat", title: "Seat medal" },
   { kind: "name", title: "Name shimmer" },
   { kind: "badge", title: "Profile title badge" },
 ];
 const ITEM_KINDS: { kind: Item["kind"]; title: string; hint: string }[] = [
   { kind: "AVATAR_FRAME", title: "SVIP frames", hint: "Members of the tier and above can wear it. Animated SVGA (photo in the middle 80%) or a square PNG/WebP." },
-  { kind: "CHAT_BUBBLE", title: "SVIP chat bubbles", hint: "The bubble's colours, and an optional small corner picture." },
+  { kind: "CHAT_BUBBLE", title: "SVIP chat bubbles", hint: "The bubble itself: an SVGA (or PNG/WebP) stretched behind the message, so design it to stretch. Text colour is used on top; the other colours are only for bubbles with no artwork." },
   { kind: "CARD_DECOR", title: "SVIP profile cards", hint: "The picture behind the profile card. Wide PNG/WebP, about 1000 × 400." },
 ];
 
@@ -161,7 +162,7 @@ function SvipItemForm({ kind, item }: { kind: Item["kind"]; item?: Item }) {
           ))}
         </div>
       )}
-      <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
+      <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (the bubble)" : ""}`}>
         <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
       </Field>
       <div className="flex flex-wrap items-center gap-4 text-sm font-semibold sm:col-span-2">
