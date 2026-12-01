@@ -113,11 +113,12 @@ export async function setStaffRole(f: FormData) {
   });
 }
 
-// Empty specialId removes it.
+// Empty specialId removes it. `style`: the badge design (blue, purple, black, red, green).
 export async function setSpecialId(f: FormData) {
   const specialId = str(f, "specialId") || null;
+  const style = str(f, "style") || undefined;
   await run(backTo(f, "/admin"), async () => {
-    await api("POST", `/admin/users/${str(f, "userId")}/special-id`, { specialId });
+    await api("POST", `/admin/users/${str(f, "userId")}/special-id`, { specialId, style });
     return specialId ? `Special ID ${specialId} given` : "Special ID removed";
   });
 }
