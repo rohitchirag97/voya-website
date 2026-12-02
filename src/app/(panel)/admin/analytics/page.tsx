@@ -57,7 +57,7 @@ export default async function Analytics() {
       <Card title="Money in">
         <Periods rows={[["Google Play", d.googleToday, d.google7d, d.google30d]]} format={rupees} />
         <p className="mt-3 text-sm text-muted">
-          Coin sellers sold {rupees(d.seller30d)} of coins in the last 30 days. Users sent {fmt(d.giftCoins30d)} coins in gifts.
+          Coin sellers paid {rupees(d.seller30d)} for coins in the last 30 days (₹8.50 per 1,000, upfront). Users sent {fmt(d.giftCoins30d)} coins in gifts.
         </p>
       </Card>
 
@@ -65,7 +65,7 @@ export default async function Analytics() {
         <Chart title="New sign-ups per day" days={d.days} pick={(x) => x.newUsers} format={fmt} />
         <Chart title="People in rooms per day" days={d.days} pick={(x) => x.activeUsers} format={fmt} />
         <Chart title="Google Play per day" days={d.days} pick={(x) => x.googleRupees} format={rupees} />
-        <Chart title="Coin seller sales per day" days={d.days} pick={(x) => x.sellerRupees} format={rupees} />
+        <Chart title="Coin seller payments per day" days={d.days} pick={(x) => x.sellerRupees} format={rupees} />
       </div>
 
       <details className="rounded-2xl border border-line bg-surface p-4">

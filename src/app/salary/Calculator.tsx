@@ -7,8 +7,8 @@ const field = "w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-lg ta
 
 // Agency owners type a host's month and see the level, pay and what's left for the next level.
 export function Calculator({ policy: p }: { policy: Policy }) {
-  const [diamonds, setDiamonds] = useState("1200000");
-  const [hours, setHours] = useState("28");
+  const [diamonds, setDiamonds] = useState("1100000");
+  const [hours, setHours] = useState("30");
   const d = Math.max(0, Number(diamonds) || 0);
   const h = Math.max(0, Number(hours) || 0);
   const lv = levelFor(p, d, h);
@@ -31,12 +31,9 @@ export function Calculator({ policy: p }: { policy: Policy }) {
       </div>
       <div aria-live="polite" className="grid grid-cols-2 content-start gap-2.5">
         <Stat label="Level reached" value={lv ? `Level ${lv.level}` : "Below level 1"} />
-        <Stat label="Level bonus" value={lv ? (lv.bonusPct ? `${num(lv.bonusDiamonds)} ◆` : "None") : "–"} />
-        <Stat label="Host salary" value={rupees(salary)} />
+        <Stat label="Host salary (cash)" value={rupees(salary)} />
+        <Stat label="Or as coins" value={lv ? `${num((salary / p.rupeesPerCoin) * (1 + p.coinBonus))} coins` : "–"} />
         <Stat label="Agency bonus" value={rupees(salary * p.agencyShare)} />
-        <div className="col-span-2">
-          <Stat label="Paid as" value={!lv ? "No salary this month" : lv.level <= p.coinLevels ? `${num(salary / p.rupeesPerCoin)} coins` : "Cash to your bank account"} />
-        </div>
         <p className="col-span-2 text-sm text-muted">
           {extra > 0 && `${num(extra)} diamonds above the level ${lv!.level} target are not paid. `}
           {next

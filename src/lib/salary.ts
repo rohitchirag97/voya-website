@@ -1,11 +1,12 @@
 // The host salary policy, from the API (server/src/lib/salaryLevels.ts is the only copy of the numbers).
 
-export type Level = { level: number; diamonds: number; hours: number; bonusPct: number; bonusDiamonds: number; salary: number };
+export type Level = { level: number; diamonds: number; hours: number; salary: number };
 export type Policy = {
   levels: Level[];
   mic: { minSessionMinutes: number; maxMinutesPerDay: number };
-  coinLevels: number; // levels 1..coinLevels are paid in coins; above that, cash
   agencyShare: number; // the owner's share of each host's salary
+  coinBonus: number; // extra on a salary taken as coins (0.2 = +20%)
+  agencyMinHosts: number; // hosts at level 1+ an agency should have each month
   rupeesPerDiamond: number;
   diamondSharePercent: number; // diamonds a host earns per 100 coins gifted
   rupeesPerCoin: number;

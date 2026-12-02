@@ -160,8 +160,8 @@ export async function decideSeller(f: FormData) {
 
 export async function mintCoins(f: FormData) {
   await run(backTo(f, "/admin/sellers"), async () => {
-    const r = await api<{ balance: number }>("POST", `/admin/coin-sellers/${str(f, "userId")}/mint`, { amount: amount(f), idempotencyKey: str(f, "key") });
-    return `Added ${fmt(amount(f))} coins. Seller wallet: ${fmt(r.balance)}`;
+    const r = await api<{ balance: number; rupees: number }>("POST", `/admin/coin-sellers/${str(f, "userId")}/mint`, { amount: amount(f), idempotencyKey: str(f, "key") });
+    return `Added ${fmt(amount(f))} coins (seller pays ₹${r.rupees.toLocaleString("en-IN")} upfront). Seller wallet: ${fmt(r.balance)}`;
   });
 }
 
@@ -547,6 +547,16 @@ export async function setGamesSwitch(f: FormData) {
 }
 
 // ---------- give to user (owner) ----------
+
+// Take a grant back; says how many coins came back (the rest had been spent).
+export async function revokeGrant(f: FormData) {
+  await run("/admin/grants", async () => {
+    const r = await api<{ coinsTaken: number; coinsShort: number }>("POST", `/admin/grants/${encodeURIComponent(str(f, "grantId"))}/revoke`);
+    const coins = r.coinsTaken ? ` ${r.coinsTaken.toLocaleString("en-IN")} coins taken back.` : "";
+    const short = r.coinsShort ? ` ${r.coinsShort.toLocaleString("en-IN")} coins were already spent.` : "";
+    return `Grant revoked.${coins}${short}`;
+  });
+}
 
 export async function giveToUser(f: FormData) {
   await run("/admin/grants", async () => {

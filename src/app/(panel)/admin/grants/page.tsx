@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 import { ArtPreview } from "@/components/ArtPreview";
 import { RewardItemsField } from "@/components/EventBuilder";
-import { button, Card, Flash, input, ist } from "@/components/ui";
+import { button, Card, danger, Flash, Hidden, input, ist } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { rewardText, type ItemOption, type RewardItem } from "@/lib/rewards";
-import { giveToUser } from "../../../actions";
+import { giveToUser, revokeGrant } from "../../../actions";
 
-type Grant = { id: number; items: RewardItem[]; reason: string; failures: string[]; createdAt: string; userName: string | null; publicId: number; by: string | null };
+type Grant = { id: number; items: RewardItem[]; reason: string; failures: string[]; createdAt: string; userName: string | null; publicId: number; by: string | null; revokedAt: string | null; revokedCoins: number | null };
 
 // Give coins and items to one person without an event (compensation, thanks, a special reward). Needs the Give to user
 // switch (the owner has it). Every
@@ -67,6 +67,22 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
                   &ldquo;{g.reason}&rdquo;, by {g.by ?? "staff"}, {ist(g.createdAt)}
                 </p>
                 {g.failures.length > 0 && <p className="text-danger">Not given: {g.failures.join(", ")}</p>}
+                {g.revokedAt ? (
+                  <p className="mt-1 font-semibold text-danger">
+                    Revoked {ist(g.revokedAt)}
+                    {g.revokedCoins !== null && g.items.some((r) => r.type === "COINS") ? ` · ${g.revokedCoins.toLocaleString("en-IN")} coins taken back` : ""}
+                  </p>
+                ) : (
+                  // Two steps, so a stray click doesn't take anything back.
+                  <details className="mt-2">
+                    <summary className="w-fit cursor-pointer text-xs font-semibold text-muted hover:text-danger">Revoke…</summary>
+                    <form action={revokeGrant} className="mt-2 flex flex-wrap items-center gap-3">
+                      <Hidden name="grantId" value={String(g.id)} />
+                      <span className="text-xs text-muted">Takes back what&apos;s left of the coins, and removes the badges, items, SVIP time and Special ID voucher (or the ID claimed with it).</span>
+                      <button className={`${danger} h-8 px-3 text-xs`}>Yes, take it back</button>
+                    </form>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
