@@ -40,18 +40,12 @@ body {
   color: var(--text);
 }
 
-/* Speaking ring on the hero's seats. */
+/* Speaking rings on the landing page. */
 @keyframes speak {
   0% { transform: scale(1); opacity: 0.7; }
   100% { transform: scale(1.45); opacity: 0; }
 }
-@keyframes float-up {
-  0% { transform: translateY(0); opacity: 0; }
-  15% { opacity: 1; }
-  100% { transform: translateY(-90px); opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .animate-speak, .animate-float { animation: none !important; }
+  .animate-speak { animation: none !important; }
 }
-.animate-speak { animation: speak 1.6s ease-out infinite; }
-.animate-float { animation: float-up 3.2s ease-out infinite; }
+.animate-speak { animation: speak 3.6s ease-out infinite; }

@@ -1,159 +1,234 @@
+import { Bagel_Fat_One } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { supportEmail } from "@/components/Legal";
 
-// Public landing page. Fully static: no session, no client JS.
+// Public landing page. Fully static: no session, no client JS. Art in public/home comes from the app and brand folders.
+// Coin games stay off this page, same rule as the Play listing (app/PLAY_STORE.md).
 const androidUrl = process.env.NEXT_PUBLIC_ANDROID_URL;
+const display = Bagel_Fat_One({ weight: "400", subsets: ["latin"] });
+
+const wrap = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const h2 = `${display.className} text-balance text-4xl leading-[1.05] sm:text-6xl`;
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col overflow-x-clip">
       <Hero />
-      <Features />
-      <Trust />
+      <main>
+        <Rooms />
+        <Games />
+        <Live />
+        <Emotes />
+        <Safety />
+      </main>
       <Footer />
     </div>
   );
 }
 
-// The wordmark logo sits on a white background, so dark sections use the mascot icon (on its white tile) and the name.
-function Logo({ light = false }: { light?: boolean }) {
-  return light ? (
-    <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
-      <Image src="/icon.png" alt="" width={36} height={36} className="rounded-xl" priority />
-      VoyaLive
-    </span>
-  ) : (
-    <Image src="/logo.png" alt="VoyaLive" width={122} height={40} />
-  );
-}
-
 function Hero() {
   return (
-    <header className="relative overflow-hidden bg-night text-white">
-      {/* Stage lights */}
-      <div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-112 w-md rounded-full bg-primary/40 blur-[120px]" />
-      <div aria-hidden className="pointer-events-none absolute -right-24 top-24 h-104 w-104 rounded-full bg-accent/50 blur-[120px]" />
-
-      <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-        <Logo light />
-        <div className="flex items-center gap-1 text-sm font-semibold sm:gap-2">
-          <a href="#features" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Features</a>
-          <a href="#safety" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Safety</a>
-          <Link href="/salary" className="hidden rounded-lg px-3 py-2 text-white/75 hover:text-white sm:block">Host salary</Link>
+    <header className="relative overflow-hidden bg-primary text-ink">
+      <nav className={`${wrap} relative z-10 flex items-center justify-between py-5`}>
+        <span className={`${display.className} flex items-center gap-2.5 text-2xl`}>
+          <Image src="/icon.png" alt="" width={40} height={40} className="rounded-xl bg-white" />
+          VoyaLive
+        </span>
+        <div className="flex items-center text-sm font-bold">
+          <a href="#games" className="hidden rounded-lg px-3 py-2 hover:bg-white/30 sm:block">Games</a>
+          <a href="#safety" className="hidden rounded-lg px-3 py-2 hover:bg-white/30 sm:block">Safety</a>
+          <Link href="/salary" className="rounded-lg px-3 py-2 hover:bg-white/30">Host salary</Link>
         </div>
       </nav>
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-16">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80">
-            <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px] shadow-primary" /> Rooms are live right now
-          </p>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Pull up a seat.
-            <br />
-            <span className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">The party talks back.</span>
-          </h1>
-          <p className="mt-5 max-w-lg text-lg text-white/70">
-            VoyaLive is live voice rooms with real people. Take the mic, cheer on a streamer, send a gift that fills the screen, or join a round of Greedy between songs.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {androidUrl ? (
-              <a href={androidUrl} className="inline-flex h-12 items-center gap-3 rounded-xl bg-white px-5 font-bold text-night hover:bg-white/90">
-                <AndroidIcon /> Get it for Android
-              </a>
-            ) : (
-              <span className="inline-flex h-12 items-center gap-3 rounded-xl bg-white/90 px-5 font-bold text-night">
-                <AndroidIcon /> Android: coming soon
-              </span>
-            )}
-            <span className="inline-flex h-12 items-center rounded-xl border border-white/20 px-5 font-semibold text-white/70">iPhone: coming soon</span>
-          </div>
+      <div className={`${wrap} relative z-10 pt-8 text-center sm:pt-10`}>
+        <h1 className={`${display.className} text-balance text-5xl leading-none sm:text-7xl lg:text-8xl`}>
+          Pull up a seat. <span className="block text-white [-webkit-text-stroke:0.14em_var(--text)] [paint-order:stroke_fill]">The party talks back.</span>
+        </h1>
+        <p className="mx-auto mt-8 max-w-xl text-balance text-lg font-medium">
+          Live voice rooms with real people. Take the mic, play a round of Ludo, or just listen in.
+        </p>
+        <Download />
+      </div>
+
+      {/* Everyone stands on the hero's bottom edge, in front of the speaking rings. */}
+      <div aria-hidden className="relative mx-auto mt-12 h-88 max-w-6xl sm:h-104">
+        <div className="absolute -bottom-72 left-1/2 h-144 w-xl -translate-x-1/2 lg:-bottom-182 lg:h-272 lg:w-272">
+          <span className="animate-speak absolute inset-0 rounded-full bg-white/30" />
+          <span className="animate-speak absolute inset-0 rounded-full bg-white/30 [animation-delay:-1.8s]" />
+          <span className="absolute inset-0 rounded-full bg-white" />
         </div>
-        <RoomPreview />
+        <RoomPhone />
+        <Image src="/home/mascot.png" alt="" width={900} height={829} loading="eager" sizes="(min-width: 1024px) 400px, 210px" className="absolute -bottom-3 left-1/2 w-40 -translate-x-[118%] sm:w-60 sm:-translate-x-[155%] lg:w-100 lg:-translate-x-[134%]" />
+        <Image src="/home/duo_party.png" alt="" width={256} height={256} className="absolute -bottom-2 left-1/2 w-28 translate-x-[65%] sm:w-52 sm:translate-x-[70%] lg:w-64" />
       </div>
     </header>
   );
 }
 
-// A stylised voice room: host in the middle, a ring of seats, someone speaking, a gift floating up.
-function RoomPreview() {
-  const seats = [
-    { c: "#8B5CF6", t: "AR", speaking: true },
-    { c: "#06B6D4", t: "MK" },
-    { c: "#F97316", t: "PS" },
-    { c: "#10B981", t: "RJ", speaking: true },
-    { c: "#D946EF", t: "NV" },
-    { c: "#3B82F6", t: "SK" },
-    { c: "#F43F5E", t: "DY" },
-    { c: "", t: "" },
-  ];
+function Download() {
+  const pill = "inline-flex h-14 items-center gap-3 rounded-full px-7 font-bold";
   return (
-    <div aria-hidden className="relative mx-auto aspect-square w-full max-w-104">
-      <div className="absolute inset-0 rounded-[2.5rem] border border-white/10 bg-white/4 backdrop-blur-sm" />
-      <div className="absolute left-6 right-6 top-5 flex items-center justify-between text-xs text-white/70">
-        <span className="font-bold text-white">🎶 Late night chai</span>
-        <span className="rounded-full bg-primary-strong px-2 py-0.5 font-bold text-white">LIVE · 128</span>
-      </div>
-      {/* host */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-        <div className="relative mx-auto h-24 w-24">
-          <span className="animate-speak absolute inset-0 rounded-full border-2 border-gold" />
-          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-linear-to-br from-primary to-accent text-2xl font-extrabold ring-4 ring-gold/80">VL</span>
-        </div>
-        <p className="mt-2 text-sm font-bold">Host</p>
-      </div>
-      {seats.map((s, i) => {
-        const a = (i / seats.length) * 2 * Math.PI - Math.PI / 2;
-        return (
-          <div key={i} className="absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + 36 * Math.cos(a)}%`, top: `${54 + 34 * Math.sin(a)}%` }}>
-            {s.speaking && <span className="animate-speak absolute inset-0 rounded-full border-2 border-white/80" />}
-            {s.t ? (
-              <span className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: s.c }}>{s.t}</span>
-            ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-white/30 text-xl text-white/50">+</span>
-            )}
-          </div>
-        );
-      })}
-      <span className="animate-float absolute bottom-16 right-10 text-4xl">🌹</span>
-      <span className="animate-float absolute bottom-12 left-12 text-3xl [animation-delay:1.4s]">👑</span>
+    <div className="mt-8 flex flex-wrap justify-center gap-3">
+      {androidUrl ? (
+        <a href={androidUrl} className={`${pill} bg-ink text-white hover:bg-night`}>
+          <AndroidIcon /> Get it for Android
+        </a>
+      ) : (
+        <span className={`${pill} bg-ink text-white`}>
+          <AndroidIcon /> Android: coming soon
+        </span>
+      )}
+      <span className={`${pill} border-2 border-ink`}>iPhone: coming soon</span>
     </div>
   );
 }
 
-function Features() {
-  const items: { icon: string; title: string; body: string }[] = [
-    { icon: "🎙️", title: "Voice rooms", body: "Rooms of 8 to 20 seats. Raise your hand, take a seat, and talk. Hosts and room admins keep the stage running." },
-    { icon: "📺", title: "Live & PK battles", body: "Go live on camera, or challenge another host to a timed PK. Gifts from your fans decide who wins." },
-    { icon: "🎁", title: "Gifts, levels & SVIP", body: "Send animated gifts, climb levels, and unlock frames, chat bubbles and badges that show on your profile." },
-    { icon: "🎲", title: "Games in the room", body: "Play Greedy and Rocket together without leaving the room. Rounds every few seconds, with leaderboards." },
+// The app's room screen, drawn small: the owner's seat first, two people talking, two seats free.
+function RoomPhone() {
+  const seats = [
+    { img: "voya", name: "Voya", talking: true },
+    { img: "mochi", name: "Mochi" },
+    { img: "tofu", name: "Tofu", talking: true },
+    { img: "dance", name: "DJ Sunny" },
+    { img: "laugh", name: "Haha" },
+    { name: "No.6" },
+    { img: "ludo", name: "Ludo King" },
+    { name: "No.8" },
   ];
   return (
-    <section id="features" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className="max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">Everything happens out loud.</h2>
-      <p className="mt-3 max-w-xl text-muted">Text is fine. Voice is better. VoyaLive is built around hearing the people you hang out with.</p>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((f) => (
-          <div key={f.title} className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-high text-2xl">{f.icon}</span>
-            <h3 className="mt-4 font-bold">{f.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
-          </div>
-        ))}
+    <div className="absolute left-1/2 top-0 h-160 w-64 -translate-x-1/2 rounded-[2.75rem] bg-ink p-2 sm:w-80">
+      <div className="h-full rounded-[2.25rem] bg-linear-to-br from-[#1c4fa0] via-night to-[#0a5560] px-4 pt-6 text-white">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-bold">Late night chai</p>
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">128 here</span>
+        </div>
+        <div className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4">
+          {seats.map((s) => (
+            <div key={s.name} className="text-center">
+              <div className="relative mx-auto h-11 w-11 sm:h-14 sm:w-14">
+                {s.talking && <span className="animate-speak absolute inset-0 rounded-full bg-primary/60" />}
+                {s.img ? (
+                  <Image src={`/home/${s.img}.png`} alt="" width={56} height={56} className={`relative h-full w-full rounded-full object-cover ${s.talking ? "ring-2 ring-primary" : ""}`} />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-dashed border-white/40 text-xl text-white/60">+</span>
+                )}
+              </div>
+              <p className="mt-1.5 truncate text-[10px] font-semibold sm:text-xs">{s.name}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 hidden w-fit rounded-2xl bg-white/12 px-3 py-2 text-xs sm:block"><b className="text-accent">Mochi</b> one more song please</p>
+      </div>
+    </div>
+  );
+}
+
+function Rooms() {
+  const items = [
+    { img: "karaoke", title: "Sing", body: "Karaoke with the whole room as your crowd." },
+    { img: "music", title: "Listen", body: "Play your music and let people drift in." },
+    { img: "video", title: "Watch", body: "Put on a video and see it in sync, together." },
+  ];
+  return (
+    <section className="bg-surface py-20 sm:py-28">
+      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
+        <div>
+          <h2 className={h2}>A room for every mood.</h2>
+          <p className="mt-5 max-w-md text-lg text-muted">
+            Open your own with 8 to 20 seats, or walk into someone else’s. Listening is free, and so is raising your hand.
+          </p>
+        </div>
+        <ul className="divide-y-2 divide-line">
+          {items.map((f) => (
+            <li key={f.title} className="flex items-center gap-6 py-5">
+              <Image src={`/home/${f.img}.png`} alt="" width={76} height={76} />
+              <div>
+                <h3 className={`${display.className} text-2xl`}>{f.title}</h3>
+                <p className="text-muted">{f.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-function Trust() {
+function Games() {
+  const games = [["ludo", "Ludo"], ["pool", "8 Ball Pool"], ["carrom", "Carrom"], ["chess", "Chess"], ["draw", "Draw & Guess"], ["mafia", "Mafia"]];
   return (
-    <section id="safety" className="border-y border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+    <section id="games" className="bg-accent py-20 text-ink sm:py-28">
+      <div className={`${wrap} text-center`}>
+        <h2 className={h2}>Your move. Keep talking.</h2>
+        <p className="mx-auto mt-5 max-w-lg text-lg font-medium">Six games open right inside the room. Take a side, or heckle from the seats.</p>
+        <ul className="mt-12 grid grid-cols-3 gap-x-4 gap-y-8 lg:grid-cols-6">
+          {games.map(([img, name]) => (
+            <li key={img} className="text-sm font-bold sm:text-base">
+              <Image src={`/home/${img}.png`} alt="" width={216} height={216} className="mx-auto mb-3 w-full max-w-40 rounded-[22%]" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Live() {
+  return (
+    <section className="bg-night py-20 text-white sm:py-28">
+      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]`}>
+        <div aria-hidden className="overflow-hidden rounded-4xl">
+          <div className="relative grid grid-cols-2">
+            <Image src="/home/mochi.png" alt="" width={320} height={320} className="w-full" />
+            <Image src="/home/tofu.png" alt="" width={320} height={320} className="w-full" />
+            <span className={`${display.className} absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-2xl text-white sm:h-20 sm:w-20 sm:text-3xl`}>PK</span>
+          </div>
+          <div className="flex font-bold text-ink">
+            <span className="w-[56%] bg-accent px-5 py-3">8,420</span>
+            <span className="flex-1 bg-primary px-5 py-3 text-right">6,610</span>
+          </div>
+        </div>
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">A friendly place, by design.</h2>
-          <p className="mt-3 text-muted">
+          <h2 className={h2}>Go live. Pick a rival.</h2>
+          <p className="mt-5 text-lg text-white/75">
+            Turn on your camera and challenge another host to a timed PK battle. Gifts from your fans decide who wins.
+          </p>
+          <Link href="/salary" className="mt-8 inline-flex h-14 items-center rounded-full bg-white px-7 font-bold text-ink hover:bg-white/90">
+            See what hosts earn
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Emotes() {
+  return (
+    <section className="bg-[#ffe1dc] py-20 text-ink sm:py-28">
+      <div className={`${wrap} text-center`}>
+        <h2 className={h2}>Say it with Mochi & Tofu.</h2>
+        <p className="mx-auto mt-5 max-w-lg text-lg font-medium">Send a hug, a present or a full sulk, right from your seat.</p>
+        <div aria-hidden className="mt-10 flex flex-wrap items-end justify-center gap-4 sm:gap-8">
+          {["hug", "gift", "smooch", "sulk", "comfort", "love"].map((e) => (
+            <Image key={e} src={`/home/duo_${e}.png`} alt="" width={256} height={256} className="w-[28%] max-w-40 lg:w-[13%]" />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Safety() {
+  return (
+    <section id="safety" className="bg-surface">
+      <div className={`${wrap} grid gap-12 py-20 sm:py-28 lg:grid-cols-2`}>
+        <div>
+          <h2 className={h2}>A friendly place, by design.</h2>
+          <p className="mt-5 text-lg text-muted">
             Good rooms need good manners. Hosts can mute, remove and lock seats, anyone can report or block, and our team watches for anyone pretending to be staff.
           </p>
           <ul className="mt-6 space-y-3 text-sm">
@@ -197,17 +272,20 @@ const Badge = ({ src, name, body }: { src: string; name: string; body: string })
 
 function Footer() {
   return (
-    <footer className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <Logo />
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <a href={`mailto:${supportEmail}`} className="hover:text-ink">{supportEmail}</a>
-        <Link href="/salary" className="hover:text-ink">Host salary levels</Link>
-        <Link href="/privacy" className="hover:text-ink">Privacy</Link>
-        <Link href="/terms" className="hover:text-ink">Terms</Link>
-        <Link href="/refund" className="hover:text-ink">Refunds</Link>
-        <Link href="/delete-account" className="hover:text-ink">Delete account</Link>
-        <Link href="/child-safety" className="hover:text-ink">Child safety</Link>
-        <span>© {new Date().getFullYear()} VoyaLive</span>
+    <footer className="bg-primary pb-10 pt-20 text-center text-ink">
+      <div className={wrap}>
+        <h2 className={h2}>There’s a seat free.</h2>
+        <Download />
+        <div className="mt-16 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold">
+          <a href={`mailto:${supportEmail}`} className="hover:underline">{supportEmail}</a>
+          <Link href="/salary" className="hover:underline">Host salary levels</Link>
+          <Link href="/privacy" className="hover:underline">Privacy</Link>
+          <Link href="/terms" className="hover:underline">Terms</Link>
+          <Link href="/refund" className="hover:underline">Refunds</Link>
+          <Link href="/delete-account" className="hover:underline">Delete account</Link>
+          <Link href="/child-safety" className="hover:underline">Child safety</Link>
+          <span>© {new Date().getFullYear()} VoyaLive</span>
+        </div>
       </div>
     </footer>
   );
