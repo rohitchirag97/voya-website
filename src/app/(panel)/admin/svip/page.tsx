@@ -8,7 +8,7 @@ import { createSvipItem, removeSvipFx, updateSvipItem, uploadSvipFx } from "../.
 type Asset = { kind: "entry" | "fullEntry" | "seat" | "name" | "badge"; tier: number; svga: string };
 type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string; edge?: number } | null; minSvip: number; enabled: boolean };
 
-const TIERS = [1, 2, 3, 4, 5, 6];
+const TIERS = [1, 2, 3, 4, 5, 6, 7]; // 7 is hidden in the app until SVIP7_OPEN (server services/svip.ts)
 const FX: { kind: Asset["kind"]; title: string }[] = [
   { kind: "entry", title: "Entry banner" },
   { kind: "fullEntry", title: "Full-screen entrance" }, // optional: leave a tier empty and it has none
