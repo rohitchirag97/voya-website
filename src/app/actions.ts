@@ -212,6 +212,14 @@ export async function decideWithdrawal(f: FormData) {
   });
 }
 
+export async function decideSpecialId(f: FormData) {
+  const approve = str(f, "approve") === "true";
+  await run("/admin/special-ids", async () => {
+    await api("POST", `/admin/special-id-requests/${str(f, "id")}/decision`, { approve, note: str(f, "note") || null });
+    return approve ? "Approved. The Special ID is theirs now." : "Rejected. Their voucher is back so they can pick another.";
+  });
+}
+
 // ---------- seller ----------
 
 export async function sellCoins(f: FormData) {

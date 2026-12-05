@@ -5,6 +5,7 @@ import { can, type Me } from "./api";
 export const MENUS = [
   { group: "Overview", href: "/admin/analytics", label: "Analytics", icon: "chart", perm: "analytics.view" },
   { group: "People", href: "/admin", label: "Users", icon: "users", perm: "users.view" },
+  { group: "People", href: "/admin/special-ids", label: "Special ID requests", icon: "crown", perm: "specialId.approve" },
   { group: "People", href: "/admin/roles", label: "Roles", icon: "shield", perm: "roles.assign" },
   { group: "People", href: "/admin/agencies", label: "Agencies", icon: "agency", perm: "agencies.manage" },
   { group: "People", href: "/admin/sellers", label: "Coin sellers", icon: "coins", perm: "sellers.manage" },
