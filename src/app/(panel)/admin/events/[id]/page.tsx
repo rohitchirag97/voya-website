@@ -14,6 +14,7 @@ type Event = {
   endsAt: string;
   published: boolean;
   bannerUrl: string | null;
+  roomBannerUrl: string | null;
   bannerHome: boolean;
   bannerRoom: boolean;
   homeTab: "BOTH" | "LIVE" | "ROOMS";
@@ -131,20 +132,24 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
             </form>
           </Card>
 
-          <Card title="Images" hint="PNG, JPEG or WebP up to 2 MB. Banner: wide, about 1080 × 390. Header: about 1080 × 600.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(["banner", "header"] as const).map((slot) => {
-                const url = slot === "banner" ? e.bannerUrl : c.page.headerUrl;
+          <Card
+            title="Images"
+            hint="PNG, JPEG or WebP up to 2 MB. Banner (home and live lists): wide, about 1080 × 390. Room banner (the small card inside rooms): square or tall, about 600 × 800. Header: about 1080 × 600."
+          >
+            <div className="grid gap-4 sm:grid-cols-3">
+              {(["banner", "room", "header"] as const).map((slot) => {
+                const url = slot === "banner" ? e.bannerUrl : slot === "room" ? e.roomBannerUrl : c.page.headerUrl;
+                const shape = slot === "room" ? "mx-auto aspect-[3/4] w-1/2" : "aspect-[2.8/1] w-full";
                 return (
                   <form key={slot} action={uploadEventImage} className="space-y-2">
                     <Hidden name="id" value={e.id} />
                     <Hidden name="slot" value={slot} />
-                    <p className="text-sm font-semibold">{slot === "banner" ? "Banner" : "Page header"}</p>
+                    <p className="text-sm font-semibold">{slot === "banner" ? "Banner (lists)" : slot === "room" ? "Room banner" : "Page header"}</p>
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- served by the API, not part of the site build
-                      <img src={`/${url}`} alt="" className="aspect-[2.8/1] w-full rounded-lg object-cover" />
+                      <img src={`/${url}`} alt="" className={`${shape} rounded-lg object-cover`} />
                     ) : (
-                      <div className="flex aspect-[2.8/1] w-full items-center justify-center rounded-lg bg-surface-high text-sm text-muted">None yet</div>
+                      <div className={`flex ${shape} items-center justify-center rounded-lg bg-surface-high text-sm text-muted`}>None yet</div>
                     )}
                     <input name="file" type="file" required accept="image/png,image/jpeg,image/webp" className="w-full text-sm" />
                     <button className={ghost}>Upload</button>

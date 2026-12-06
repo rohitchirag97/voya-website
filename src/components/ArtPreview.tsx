@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 // A small thumbnail that, on hover (or tap / keyboard focus), opens a larger preview: the SVGA animation playing, or the
 // picture. For checking a frame, bubble, profile card, badge, gift or SVIP design is the right one before giving it.
-type SvgaPlayer = { loops: number; clearsAfterStop: boolean; setContentMode(m: string): void; setVideoItem(v: unknown): void; startAnimation(): void; clear(): void };
+type SvgaPlayer = { loops: number; clearsAfterStop: boolean; setContentMode(m: string): void; setVideoItem(v: unknown): void; startAnimation(): void; stepToFrame(frame: number, andPlay: boolean): void; clear(): void };
 type SvgaLib = { Player: new (el: HTMLElement) => SvgaPlayer; Parser: new (el: HTMLElement) => { load(url: string, ok: (v: unknown) => void, fail: (e: unknown) => void): void } };
 declare global {
   interface Window {
@@ -14,7 +14,7 @@ declare global {
 
 // The web player the server already uses for its own previews, loaded once.
 let loading: Promise<SvgaLib> | null = null;
-const svgaLib = () =>
+export const svgaLib = () =>
   (loading ??= new Promise<SvgaLib>((ok, fail) => {
     if (window.SVGA) return ok(window.SVGA);
     const s = document.createElement("script");

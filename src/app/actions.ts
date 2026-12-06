@@ -394,13 +394,13 @@ export async function saveEventBasics(f: FormData) {
 
 export async function uploadEventImage(f: FormData) {
   const id = str(f, "id");
-  const slot = str(f, "slot") === "header" ? "header" : "banner";
+  const slot = str(f, "slot") === "header" ? "header" : str(f, "slot") === "room" ? "room" : "banner";
   const file = f.get("file");
   await run(eventPath(id), async () => {
     const body = new FormData();
     if (file instanceof File && file.size) body.append("file", file);
     await api("POST", `${eventPath(id)}/${slot}`, body);
-    return slot === "banner" ? "Banner updated" : "Page header updated";
+    return slot === "banner" ? "Banner updated" : slot === "room" ? "Room banner updated" : "Page header updated";
   });
 }
 

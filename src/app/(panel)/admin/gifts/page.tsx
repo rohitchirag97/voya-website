@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Flash, first, fmt, ghost, Hidden, input, Pill } from "@/components/ui";
 import { ArtPreview } from "@/components/ArtPreview";
+import { SvgaGiftInput } from "@/components/SvgaGiftInput";
 import { api, can, requireMe } from "@/lib/api";
 import { createCategory, createGift, updateCategory, updateGift } from "../../../actions";
 
@@ -126,11 +127,8 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
             <Field label="Position (lower shows first)">
               <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" defaultValue="100" className={input} />
             </Field>
-            <Field label="Icon in the gift box: PNG or WebP (max 1 MB)">
-              <input name="icon" type="file" required accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
-            </Field>
-            <Field label="Effect when sent: SVGA, PNG or WebP (max 25 MB)">
-              <input name="effect" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
+            <Field label="Animation: SVGA 2.x (max 25 MB). Its gift box icon is made from it">
+              <SvgaGiftInput required />
             </Field>
             <div className="flex items-end">
               <button className={button}>Add gift</button>
@@ -222,11 +220,8 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <Field label="Position">
                   <input name="sortOrder" required inputMode="numeric" pattern="[0-9]+" defaultValue={g.sortOrder} className={input} />
                 </Field>
-                <Field label="Replace icon (PNG/WebP)">
-                  <input name="icon" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
-                </Field>
-                <Field label={`${g.effect ? "Replace" : "Add"} effect (SVGA, PNG or WebP)`}>
-                  <input name="effect" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
+                <Field label={`${g.effect ? "Replace" : "Add"} animation (SVGA): the icon is remade from it`}>
+                  <SvgaGiftInput />
                 </Field>
                 <div className="flex items-end">
                   <button className={ghost}>Save changes</button>
