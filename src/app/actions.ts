@@ -260,6 +260,7 @@ export async function removeSubSeller(f: FormData) {
 const giftBody = (f: FormData) => {
   const body = new FormData();
   for (const k of ["name", "categoryId", "coinPrice", "maxQuantity", "sortOrder", "enabled"]) if (str(f, k)) body.append(k, k === "name" ? str(f, k) : str(f, k).replace(/[, ]/g, ""));
+  if (f.has("lightupField")) body.append("lightup", f.get("lightup") ? "true" : "false"); // the box was on this form
   for (const k of ["icon", "effect"]) {
     const file = f.get(k);
     if (file instanceof File && file.size) body.append(k, file);

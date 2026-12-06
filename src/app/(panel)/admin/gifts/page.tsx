@@ -14,6 +14,7 @@ type Gift = {
   assetUrl: string;
   svg: string | null;
   effect: string | null;
+  lightup: boolean;
   coinPrice: number;
   maxQuantity: number;
   sortOrder: number;
@@ -30,6 +31,7 @@ const FIELD: Record<string, string> = {
   maxQuantity: "Max per send",
   sortOrder: "Position",
   enabled: "In the gift box",
+  lightup: "Light-up gift",
   assetUrl: "Icon",
   effect: "Animation",
 };
@@ -130,6 +132,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
             <Field label="Animation: SVGA 2.x (max 25 MB). Its gift box icon is made from it">
               <SvgaGiftInput required />
             </Field>
+            <LightupBox />
             <div className="flex items-end">
               <button className={button}>Add gift</button>
             </div>
@@ -198,6 +201,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
               <span className="flex flex-wrap gap-1">
                 <Pill tone={g.enabled ? "success" : "muted"}>{g.enabled ? "shown" : "hidden"}</Pill>
                 {g.effect && <Pill tone="primary">anim</Pill>}
+                {g.lightup && <Pill tone="primary">light-up</Pill>}
               </span>
             </summary>
 
@@ -223,6 +227,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <Field label={`${g.effect ? "Replace" : "Add"} animation (SVGA): the icon is remade from it`}>
                   <SvgaGiftInput />
                 </Field>
+                <LightupBox checked={g.lightup} />
                 <div className="flex items-end">
                   <button className={ghost}>Save changes</button>
                 </div>
@@ -304,6 +309,18 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     <label className="flex flex-col gap-1 text-sm font-semibold">
       {label}
       {children}
+    </label>
+  );
+}
+
+// Light-up gift: its last sender shows on the recipient's light-up wall, and the room hears when it's lit or taken
+// over. "lightupField" says the box was on the form, so an unticked box saves "no" (and other forms leave it alone).
+function LightupBox({ checked = false }: { checked?: boolean }) {
+  return (
+    <label className="flex items-center gap-2 self-end text-sm font-semibold">
+      <Hidden name="lightupField" value="1" />
+      <input name="lightup" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
+      Light-up gift
     </label>
   );
 }
