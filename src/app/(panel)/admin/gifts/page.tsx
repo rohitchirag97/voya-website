@@ -15,6 +15,7 @@ type Gift = {
   svg: string | null;
   effect: string | null;
   lightup: boolean;
+  minLevel: number;
   coinPrice: number;
   maxQuantity: number;
   sortOrder: number;
@@ -32,6 +33,7 @@ const FIELD: Record<string, string> = {
   sortOrder: "Position",
   enabled: "In the gift box",
   lightup: "Light-up gift",
+  minLevel: "Min level",
   assetUrl: "Icon",
   effect: "Animation",
 };
@@ -126,6 +128,9 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
             <Field label="Max per send">
               <input name="maxQuantity" inputMode="numeric" pattern="[0-9]+" defaultValue="99" className={input} />
             </Field>
+            <Field label="Min level to send (empty: everyone)">
+              <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Everyone" className={input} />
+            </Field>
             <Field label="Position (lower shows first)">
               <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" defaultValue="100" className={input} />
             </Field>
@@ -202,6 +207,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <Pill tone={g.enabled ? "success" : "muted"}>{g.enabled ? "shown" : "hidden"}</Pill>
                 {g.effect && <Pill tone="primary">anim</Pill>}
                 {g.lightup && <Pill tone="primary">light-up</Pill>}
+                {g.minLevel > 0 && <Pill tone="muted">Lv {g.minLevel}+</Pill>}
               </span>
             </summary>
 
@@ -220,6 +226,9 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 </Field>
                 <Field label="Max per send">
                   <input name="maxQuantity" required inputMode="numeric" pattern="[0-9]+" defaultValue={g.maxQuantity} className={input} />
+                </Field>
+                <Field label="Min level to send (empty: everyone)">
+                  <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Everyone" defaultValue={g.minLevel || ""} className={input} />
                 </Field>
                 <Field label="Position">
                   <input name="sortOrder" required inputMode="numeric" pattern="[0-9]+" defaultValue={g.sortOrder} className={input} />

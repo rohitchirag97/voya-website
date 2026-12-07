@@ -261,6 +261,7 @@ const giftBody = (f: FormData) => {
   const body = new FormData();
   for (const k of ["name", "categoryId", "coinPrice", "maxQuantity", "sortOrder", "enabled"]) if (str(f, k)) body.append(k, k === "name" ? str(f, k) : str(f, k).replace(/[, ]/g, ""));
   if (f.has("lightupField")) body.append("lightup", f.get("lightup") ? "true" : "false"); // the box was on this form
+  if (f.has("minLevel")) body.append("minLevel", str(f, "minLevel") || "0"); // empty: anyone can send it
   for (const k of ["icon", "effect"]) {
     const file = f.get(k);
     if (file instanceof File && file.size) body.append(k, file);
@@ -546,6 +547,16 @@ export async function updateItem(f: FormData) {
 }
 
 // ---------- feature switches ----------
+
+// Who may send an emote: empty boxes mean no requirement.
+export async function setEmoteRule(f: FormData) {
+  const n = (k: string) => Number(str(f, k) || 0);
+  await run("/admin/emotes", async () => {
+    const r = await api<{ minLevel: number; minSvip: number }>("PUT", `/admin/emotes/${encodeURIComponent(str(f, "emote"))}`, { minLevel: n("minLevel"), minSvip: n("minSvip") });
+    const need = [r.minLevel && `Level ${r.minLevel}`, r.minSvip && `SVIP${r.minSvip}`].filter(Boolean).join(" and ");
+    return `${str(f, "label")}: ${need ? `needs ${need}` : "open to everyone"}`;
+  });
+}
 
 export async function setGamesSwitch(f: FormData) {
   const enabled = str(f, "enabled") === "true";
