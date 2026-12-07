@@ -32,7 +32,7 @@ const FIELD: Record<string, string> = {
   maxQuantity: "Max per send",
   sortOrder: "Position",
   enabled: "In the gift box",
-  lightup: "Light-up gift",
+  lightup: "Gift Wall gift",
   minLevel: "Min level",
   assetUrl: "Icon",
   effect: "Animation",
@@ -206,7 +206,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
               <span className="flex flex-wrap gap-1">
                 <Pill tone={g.enabled ? "success" : "muted"}>{g.enabled ? "shown" : "hidden"}</Pill>
                 {g.effect && <Pill tone="primary">anim</Pill>}
-                {g.lightup && <Pill tone="primary">light-up</Pill>}
+                {g.lightup && <Pill tone="primary">gift wall</Pill>}
                 {g.minLevel > 0 && <Pill tone="muted">Lv {g.minLevel}+</Pill>}
               </span>
             </summary>
@@ -329,7 +329,7 @@ function LightupBox({ checked = false }: { checked?: boolean }) {
     <label className="flex items-center gap-2 self-end text-sm font-semibold">
       <Hidden name="lightupField" value="1" />
       <input name="lightup" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
-      Light-up gift
+      Gift Wall gift
     </label>
   );
 }
