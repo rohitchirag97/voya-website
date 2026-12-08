@@ -326,6 +326,30 @@ export async function createSong(f: FormData) {
   });
 }
 
+// The Add songs page (song uploaders, or everyone while Free song upload is on).
+export async function uploadSong(f: FormData) {
+  await run("/songs", async () => {
+    const s = await api<{ title: string }>("POST", "/song-uploads", songBody(f));
+    return `"${s.title}" added. It's in the app's karaoke song list now.`;
+  });
+}
+
+export async function setSongUploader(f: FormData) {
+  const on = str(f, "on") === "true";
+  await run(backTo(f, "/admin"), async () => {
+    await api("POST", `/admin/users/${encodeURIComponent(str(f, "userId"))}/song-uploader`, { on });
+    return on ? "They can add karaoke songs now: sign in on this website with their mobile number, then Add songs." : "They can't add songs any more.";
+  });
+}
+
+export async function setFreeSongsSwitch(f: FormData) {
+  const enabled = str(f, "enabled") === "true";
+  await run("/admin/features", async () => {
+    await api("POST", "/admin/features/free-songs", { enabled });
+    return enabled ? "Free song upload is on. Every user can add songs now." : "Free song upload is off. Only song uploaders and staff can add songs.";
+  });
+}
+
 export async function updateSong(f: FormData) {
   const enabled = str(f, "enabled");
   await run(backTo(f, "/admin/songs"), async () => {

@@ -1,5 +1,5 @@
 import { Sidebar, type NavGroup } from "@/components/Sidebar";
-import { api, requireMe, sellerStatus } from "@/lib/api";
+import { api, requireMe, sellerStatus, songAccess } from "@/lib/api";
 import { menusFor } from "@/lib/nav";
 import { logout } from "../actions";
 
@@ -7,13 +7,15 @@ import { logout } from "../actions";
 export default async function PanelLayout({ children }: LayoutProps<"/">) {
   const me = await requireMe();
   const seller = (await sellerStatus()) === "APPROVED";
+  const songs = !!(await songAccess());
   // Only the menus this person's role allows (the API checks every action again), grouped as in lib/nav.ts.
   const mine = menusFor(me);
   const groups: NavGroup[] = [
     ...[...new Set(mine.map((m) => m.group))].map((title) => ({ title, links: mine.filter((m) => m.group === title).map(({ href, label, icon }) => ({ href, label, icon })) })),
     ...(seller ? [{ title: "Selling", links: [{ href: "/seller", label: "My seller wallet", icon: "wallet" as const }] }] : []),
+    ...(songs ? [{ title: "Karaoke", links: [{ href: "/songs", label: "Add songs", icon: "music" as const }] }] : []),
   ];
-  const roleName = me.staffRole ? ((await api<{ roles: { id: string; name: string }[] }>("GET", "/staff-roles").catch(() => ({ roles: [] }))).roles.find((r) => r.id === me.staffRole)?.name ?? "Staff") : "Seller";
+  const roleName = me.staffRole ? ((await api<{ roles: { id: string; name: string }[] }>("GET", "/staff-roles").catch(() => ({ roles: [] }))).roles.find((r) => r.id === me.staffRole)?.name ?? "Staff") : seller ? "Seller" : songs ? "Song uploader" : "Member";
 
   const footer = (
     <div className="flex items-center gap-3 rounded-lg px-3 py-2">

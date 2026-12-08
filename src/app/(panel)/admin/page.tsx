@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, mintCoins, setOfficialId, setSpecialId, setStaffRole, unbanUser } from "../../actions";
+import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, unbanUser } from "../../actions";
 
 type AdminUser = {
   userId: string;
@@ -9,6 +9,7 @@ type AdminUser = {
   publicId: number;
   specialId: string | null;
   specialIdStyle?: string;
+  songUploader: boolean;
   staffRole: StaffRole | null;
   status: string;
   bannedUntil: string | null; // status BANNED: when it lifts (null = lifetime)
@@ -74,6 +75,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                   {u.specialId && <Pill tone="gold">Special {u.specialId}</Pill>}
                   {u.staffRole && <Pill tone={u.staffRole === "OWNER" ? "gold" : "primary"}>{roleName(u.staffRole)}</Pill>}
                   {seller && <Pill tone="success">{u.seller?.parentId ? "Sub seller" : "Coin seller"}</Pill>}
+                  {u.songUploader && <Pill tone="primary">Song uploader</Pill>}
                   {u.seller?.status === "PENDING" && <Pill>Seller application pending</Pill>}
                   {u.status !== "ACTIVE" && <Pill tone="danger">{u.status}</Pill>}
                   <span>· {fmt(u.coins ?? 0)} coins in main wallet</span>
@@ -170,6 +172,17 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                   <Hidden name="approve" value={String(!seller)} />
                   <p className="text-xs font-semibold text-muted">Coin seller tag</p>
                   <button className={seller ? danger : ghost}>{seller ? "Revoke seller" : u.seller?.status === "PENDING" ? "Approve application" : "Make coin seller"}</button>
+                </form>
+                )}
+
+                {can(me, "songs.manage") && (
+                <form action={setSongUploader} className="space-y-2">
+                  <Hidden name="userId" value={u.userId} />
+                  <Hidden name="back" value={back} />
+                  <Hidden name="on" value={String(!u.songUploader)} />
+                  <p className="text-xs font-semibold text-muted">Karaoke songs</p>
+                  <button className={u.songUploader ? danger : ghost}>{u.songUploader ? "Remove song uploading" : "Allow adding songs"}</button>
+                  <p className="text-xs text-muted">They sign in on this website with their mobile number and add songs. No staff role needed.</p>
                 </form>
                 )}
 

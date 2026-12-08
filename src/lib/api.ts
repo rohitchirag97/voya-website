@@ -45,6 +45,11 @@ export async function requireMe() {
 // The owner can always do everything, even if the server hasn't sent the list.
 export const can = (me: Me, perm: string) => me.staffRole === "OWNER" || (me.permissions ?? []).includes(perm);
 
+// Why this person may add karaoke songs on the Add songs page (staff, song uploader, or Free song upload on), or null.
+export async function songAccess() {
+  return (await api<{ access: "staff" | "uploader" | "everyone" | null }>("GET", "/song-uploads/access").catch(() => ({ access: null }))).access;
+}
+
 export async function sellerStatus() {
   return (await api<{ status: "PENDING" | "APPROVED" | "REJECTED" | null }>("GET", "/coin-sellers/me").catch(() => ({ status: null }))).status;
 }

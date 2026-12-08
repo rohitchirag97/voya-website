@@ -18,6 +18,7 @@ type Song = {
   original: string | null;
   lyrics: string;
   createdAt: string;
+  uploadedBy: { displayName: string | null; publicId: number } | null;
 };
 
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -110,6 +111,11 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
             </summary>
 
             <div className="space-y-4 bg-bg px-4 py-4">
+              {s.uploadedBy && (
+                <p className="text-sm text-muted">
+                  Added by <span className="font-semibold text-ink">{s.uploadedBy.displayName ?? "(no name)"}</span> · ID {s.uploadedBy.publicId}
+                </p>
+              )}
               <div className="flex flex-wrap gap-4 text-sm">
                 <label className="flex flex-col gap-1 font-semibold">
                   Backing track
