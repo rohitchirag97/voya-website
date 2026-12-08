@@ -32,8 +32,12 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
   const sp = await searchParams;
   const { songs } = await api<{ songs: Song[] }>("GET", "/admin/songs");
   const q = first(sp.q).trim().toLowerCase();
-  const shown = q ? songs.filter((s) => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)) : songs;
-  const back = `/admin/songs${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+  const view = first(sp.view); // "" all, "users" added by users on the Add songs page, "hidden"
+  const VIEWS = { "": () => true, users: (s: Song) => !!s.uploadedBy, hidden: (s: Song) => !s.enabled } as Record<string, (s: Song) => boolean>;
+  const inView = VIEWS[view] ?? VIEWS[""];
+  const shown = songs.filter((s) => inView(s) && (!q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)));
+  const link = (v: string) => `/admin/songs${v || q ? `?${new URLSearchParams({ ...(v && { view: v }), ...(q && { q }) })}` : ""}`;
+  const back = link(view);
 
   return (
     <>
@@ -46,11 +50,24 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
           </p>
         </div>
         <form className="flex gap-2" role="search">
+          {view && <Hidden name="view" value={view} />}
           <input name="q" defaultValue={q} placeholder="Search songs" aria-label="Search songs" className={`${input} w-56`} />
           <button className={ghost}>Search</button>
         </form>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
+
+      <nav className="flex flex-wrap gap-2" aria-label="Which songs">
+        {[
+          ["", `All (${songs.length})`],
+          ["users", `Added by users (${songs.filter(VIEWS.users).length})`],
+          ["hidden", `Hidden (${songs.filter(VIEWS.hidden).length})`],
+        ].map(([v, label]) => (
+          <a key={v} href={link(v)} aria-current={view === v ? "page" : undefined} className={view === v ? button : ghost}>
+            {label}
+          </a>
+        ))}
+      </nav>
 
       <details className="w-full rounded-2xl border border-line bg-surface open:p-4 [&:not([open])]:w-auto">
         <summary className={`${ghost} inline-flex list-none items-center border-0`}>Add a song</summary>
@@ -92,7 +109,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
           <span>Sung</span>
           <span>Status</span>
         </div>
-        {!shown.length && <p className="px-4 py-6 text-sm text-muted">{q ? "No songs match that search." : "No songs yet. Add the first one above."}</p>}
+        {!shown.length && <p className="px-4 py-6 text-sm text-muted">{q ? "No songs match that search." : view ? "No songs here." : "No songs yet. Add the first one above."}</p>}
         {shown.map((s) => (
           <details key={s.songId} className="group border-b border-line last:border-b-0">
             <summary className="grid cursor-pointer list-none grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 hover:bg-surface-high sm:grid-cols-[48px_minmax(0,2fr)_minmax(0,1fr)_70px_70px_140px]">
@@ -100,6 +117,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{s.title}</span>
                 <span className="block truncate text-xs text-muted sm:hidden">{s.artist}</span>
+                {s.uploadedBy && <span className="block truncate text-xs text-muted">by {s.uploadedBy.displayName ?? "(no name)"} · ID {s.uploadedBy.publicId}</span>}
               </span>
               <span className="hidden truncate text-sm sm:block">{s.artist || "—"}</span>
               <span className="hidden text-sm sm:block">{length(s.durationMs)}</span>
