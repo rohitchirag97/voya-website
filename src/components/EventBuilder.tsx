@@ -25,6 +25,7 @@ const GAMES = [
   { v: "SLOT", l: "Lucky Slots" },
   { v: "ROULETTE", l: "Roulette" },
   { v: "MAHJONG", l: "Mahjong Tiles" },
+  { v: "GOAT", l: "Goat Dash" },
 ];
 
 // The tray of reward items: what each chip adds when dropped.
