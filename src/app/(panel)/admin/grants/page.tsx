@@ -26,7 +26,7 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
     <>
       <div>
         <h1 className="text-2xl font-extrabold">Give to user</h1>
-        <p className="mt-1 text-sm text-muted">Coins, frames, profile cards, bubbles, entry effects, badges, SVIP or a Special ID for one person, without an event. They get a message in their inbox.</p>
+        <p className="mt-1 text-sm text-muted">Coins, gifts for their Bag, frames, profile cards, bubbles, entry effects, seat skins, badges, SVIP or a Special ID for one person, without an event. They get a message in their inbox.</p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 

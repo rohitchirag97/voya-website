@@ -1,10 +1,11 @@
 // Event prize and filter shapes (server: db/schema.ts EventConfig), shared by the event editor and its builder.
 
-export type ItemOption = { kind: "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN"; id: string; name: string; svg: string; svga: string | null };
+export type ItemOption = { kind: "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN" | "GIFT"; id: string; name: string; svg: string; svga: string | null };
 export type RewardItem =
   | { type: "COINS"; amount: number }
   | { type: "BADGE"; id: string; days: number | null }
   | { type: "ITEM"; id: string; days: number | null }
+  | { type: "GIFT"; id: string; count: number }
   | { type: "SPECIAL_ID"; days: number | null }
   | { type: "SVIP"; tier: number; days: number };
 export type Filter =
@@ -41,7 +42,9 @@ export function rewardText(items: RewardItem[], labels: { badges: Record<string,
             ? `${labels.badges[r.id]?.name ?? "a"} badge${d(r.days)}`
             : r.type === "ITEM"
               ? `${labels.items[r.id]?.name ?? "an"} ${KIND[labels.items[r.id]?.kind ?? ""] ?? "item"}${d(r.days)}`
-              : r.type === "SPECIAL_ID"
+              : r.type === "GIFT"
+                ? `${r.count}× ${labels.items[r.id]?.name ?? "gift"} in their Bag`
+                : r.type === "SPECIAL_ID"
                 ? `Special ID${d(r.days)}`
                 : `SVIP${r.tier} for ${r.days} days`,
       )

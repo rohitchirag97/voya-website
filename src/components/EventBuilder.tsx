@@ -38,6 +38,7 @@ const REWARD_CHIPS: Chip[] = [
   { key: "CHAT_BUBBLE", label: "Chat bubble", tone: "bg-sky-100 text-sky-800 border-sky-300", make: (i) => (firstOf(i, "CHAT_BUBBLE") ? { type: "ITEM", id: firstOf(i, "CHAT_BUBBLE")!, days: 30 } : null) },
   { key: "ENTRY_EFFECT", label: "Entry effect", tone: "bg-rose-100 text-rose-800 border-rose-300", make: (i) => (firstOf(i, "ENTRY_EFFECT") ? { type: "ITEM", id: firstOf(i, "ENTRY_EFFECT")!, days: 30 } : null) },
   { key: "SEAT_SKIN", label: "Seat skin", tone: "bg-orange-100 text-orange-800 border-orange-300", make: (i) => (firstOf(i, "SEAT_SKIN") ? { type: "ITEM", id: firstOf(i, "SEAT_SKIN")!, days: 30 } : null) },
+  { key: "GIFT", label: "Gift (Bag)", tone: "bg-pink-100 text-pink-800 border-pink-300", make: (i) => (firstOf(i, "GIFT") ? { type: "GIFT", id: firstOf(i, "GIFT")!, count: 1 } : null) },
   { key: "SPECIAL_ID", label: "Special ID", tone: "bg-emerald-100 text-emerald-800 border-emerald-300", make: () => ({ type: "SPECIAL_ID", days: null }) },
   { key: "SVIP", label: "SVIP days", tone: "bg-yellow-100 text-yellow-900 border-yellow-300", make: () => ({ type: "SVIP", tier: 1, days: 7 }) },
 ];
@@ -347,6 +348,23 @@ function RewardEditor({ r, items, onChange }: { r: RewardItem; items: ItemOption
       <>
         {tag}
         <input aria-label="Coins" inputMode="numeric" value={r.amount} onChange={(e) => onChange({ ...r, amount: num(e.target.value) })} className={`${input} h-8 w-32`} /> coins
+      </>
+    );
+  if (r.type === "GIFT")
+    return (
+      <>
+        {tag}
+        <select aria-label="Which gift" value={r.id} onChange={(e) => onChange({ ...r, id: e.target.value })} className={`${input} h-8 max-w-56`}>
+          {items
+            .filter((i) => i.kind === "GIFT")
+            .map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name}
+              </option>
+            ))}
+        </select>
+        ×
+        <input aria-label="How many" inputMode="numeric" value={r.count} onChange={(e) => onChange({ ...r, count: Math.min(9999, Math.max(1, num(e.target.value))) })} className={`${input} h-8 w-20`} />
       </>
     );
   if (r.type === "SPECIAL_ID")
