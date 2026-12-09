@@ -37,6 +37,7 @@ const REWARD_CHIPS: Chip[] = [
   { key: "CARD_DECOR", label: "Profile card", tone: "bg-indigo-100 text-indigo-800 border-indigo-300", make: (i) => (firstOf(i, "CARD_DECOR") ? { type: "ITEM", id: firstOf(i, "CARD_DECOR")!, days: 30 } : null) },
   { key: "CHAT_BUBBLE", label: "Chat bubble", tone: "bg-sky-100 text-sky-800 border-sky-300", make: (i) => (firstOf(i, "CHAT_BUBBLE") ? { type: "ITEM", id: firstOf(i, "CHAT_BUBBLE")!, days: 30 } : null) },
   { key: "ENTRY_EFFECT", label: "Entry effect", tone: "bg-rose-100 text-rose-800 border-rose-300", make: (i) => (firstOf(i, "ENTRY_EFFECT") ? { type: "ITEM", id: firstOf(i, "ENTRY_EFFECT")!, days: 30 } : null) },
+  { key: "SEAT_SKIN", label: "Seat skin", tone: "bg-orange-100 text-orange-800 border-orange-300", make: (i) => (firstOf(i, "SEAT_SKIN") ? { type: "ITEM", id: firstOf(i, "SEAT_SKIN")!, days: 30 } : null) },
   { key: "SPECIAL_ID", label: "Special ID", tone: "bg-emerald-100 text-emerald-800 border-emerald-300", make: () => ({ type: "SPECIAL_ID", days: null }) },
   { key: "SVIP", label: "SVIP days", tone: "bg-yellow-100 text-yellow-900 border-yellow-300", make: () => ({ type: "SVIP", tier: 1, days: 7 }) },
 ];

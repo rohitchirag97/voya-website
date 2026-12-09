@@ -548,11 +548,18 @@ const itemBody = (f: FormData, editing: boolean) => {
   body.append("forPrize", f.get("forPrize") === "on" ? "true" : "false");
   body.append("forMall", f.get("forMall") === "on" ? "true" : "false");
   body.append("internal", f.get("internal") === "on" ? "true" : "false");
+  // Mall price and days: sent even when empty, which clears them (not for sale / forever). Badges have neither.
+  if (f.has("mallPrice")) {
+    body.append("mallPrice", str(f, "mallPrice"));
+    body.append("mallDays", str(f, "mallDays"));
+  }
   // The artwork box (SVGA, PNG or WebP; one or two files): the API sorts out which is which.
   for (const file of f.getAll("art")) if (file instanceof File && file.size) body.append("art", file);
+  const locked = f.get("lockedArt"); // seat skins: the locked seat
+  if (locked instanceof File && locked.size) body.append("lockedArt", locked);
   return body;
 };
-const KIND_NAME: Record<string, string> = { BADGE: "Badge", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect" };
+const KIND_NAME: Record<string, string> = { BADGE: "Badge", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect", SEAT_SKIN: "Seat skin" };
 
 export async function createItem(f: FormData) {
   const kind = str(f, "kind");

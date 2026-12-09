@@ -5,7 +5,7 @@ import { ArtPreview } from "@/components/ArtPreview";
 import { api, can, requireMe } from "@/lib/api";
 import { createItem, updateItem } from "../../../actions";
 
-type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT";
+type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN";
 type Item = {
   kind: Kind;
   id: string;
@@ -13,11 +13,13 @@ type Item = {
   description: string;
   svg: string;
   svga: string | null;
-  style: { gradient: string[]; border: string; text: string; edge?: number } | null;
+  style: { gradient: string[]; border: string; text: string; edge?: number; locked?: string } | null;
   enabled: boolean;
   forPrize: boolean;
   forMall: boolean;
   internal: boolean;
+  mallPrice?: number | null; // badges have none: they aren't sold
+  mallDays?: number | null;
 };
 
 const KINDS: { kind: Kind; title: string; hint: string }[] = [
@@ -25,11 +27,12 @@ const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "AVATAR_FRAME", title: "Avatar frames", hint: "Worn around the profile picture. Square PNG/WebP (about 400 × 400) with a clear middle (the photo fills the centre 70%), or an animated SVGA." },
   { kind: "CARD_DECOR", title: "Profile card decorations", hint: "The trim along the top of the profile card: drawn full width at its own shape, the edge line on the card's top edge (art above it rises over the card). SVGA or PNG/WebP, about 750 wide." },
   { kind: "CHAT_BUBBLE", title: "Chat bubbles", hint: "Pick the bubble's colours. Optional: a small corner picture (PNG/WebP, about 88 × 52)." },
-  { kind: "ENTRY_EFFECT", title: "Entry effects", hint: "An SVGA animation that plays when the owner enters a room." },
+  { kind: "ENTRY_EFFECT", title: "Entry effects", hint: "An SVGA animation that plays when the owner enters a room (Mounts in the Mall)." },
+  { kind: "SEAT_SKIN", title: "Seat skins", hint: "The look of every seat in the owner's rooms: a square PNG/WebP (about 512 × 512) or SVGA. The person's picture covers the middle 74%, so decorate the outer ring; an empty seat shows the whole art. Add a locked version too." },
 ];
 
-// Every item made here: an event prize (events pick from these) and/or a Mall item (sold once the Mall opens; hidden
-// until then). Only people who own one can wear it: won, given (Give to user), or bought. Owner and Admin only.
+// Every item made here: an event prize (events pick from these) and/or a Mall item (sold in the app's Mall for its
+// price; badges aren't sold). Only people who own one can wear it: won, given (Give to user), or bought. Owner and Admin only.
 export default async function Items({ searchParams }: PageProps<"/admin/items">) {
   const me = await requireMe();
   if (!can(me, "items.manage")) redirect("/dashboard");
@@ -41,8 +44,8 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
       <div>
         <h1 className="text-2xl font-extrabold">Items</h1>
         <p className="mt-1 text-sm text-muted">
-          Badges, frames, profile cards, chat bubbles and entry effects. Event prize: usable in events. Mall item: sold once the Mall opens. Internal only (e.g. staff frames): never a
-          prize or in the Mall, only given by staff. Hover a picture to play it.
+          Badges, frames, profile cards, chat bubbles, entry effects (mounts) and seat skins. Event prize: usable in events. Mall item: sold in the app&apos;s Mall for its price (set
+          both; badges aren&apos;t sold). Internal only (e.g. staff frames): never a prize or in the Mall, only given by staff. Hover a picture to play it.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
@@ -72,7 +75,7 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
                       <span className="flex flex-col items-end gap-1">
                         {i.internal && <Pill tone="danger">Internal only</Pill>}
                         {i.forPrize && <Pill tone="gold">Event prize</Pill>}
-                        {i.forMall && <Pill tone="primary">Mall</Pill>}
+                        {i.forMall && <Pill tone="primary">{i.mallPrice ? `Mall · ${i.mallPrice.toLocaleString("en-IN")} coins · ${i.mallDays ? `${i.mallDays} days` : "forever"}` : "Mall · no price yet"}</Pill>}
                         {!i.enabled && <Pill>hidden</Pill>}
                       </span>
                     </div>
@@ -144,19 +147,34 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
         <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
         <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 25 MB.</span>
       </Field>
+      {kind === "SEAT_SKIN" && (
+        <Field label={`Locked seat art (optional${item?.style?.locked ? ", one is set: choose a file to replace it" : ""}): SVGA, PNG or WebP. Empty: the normal art with a lock icon`}>
+          <input name="lockedArt" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
+        </Field>
+      )}
+      {kind !== "BADGE" && (
+        <>
+          <Field label="Mall price (coins). Empty: not for sale">
+            <input name="mallPrice" type="number" min={1} step={1} defaultValue={item?.mallPrice ?? ""} placeholder="e.g. 5000" className={input} />
+          </Field>
+          <Field label="Lasts (days) per purchase. Empty: forever">
+            <input name="mallDays" type="number" min={1} max={3650} step={1} defaultValue={item?.mallDays ?? ""} placeholder="e.g. 30" className={input} />
+          </Field>
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-4 text-sm font-semibold sm:col-span-2">
         <label className="flex items-center gap-2">
           <input type="checkbox" name="forPrize" defaultChecked={item ? item.forPrize : true} className="h-4 w-4 accent-primary-strong" /> Event prize
         </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="forMall" defaultChecked={item?.forMall ?? false} className="h-4 w-4 accent-primary-strong" /> Mall item
+        <label className="flex items-center gap-2" title="Sold in the Mall. Untick to stop selling it: people who bought it keep it until their time runs out.">
+          <input type="checkbox" name="forMall" defaultChecked={item?.forMall ?? false} className="h-4 w-4 accent-primary-strong" /> Mall item (untick: off sale, buyers keep it)
         </label>
         <label className="flex items-center gap-2" title="Never an event prize or sold in the Mall. Only given by staff: Give to user, or a role's badge/frame.">
           <input type="checkbox" name="internal" defaultChecked={item?.internal ?? false} className="h-4 w-4 accent-primary-strong" /> Internal only (staff gives it)
         </label>
         {item && (
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="enabled" defaultChecked={item.enabled} className="h-4 w-4 accent-primary-strong" /> Shown (unticked: hidden everywhere)
+            <input type="checkbox" name="enabled" defaultChecked={item.enabled} className="h-4 w-4 accent-primary-strong" /> Shown (unticked: hidden everywhere, even from people who own it)
           </label>
         )}
         <button className={`${item ? ghost : button} ml-auto`}>{item ? "Save" : "Add"}</button>
