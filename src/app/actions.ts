@@ -669,6 +669,14 @@ export async function uploadLevelBadges(f: FormData) {
   });
 }
 
+// Room backgrounds only (other items can only be hidden): rooms using it go back to the default.
+export async function deleteBackground(f: FormData) {
+  await run(ITEMS, async () => {
+    await api("DELETE", `${ITEMS}/ROOM_BACKGROUND/${encodeURIComponent(str(f, "itemId"))}`);
+    return `"${str(f, "name")}" deleted`;
+  });
+}
+
 export async function removeLevelBadge(f: FormData) {
   await run(LEVEL_BADGES, async () => {
     await api("DELETE", `${LEVEL_BADGES}/${encodeURIComponent(str(f, "level"))}`);

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { button, Card, Flash, ghost, Hidden, input, Pill } from "@/components/ui";
 import { ArtPreview } from "@/components/ArtPreview";
 import { api, can, requireMe } from "@/lib/api";
-import { createItem, updateItem } from "../../../actions";
+import { createItem, deleteBackground, updateItem } from "../../../actions";
 
 type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN" | "ROOM_BACKGROUND";
 type Item = {
@@ -102,6 +102,17 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
                         <ItemForm kind={kind} item={i} />
                       </div>
                     </details>
+                    {kind === "ROOM_BACKGROUND" && (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer text-xs font-semibold text-danger">Delete</summary>
+                        <form action={deleteBackground} className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted">
+                          <Hidden name="itemId" value={i.id} />
+                          <Hidden name="name" value={i.name} />
+                          Gone for good: rooms using it switch to the default, and people who won or bought it lose it.
+                          <button className="rounded-lg bg-danger px-3 py-1.5 font-semibold text-white">Delete {i.name}</button>
+                        </form>
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>
