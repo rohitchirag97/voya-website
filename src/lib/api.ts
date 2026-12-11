@@ -19,7 +19,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   const form = body instanceof FormData; // file uploads go as multipart; fetch sets the boundary
   const res = await fetch(`${process.env.API_URL}/v1${path}`, {
     method,
-    headers: { ...(!form && { "content-type": "application/json" }), ...(token && { authorization: `Bearer ${token}` }) },
+    // x-voya-client: web sign-ins don't count as the account's one phone (the server signs other phones out).
+    headers: { "x-voya-client": "web", ...(!form && { "content-type": "application/json" }), ...(token && { authorization: `Bearer ${token}` }) },
     body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     cache: "no-store",
   });
