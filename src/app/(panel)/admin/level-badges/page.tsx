@@ -5,7 +5,7 @@ import { api, can, requireMe } from "@/lib/api";
 import { removeLevelBadge, uploadLevelBadges } from "../../../actions";
 
 type Row = { level: number; art: string; w: number; h: number };
-const LEVELS = Array.from({ length: 50 }, (_, i) => i + 1);
+const LEVELS = Array.from({ length: 101 }, (_, i) => i); // 0 (never recharged) to 100
 
 // Level badge art: one SVGA or picture per level, or one per range (each is used from its level up to the next one).
 // Levels with nothing covering them keep the app's plain "Lv N" pill. Phones get changes next time the app opens.
@@ -23,7 +23,7 @@ export default async function LevelBadges({ searchParams }: PageProps<"/admin/le
       <div>
         <h1 className="text-2xl font-extrabold">Level badges</h1>
         <p className="mt-1 text-sm text-muted">
-          The badge next to everyone&apos;s name. Each design is used from its level up to the next level that has one, so you can upload all 50 or one per range (1, 10, 20…). Hover a design to play it.
+          The badge next to everyone&apos;s name. Each design is used from its level up to the next level that has one, so you can upload one for every level from 0 to 100, or one per range (0, 1, 21, 41…). Level 0 is people who never recharged. Hover a design to play it.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
