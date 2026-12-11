@@ -543,11 +543,12 @@ const ITEMS = "/admin/items";
 // The item form as the API wants it: text fields, colours (bubbles), and the picture / animation files if chosen.
 const itemBody = (f: FormData, editing: boolean) => {
   const body = new FormData();
-  for (const k of ["name", "description", "from", "to", "border", "text", "edge"]) if (str(f, k)) body.append(k, str(f, k));
+  for (const k of ["name", "description", "from", "to", "border", "text", "edge", "access", "accessAt"]) if (str(f, k)) body.append(k, str(f, k));
   if (editing) body.append("enabled", f.get("enabled") === "on" ? "true" : "false");
   body.append("forPrize", f.get("forPrize") === "on" ? "true" : "false");
   body.append("forMall", f.get("forMall") === "on" ? "true" : "false");
   body.append("internal", f.get("internal") === "on" ? "true" : "false");
+  if (str(f, "kind") === "ROOM_BACKGROUND") body.append("isDefault", f.get("isDefault") === "on" ? "true" : "false");
   // Mall price and days: sent even when empty, which clears them (not for sale / forever). Badges have neither.
   if (f.has("mallPrice")) {
     body.append("mallPrice", str(f, "mallPrice"));
@@ -559,7 +560,7 @@ const itemBody = (f: FormData, editing: boolean) => {
   if (locked instanceof File && locked.size) body.append("lockedArt", locked);
   return body;
 };
-const KIND_NAME: Record<string, string> = { BADGE: "Badge", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect", SEAT_SKIN: "Seat skin" };
+const KIND_NAME: Record<string, string> = { BADGE: "Badge", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect", SEAT_SKIN: "Seat skin", ROOM_BACKGROUND: "Room background" };
 
 export async function createItem(f: FormData) {
   const kind = str(f, "kind");

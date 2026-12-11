@@ -5,7 +5,7 @@ import { ArtPreview } from "@/components/ArtPreview";
 import { api, can, requireMe } from "@/lib/api";
 import { createItem, updateItem } from "../../../actions";
 
-type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN";
+type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN" | "ROOM_BACKGROUND";
 type Item = {
   kind: Kind;
   id: string;
@@ -20,7 +20,15 @@ type Item = {
   internal: boolean;
   mallPrice?: number | null; // badges have none: they aren't sold
   mallDays?: number | null;
+  exclusive?: boolean; // room backgrounds: who may use it
+  minLevel?: number;
+  minSvip?: number;
+  isDefault?: boolean;
 };
+
+// A room background's rule, as the form's choice.
+const accessOf = (i?: Item) => (!i || (!i.exclusive && !i.minLevel && !i.minSvip) ? "everyone" : i.exclusive ? "owned" : i.minLevel ? "level" : "svip");
+const ACCESS_LABEL = { everyone: "Everyone", level: "From a level", svip: "SVIP tier and up", owned: "Owned only (event prize / Mall)" };
 
 const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "BADGE", title: "Badges", hint: "Shown on profiles. A square PNG/WebP (about 200 × 200), or an animated SVGA." },
@@ -28,6 +36,7 @@ const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "CARD_DECOR", title: "Profile card decorations", hint: "The trim along the top of the profile card: drawn full width at its own shape, the edge line on the card's top edge (art above it rises over the card). SVGA or PNG/WebP, about 750 wide." },
   { kind: "CHAT_BUBBLE", title: "Chat bubbles", hint: "Pick the bubble's colours. Optional: a small corner picture (PNG/WebP, about 88 × 52)." },
   { kind: "ENTRY_EFFECT", title: "Entry effects", hint: "An SVGA animation that plays when the owner enters a room (Mounts in the Mall)." },
+  { kind: "ROOM_BACKGROUND", title: "Room backgrounds", hint: "Full-screen pictures behind a room: portrait JPEG, PNG or WebP, about 1080 × 1920, up to 2 MB (no SVGA). Room owners pick them in Room settings > Background. Choose who can use each: everyone, from a level, an SVIP tier, or owned only (give it as an event prize or sell it in the Mall). Tick one as the default: every room shows it until its owner picks another. Own photos are for SVIP owners; when SVIP or an owned background runs out, the room goes back to the default." },
   { kind: "SEAT_SKIN", title: "Seat skins", hint: "The look of every seat in the owner's rooms: a square PNG/WebP (about 512 × 512) or SVGA. The person's picture covers the middle 74%, so decorate the outer ring; an empty seat shows the whole art. Add a locked version too." },
 ];
 
@@ -53,7 +62,7 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
       {KINDS.map(({ kind, title, hint }) => {
         const list = items.filter((i) => i.kind === kind);
         return (
-          <Card key={kind} title={title} hint={hint}>
+          <Card key={kind} id={kind} title={title} hint={hint}>
             <details className="mb-4 rounded-xl border border-dashed border-line">
               <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-primary-strong">New {title.toLowerCase().replace(/s$/, "")}</summary>
               <div className="px-3 pb-3">
@@ -73,6 +82,8 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
                         {i.description && <span className="block truncate text-xs text-muted">{i.description}</span>}
                       </span>
                       <span className="flex flex-col items-end gap-1">
+                        {i.isDefault && <Pill tone="primary">Default for every room</Pill>}
+                        {i.kind === "ROOM_BACKGROUND" && !i.isDefault && accessOf(i) !== "owned" && <Pill>{accessOf(i) === "level" ? `Level ${i.minLevel}+` : accessOf(i) === "svip" ? `SVIP${i.minSvip}+` : "Everyone"}</Pill>}
                         {i.internal && <Pill tone="danger">Internal only</Pill>}
                         {i.forPrize && <Pill tone="gold">Event prize</Pill>}
                         {i.forMall && <Pill tone="primary">{i.mallPrice ? `Mall · ${i.mallPrice.toLocaleString("en-IN")} coins · ${i.mallDays ? `${i.mallDays} days` : "forever"}` : "Mall · no price yet"}</Pill>}
@@ -143,10 +154,31 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
           <input name="edge" type="number" min={0} max={100} step={1} defaultValue={item?.style?.edge ?? ""} placeholder="Automatic" className={input} />
         </Field>
       )}
-      <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
-        <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
-        <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 25 MB.</span>
-      </Field>
+      {kind === "ROOM_BACKGROUND" ? (
+        <>
+          <Field label={`${item ? "Replace picture" : "Picture"}: JPEG, PNG or WebP, portrait, up to 2 MB`}>
+            <input name="art" type="file" accept="image/png,image/webp,image/jpeg" required={!item} className="text-sm" />
+          </Field>
+          <Field label="Who can use it">
+            <select name="access" defaultValue={accessOf(item)} className={input}>
+              {Object.entries(ACCESS_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Level or SVIP tier it needs (only for those two choices)">
+            <input name="accessAt" type="number" min={1} max={1000} step={1} defaultValue={item?.minLevel || item?.minSvip || ""} placeholder="e.g. 50 or 3" className={input} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2" title="Every room shows it until its owner picks another. Only one is the default: ticking this moves it here. Everyone can use it.">
+            <input type="checkbox" name="isDefault" defaultChecked={item?.isDefault ?? false} className="h-4 w-4 accent-primary-strong" /> Default for every room (rooms that haven&apos;t picked one show this)
+          </label>
+        </>
+      ) : (
+        <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
+          <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
+          <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 25 MB.</span>
+        </Field>
+      )}
       {kind === "SEAT_SKIN" && (
         <Field label={`Locked seat art (optional${item?.style?.locked ? ", one is set: choose a file to replace it" : ""}): SVGA, PNG or WebP. Empty: the normal art with a lock icon`}>
           <input name="lockedArt" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />

@@ -20,9 +20,9 @@ export function Flash({ ok, error }: { ok?: string | string[]; error?: string | 
   return null;
 }
 
-export function Card({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+export function Card({ title, hint, children, id }: { title: string; hint?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <section id={id} className="scroll-mt-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <h2 className="text-base font-bold">{title}</h2>
       {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
       <div className="mt-4">{children}</div>
