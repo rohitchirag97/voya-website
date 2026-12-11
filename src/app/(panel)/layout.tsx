@@ -1,5 +1,5 @@
 import { Sidebar, type NavGroup } from "@/components/Sidebar";
-import { api, requireMe, sellerStatus, songAccess } from "@/lib/api";
+import { api, can, requireMe, sellerStatus, songAccess } from "@/lib/api";
 import { menusFor } from "@/lib/nav";
 import { logout } from "../actions";
 
@@ -14,6 +14,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
     ...[...new Set(mine.map((m) => m.group))].map((title) => ({ title, links: mine.filter((m) => m.group === title).map(({ href, label, icon }) => ({ href, label, icon })) })),
     ...(seller ? [{ title: "Selling", links: [{ href: "/seller", label: "My seller wallet", icon: "wallet" as const }] }] : []),
     ...(songs ? [{ title: "Karaoke", links: [{ href: "/songs", label: "Add songs", icon: "music" as const }] }] : []),
+    // Business team: members who can add people, staff who approve adds, and the owner.
+    ...(["SUPER_ADMIN", "ADMIN", "BD"].includes(me.teamRole ?? "") || can(me, "team.approve") ? [{ title: "Business team", links: [{ href: "/team", label: "Team", icon: "agency" as const }] }] : []),
   ];
   const roleName = me.staffRole ? ((await api<{ roles: { id: string; name: string }[] }>("GET", "/staff-roles").catch(() => ({ roles: [] }))).roles.find((r) => r.id === me.staffRole)?.name ?? "Staff") : seller ? "Seller" : songs ? "Song uploader" : "Member";
 

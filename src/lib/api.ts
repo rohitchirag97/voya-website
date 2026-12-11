@@ -31,7 +31,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
 
 // A staff role id ("OWNER", or a role made in Roles); permissions: the role's access switches (server lib/permissions.ts).
 export type StaffRole = string;
-export type Me = { userId: string; displayName: string | null; publicId: number; staffRole: StaffRole | null; permissions: string[] };
+export type Me = { userId: string; displayName: string | null; publicId: number; staffRole: StaffRole | null; permissions: string[]; teamRole?: string | null };
 
 export const getMe = () => api<Me>("GET", "/me").catch(() => null);
 

@@ -748,3 +748,27 @@ export async function deleteSplash(f: FormData) {
     return "Splash deleted";
   });
 }
+
+// ---------- business team ----------
+
+export async function addTeamMember(f: FormData) {
+  await run("/team", async () => {
+    const r = await api<{ status: string }>("POST", "/team", { user: str(f, "user"), role: str(f, "role"), agencyName: str(f, "agencyName") || undefined });
+    return r.status === "APPROVED" ? "Added" : "Added. Waiting for approval";
+  });
+}
+
+export async function decideTeamMember(f: FormData) {
+  const approve = str(f, "approve") === "1";
+  await run("/team", async () => {
+    await api("POST", `/team/${str(f, "userId")}/${approve ? "approve" : "reject"}`);
+    return approve ? "Approved" : "Rejected";
+  });
+}
+
+export async function setTeamLook(f: FormData) {
+  await run("/team", async () => {
+    await api("PUT", `/team/looks/${str(f, "role")}`, { badgeId: str(f, "badgeId") || null, frameId: str(f, "frameId") || null });
+    return "Look saved. Everyone in the role has it now";
+  });
+}
