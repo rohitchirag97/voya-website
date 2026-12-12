@@ -11,7 +11,8 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   if (await getMe()) redirect("/dashboard");
   const sp = await searchParams;
   const phone = first(sp.phone);
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  // The app's Web client ID (public, not a secret); the env var can still override it.
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "1036733705918-uq45tdb6jifo73btaljt1ats55i8r44h.apps.googleusercontent.com";
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
