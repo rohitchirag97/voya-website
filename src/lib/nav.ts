@@ -7,6 +7,7 @@ export const MENUS = [
   { group: "People", href: "/admin", label: "Users", icon: "users", perm: "users.view" },
   { group: "People", href: "/admin/special-ids", label: "Special ID requests", icon: "crown", perm: "specialId.approve" },
   { group: "People", href: "/admin/roles", label: "Roles", icon: "shield", perm: "roles.assign" },
+  { group: "People", href: "/admin/v-tags", label: "V tags", icon: "shield", perm: "vTags.manage" },
   { group: "People", href: "/admin/agencies", label: "Agencies", icon: "agency", perm: "agencies.manage" },
   { group: "People", href: "/admin/sellers", label: "Coin sellers", icon: "coins", perm: "sellers.manage" },
   { group: "App content", href: "/admin/gifts", label: "Gifts", icon: "gift", perm: "gifts.manage" },

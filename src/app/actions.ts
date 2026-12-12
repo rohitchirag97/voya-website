@@ -132,6 +132,28 @@ export async function setVTag(f: FormData) {
   });
 }
 
+// V tag types (admin panel > V tags).
+const V_TAGS_PAGE = "/admin/v-tags";
+const vTagBody = (f: FormData) => ({ label: str(f, "label"), color: str(f, "color"), description: str(f, "description") });
+export async function createVTag(f: FormData) {
+  await run(V_TAGS_PAGE, async () => {
+    await api("POST", "/admin/v-tags", vTagBody(f));
+    return `${str(f, "label")} added`;
+  });
+}
+export async function updateVTag(f: FormData) {
+  await run(V_TAGS_PAGE, async () => {
+    await api("PATCH", `/admin/v-tags/${encodeURIComponent(str(f, "id"))}`, vTagBody(f));
+    return "Saved";
+  });
+}
+export async function deleteVTag(f: FormData) {
+  await run(V_TAGS_PAGE, async () => {
+    await api("DELETE", `/admin/v-tags/${encodeURIComponent(str(f, "id"))}`);
+    return "V tag type deleted";
+  });
+}
+
 // Staff only. Empty officialId gives them a regular 9-digit ID again.
 export async function setOfficialId(f: FormData) {
   const raw = str(f, "officialId");

@@ -3,15 +3,6 @@ import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input,
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
 import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTag, unbanUser } from "../../actions";
 
-// Same list as the server's lib/vTags.ts.
-const V_TAGS = [
-  { key: "VERIFIED", label: "🔵 Verified" },
-  { key: "SINGER", label: "🩷 Verified Singer" },
-  { key: "HOST", label: "🟣 Verified Host" },
-  { key: "CREATOR", label: "🟢 Verified Creator" },
-  { key: "STAR", label: "🟡 Verified Star" },
-];
-
 type AdminUser = {
   userId: string;
   displayName: string | null;
@@ -51,6 +42,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
   const users = found?.users ?? [];
   const back = `/admin?q=${encodeURIComponent(q)}`;
   const owner = me.staffRole === "OWNER";
+  const vTags = can(me, "users.vTag") ? (await api<{ vTags: { key: string; label: string }[] }>("GET", "/admin/v-tags")).vTags : [];
   const roles = can(me, "roles.assign") ? (await api<{ roles: Role[] }>("GET", "/admin/roles")).roles : null;
   const roleName = (id: string) => roles?.find((r) => r.id === id)?.name ?? id;
 
@@ -127,7 +119,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                       <div className="mt-1.5 flex gap-2">
                         <select name="vTag" defaultValue={u.vTag ?? ""} className={`${input} min-w-0 flex-1`}>
                           <option value="">None</option>
-                          {V_TAGS.map((t) => (
+                          {vTags.map((t) => (
                             <option key={t.key} value={t.key}>
                               {t.label}
                             </option>
