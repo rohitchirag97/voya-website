@@ -123,6 +123,15 @@ export async function setSpecialId(f: FormData) {
   });
 }
 
+// V tag (verification mark): a kind, or empty to take it off.
+export async function setVTag(f: FormData) {
+  const vTag = str(f, "vTag") || null;
+  await run(backTo(f, "/admin"), async () => {
+    await api("POST", `/admin/users/${str(f, "userId")}/v-tag`, { vTag });
+    return vTag ? "V tag given" : "V tag removed";
+  });
+}
+
 // Staff only. Empty officialId gives them a regular 9-digit ID again.
 export async function setOfficialId(f: FormData) {
   const raw = str(f, "officialId");

@@ -1,7 +1,16 @@
 import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, unbanUser } from "../../actions";
+import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTag, unbanUser } from "../../actions";
+
+// Same list as the server's lib/vTags.ts.
+const V_TAGS = [
+  { key: "VERIFIED", label: "🔵 Verified" },
+  { key: "SINGER", label: "🩷 Verified Singer" },
+  { key: "HOST", label: "🟣 Verified Host" },
+  { key: "CREATOR", label: "🟢 Verified Creator" },
+  { key: "STAR", label: "🟡 Verified Star" },
+];
 
 type AdminUser = {
   userId: string;
@@ -11,6 +20,7 @@ type AdminUser = {
   specialIdStyle?: string;
   songUploader: boolean;
   staffRole: StaffRole | null;
+  vTag: string | null;
   status: string;
   bannedUntil: string | null; // status BANNED: when it lifts (null = lifetime)
   banReason: string | null;
@@ -105,6 +115,27 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                       </div>
                     </label>
                     {self && <p className="text-xs text-muted">That’s you. To step down, make someone else the owner.</p>}
+                  </form>
+                )}
+
+                {can(me, "users.vTag") && (
+                  <form action={setVTag}>
+                    <Hidden name="userId" value={u.userId} />
+                    <Hidden name="back" value={back} />
+                    <label className="block text-xs font-semibold text-muted">
+                      V tag (verification, shown next to their name)
+                      <div className="mt-1.5 flex gap-2">
+                        <select name="vTag" defaultValue={u.vTag ?? ""} className={`${input} min-w-0 flex-1`}>
+                          <option value="">None</option>
+                          {V_TAGS.map((t) => (
+                            <option key={t.key} value={t.key}>
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button className={ghost}>Save</button>
+                      </div>
+                    </label>
                   </form>
                 )}
 
