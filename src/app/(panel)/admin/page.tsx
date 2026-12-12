@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
+import { VTagMark } from "@/components/VTagMark";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTag, unbanUser } from "../../actions";
+import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTags, unbanUser } from "../../actions";
 
 type AdminUser = {
   userId: string;
@@ -11,7 +12,7 @@ type AdminUser = {
   specialIdStyle?: string;
   songUploader: boolean;
   staffRole: StaffRole | null;
-  vTag: string | null;
+  vTags?: string[];
   status: string;
   bannedUntil: string | null; // status BANNED: when it lifts (null = lifetime)
   banReason: string | null;
@@ -42,7 +43,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
   const users = found?.users ?? [];
   const back = `/admin?q=${encodeURIComponent(q)}`;
   const owner = me.staffRole === "OWNER";
-  const vTags = can(me, "users.vTag") ? (await api<{ vTags: { key: string; label: string }[] }>("GET", "/admin/v-tags")).vTags : [];
+  const vTags = can(me, "users.vTag") ? (await api<{ vTags: { key: string; label: string; color: string }[] }>("GET", "/admin/v-tags")).vTags : [];
   const roles = can(me, "roles.assign") ? (await api<{ roles: Role[] }>("GET", "/admin/roles")).roles : null;
   const roleName = (id: string) => roles?.find((r) => r.id === id)?.name ?? id;
 
@@ -111,23 +112,20 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                 )}
 
                 {can(me, "users.vTag") && (
-                  <form action={setVTag}>
+                  <form action={setVTags}>
                     <Hidden name="userId" value={u.userId} />
                     <Hidden name="back" value={back} />
-                    <label className="block text-xs font-semibold text-muted">
-                      V tag (verification, shown next to their name)
-                      <div className="mt-1.5 flex gap-2">
-                        <select name="vTag" defaultValue={u.vTag ?? ""} className={`${input} min-w-0 flex-1`}>
-                          <option value="">None</option>
-                          {vTags.map((t) => (
-                            <option key={t.key} value={t.key}>
-                              {t.label}
-                            </option>
-                          ))}
-                        </select>
-                        <button className={ghost}>Save</button>
-                      </div>
-                    </label>
+                    <p className="text-xs font-semibold text-muted">V tags (tick any; the top ticked one shows on their picture)</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {vTags.map((t) => (
+                        <label key={t.key} className="flex items-center gap-1.5 text-sm">
+                          <input type="checkbox" name="vTags" value={t.key} defaultChecked={(u.vTags ?? []).includes(t.key)} />
+                          <VTagMark color={t.color} size={16} />
+                          {t.label}
+                        </label>
+                      ))}
+                      <button className={`${ghost} h-8 px-3 text-xs`}>Save</button>
+                    </div>
                   </form>
                 )}
 

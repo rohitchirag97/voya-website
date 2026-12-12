@@ -123,18 +123,23 @@ export async function setSpecialId(f: FormData) {
   });
 }
 
-// V tag (verification mark): a kind, or empty to take it off.
-export async function setVTag(f: FormData) {
-  const vTag = str(f, "vTag") || null;
+// V tags (verification marks): every ticked type; none ticked takes them all off.
+export async function setVTags(f: FormData) {
+  const vTags = f.getAll("vTags").map(String);
   await run(backTo(f, "/admin"), async () => {
-    await api("POST", `/admin/users/${str(f, "userId")}/v-tag`, { vTag });
-    return vTag ? "V tag given" : "V tag removed";
+    await api("POST", `/admin/users/${str(f, "userId")}/v-tags`, { vTags });
+    return vTags.length ? "V tags saved" : "V tags removed";
   });
 }
 
 // V tag types (admin panel > V tags).
 const V_TAGS_PAGE = "/admin/v-tags";
-const vTagBody = (f: FormData) => ({ label: str(f, "label"), color: str(f, "color"), description: str(f, "description") });
+const vTagBody = (f: FormData) => ({
+  label: str(f, "label"),
+  color: str(f, "color"),
+  description: str(f, "description"),
+  ...(str(f, "sortOrder") ? { sortOrder: Number(str(f, "sortOrder")) } : {}),
+});
 export async function createVTag(f: FormData) {
   await run(V_TAGS_PAGE, async () => {
     await api("POST", "/admin/v-tags", vTagBody(f));
