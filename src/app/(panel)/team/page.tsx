@@ -12,7 +12,7 @@ type Item = { id: string; name: string; kind: string };
 const NAMES: Record<Role, string> = { SUPER_ADMIN: "Super Admin", ADMIN: "Admin", BD: "BD", AGENCY: "Agency", COIN_SELLER: "Coin seller" };
 const who = (m: { displayName: string | null; publicId: number }) => `${m.displayName ?? "(no name yet)"} · ID ${m.publicId}`;
 
-// Business team: add people under you (each add waits for approval), see your team; approvers also get the queue and
+// Business team: add people under you (only Coin sellers wait for approval), see your team; approvers also get the queue and
 // each role's badge and frame. Commission comes later.
 export default async function Team({ searchParams }: PageProps<"/team">) {
   const me = await requireMe();
@@ -28,13 +28,13 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
         <h1 className="text-2xl font-extrabold">Business team</h1>
         <p className="mt-1 text-sm text-muted">
           {t.me ? `You're a ${NAMES[t.me.role]}${t.me.status === "PENDING" ? " (waiting for approval)" : ""}.` : "Super Admins add Admins, BDs, Agencies and Coin sellers; Admins add BDs, Agencies and Coin sellers; BDs add Agencies and Coin sellers."}{" "}
-          Every add needs approval from someone else.
+          Admins, BDs and Agencies start at once; a Coin seller needs approval from someone else.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 
       {t.canAdd.length > 0 && (
-        <Card title="Add someone to your team" hint="They join under you once approved. An Agency opens with the name you give; a Coin seller becomes a top seller.">
+        <Card title="Add someone to your team" hint="They join under you at once and an Agency opens with the name you give. A Coin seller waits for approval, then becomes a top seller. To change someone's role, the owner adds them again with the new role.">
           <form action={addTeamMember} className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto]">
             <input name="user" required placeholder="Their profile ID or special ID" aria-label="User" className={input} />
             <select name="role" aria-label="Role" className={input}>
@@ -70,7 +70,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
       )}
 
       {t.approver && (
-        <Card title="Waiting for approval" hint="Approving an Agency opens it; a Coin seller becomes a top seller. You can't approve your own adds.">
+        <Card title="Waiting for approval" hint="Approving a Coin seller makes them a top seller. You can't approve your own adds.">
           {queue.length ? (
             <ul className="divide-y divide-line">
               {queue.map((m) => (
@@ -102,7 +102,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
       )}
 
       {looks && (
-        <Card title="Badge and frame for each role" hint="Given on approval; saving gives it to everyone already in the role. Make badges and frames in Items.">
+        <Card title="Badge and frame for each role" hint="Given when someone starts in the role; saving gives it to everyone already in the role. Make badges and frames in Items.">
           <div className="space-y-3">
             {(Object.keys(NAMES) as Role[]).map((r) => {
               const l = looks.looks.find((x) => x.role === r);
