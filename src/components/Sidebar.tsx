@@ -49,7 +49,7 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
     <nav aria-label="Panel" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
       {groups.map((g) => (
         <div key={g.title}>
-          <p className="px-3 pb-2 text-xs font-semibold text-white/45">{g.title}</p>
+          <p className="px-3 pb-2 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-violet-200/60">{g.title}</p>
           <ul className="space-y-0.5">
             {g.links.map((l) => {
               const on = l.href === active;
@@ -59,12 +59,15 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
                     href={l.href}
                     aria-current={on ? "page" : undefined}
                     onClick={() => setOpen(false)}
-                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      on ? "bg-primary/15 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+                    className={`group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-primary ${
+                      on ? "bg-white/15 text-white shadow-lg shadow-black/20 ring-1 ring-white/20" : "text-violet-100/75 hover:bg-white/8 hover:text-white"
                     }`}
                   >
-                    {on && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-primary" aria-hidden />}
-                    <span className={on ? "text-primary" : ""}>
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
+                        on ? "bg-linear-to-br from-primary to-pink text-white shadow-md shadow-pink/30" : "bg-white/8 text-violet-100/80 group-hover:bg-white/15 group-hover:text-white"
+                      }`}
+                    >
                       <Icon name={l.icon} />
                     </span>
                     {l.label}
@@ -80,12 +83,12 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
 
   const brand = (
     <Link href="/dashboard" className="flex items-center gap-2.5 px-6 py-5 outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-white">
-        <Image src="/icon.png" alt="" width={26} height={26} priority />
+      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-white shadow-lg shadow-black/25 ring-2 ring-white/30">
+        <Image src="/icon.png" alt="" width={28} height={28} priority />
       </span>
       <span className="leading-tight">
-        <span className="block text-base font-extrabold text-white">VoyaLive</span>
-        <span className="block text-xs text-white/50">Admin panel</span>
+        <span className="block text-lg font-extrabold tracking-tight text-white">VoyaLive</span>
+        <span className="block text-xs font-semibold text-transparent bg-linear-to-r from-primary to-pink bg-clip-text">Admin panel</span>
       </span>
     </Link>
   );
@@ -93,7 +96,7 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
   return (
     <>
       {/* Phones: a top strip with the menu button. */}
-      <div className="sticky top-0 z-30 flex items-center gap-3 bg-night px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center gap-3 bg-linear-to-r from-violet-deep via-[#4c1d95] to-[#0e3a5c] px-4 py-3 shadow-lg shadow-violet/20 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -107,16 +110,16 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
         </button>
         <span className="font-extrabold text-white">VoyaLive</span>
       </div>
-      {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-night/60 lg:hidden" />}
+      {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-violet-deep/50 backdrop-blur-sm lg:hidden" />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-night transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-linear-to-b from-violet-deep via-[#3b1a7a] to-[#0e2f4f] shadow-2xl shadow-violet-deep/30 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {brand}
         {nav}
-        <div className="border-t border-white/10 p-3">{footer}</div>
+        <div className="border-t border-white/10 bg-black/10 p-3">{footer}</div>
       </aside>
     </>
   );

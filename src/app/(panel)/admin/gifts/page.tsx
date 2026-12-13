@@ -178,7 +178,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
         </Panel>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
         <div className="hidden grid-cols-[40px_minmax(0,2fr)_minmax(0,1fr)_110px_90px_80px_120px] gap-3 border-b border-line px-4 py-2 text-xs font-semibold text-muted sm:grid">
           <span />
           <span>Gift</span>
@@ -293,7 +293,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
 // A collapsed section opened by its button-like label (no client JS).
 function Panel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <details className="w-full rounded-2xl border border-line bg-surface open:p-4 [&:not([open])]:w-auto">
+    <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-4 [&:not([open])]:w-auto">
       <summary className={`${ghost} inline-flex list-none items-center border-0`}>{label}</summary>
       <div className="mt-3">{children}</div>
     </details>

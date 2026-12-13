@@ -50,7 +50,7 @@ export default async function Notices({ searchParams }: PageProps<"/admin/notice
       <section className="space-y-3">
         {!notices.length && <p className="text-sm text-muted">No notices yet.</p>}
         {notices.map((n) => (
-          <details key={n.id} className="rounded-2xl border border-line bg-surface">
+          <details key={n.id} className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
             <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3">
               {n.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- served by the API, not part of the site build

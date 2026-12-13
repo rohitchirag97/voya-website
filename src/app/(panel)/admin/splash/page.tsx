@@ -40,7 +40,7 @@ export default async function Splashes({ searchParams }: PageProps<"/admin/splas
       <section className="space-y-3">
         {!splashes.length && <p className="text-sm text-muted">No splash screens yet.</p>}
         {splashes.map((s) => (
-          <details key={s.id} className="rounded-2xl border border-line bg-surface">
+          <details key={s.id} className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
             <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3">
               <ArtPreview svga={s.art} label={s.title} />
               <span className="min-w-0 flex-1">

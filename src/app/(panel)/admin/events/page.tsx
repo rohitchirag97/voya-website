@@ -41,7 +41,7 @@ export default async function Events({ searchParams }: PageProps<"/admin/events"
         </form>
       </Card>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
         {!events.length && <p className="px-4 py-6 text-sm text-muted">No events yet.</p>}
         {events.map((e) => (
           <Link key={e.id} href={`/admin/events/${e.id}`} className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 last:border-b-0 hover:bg-surface-high">

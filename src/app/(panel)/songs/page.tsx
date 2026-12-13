@@ -72,7 +72,7 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
         </details>
       </Card>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
         <h2 className="border-b border-line px-4 py-3 font-bold">Songs you added ({songs.length})</h2>
         {!songs.length && <p className="px-4 py-6 text-sm text-muted">None yet. Add your first song above.</p>}
         {songs.map((s) => (

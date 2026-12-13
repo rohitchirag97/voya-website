@@ -68,7 +68,7 @@ export default async function Analytics() {
         <Chart title="Coin seller payments per day" days={d.days} pick={(x) => x.sellerRupees} format={rupees} />
       </div>
 
-      <details className="rounded-2xl border border-line bg-surface p-4">
+      <details className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-4">
         <summary className="cursor-pointer text-sm font-semibold">Show the numbers as a table</summary>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-140 text-right text-sm tabular-nums">
@@ -101,9 +101,10 @@ export default async function Analytics() {
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-extrabold tabular-nums">{value}</p>
+    <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-5 shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
+      <span aria-hidden className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-linear-to-br from-primary/25 to-pink/25 blur-xl" />
+      <p className="text-xs font-bold uppercase tracking-wider text-[#6d5a99]">{label}</p>
+      <p className="mt-1 bg-linear-to-r from-violet-deep to-violet bg-clip-text text-3xl font-extrabold tabular-nums text-transparent">{value}</p>
       {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -145,7 +146,7 @@ function Chart({ title, days, pick, format }: { title: string; days: Day[]; pick
   const y = (v: number) => top + (H - top - bottom) * (1 - v / max);
   const total = values.reduce((s, v) => s + v, 0);
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-bold">{title}</h2>
         <p className="text-sm text-muted tabular-nums">{format(total)} in 30 days</p>

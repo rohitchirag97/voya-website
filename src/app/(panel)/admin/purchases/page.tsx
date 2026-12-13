@@ -140,7 +140,7 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
 
 function Total({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-4">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-2xl font-extrabold tabular-nums">{value}</p>
     </div>

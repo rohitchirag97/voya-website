@@ -37,7 +37,7 @@ export default async function Roles({ searchParams }: PageProps<"/admin/roles">)
 
       <div className="space-y-3">
         {roles.map((r) => (
-          <details key={r.id} className="rounded-2xl border border-line bg-surface">
+          <details key={r.id} className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
             <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3">
               <span className="h-4 w-4 rounded-full" style={{ background: r.color }} aria-hidden />
               <span className="font-semibold">{r.name}</span>

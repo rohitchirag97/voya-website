@@ -16,6 +16,9 @@
   --success: #10b981;
   --danger: #ef4444;
   --night: #070d16;
+  --violet: #7c3aed;
+  --violet-deep: #2e1065;
+  --pink: #ec4899;
 }
 
 @theme inline {
@@ -32,12 +35,51 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-night: var(--night);
+  --color-violet: var(--violet);
+  --color-violet-deep: var(--violet-deep);
+  --color-pink: var(--pink);
   --font-sans: var(--font-jakarta);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Admin panel (wrapper class .panel only, so the public site keeps its look): a soft lavender-and-cyan wash behind
+   the pages, gradient page titles, and tables with a tinted header and row hover. */
+.panel {
+  --border: #ebe6f6;
+  --surface-high: #f3f0fa;
+  --muted: #6b6785;
+  background:
+    radial-gradient(60rem 28rem at 85% -8%, rgb(124 58 237 / 0.10), transparent 70%),
+    radial-gradient(48rem 24rem at 10% -10%, rgb(8 201 217 / 0.12), transparent 70%),
+    #f6f5fb;
+  background-attachment: fixed;
+}
+.panel main h1 {
+  background: linear-gradient(90deg, #4c1d95, #7c3aed 45%, #0891b2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.02em;
+}
+.panel main table thead th {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6d5a99;
+}
+.panel main table thead tr {
+  border-bottom: 1px solid #ebe6f7;
+}
+.panel main table tbody tr {
+  border-top: 1px solid #f1eef8;
+  transition: background-color 120ms;
+}
+.panel main table tbody tr:hover {
+  background: #faf8ff;
 }
 
 /* Speaking rings on the landing page. */

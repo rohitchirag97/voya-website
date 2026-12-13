@@ -7,7 +7,7 @@ import { button, ghost } from "@/components/ui";
 export default function PanelError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
   return (
-    <section className="mx-auto max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
+    <section className="mx-auto max-w-md rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-8 text-center shadow-sm">
       <p className="text-4xl" aria-hidden>
         😵‍💫
       </p>

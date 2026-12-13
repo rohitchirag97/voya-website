@@ -54,7 +54,7 @@ export default async function CoinAudit({ searchParams }: PageProps<"/admin/coin
             const b = data!.check[k];
             const ok = b.mismatched === 0 && b.balances === b.ledger;
             return (
-              <section key={k} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+              <section key={k} className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm text-muted">{CARDS[k][0]}</p>
                   <Pill tone={ok ? "success" : "danger"}>{ok ? "Books balance" : `${b.mismatched} wallet(s) don't match`}</Pill>

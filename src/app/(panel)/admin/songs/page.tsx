@@ -69,7 +69,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
         ))}
       </nav>
 
-      <details className="w-full rounded-2xl border border-line bg-surface open:p-4 [&:not([open])]:w-auto">
+      <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-4 [&:not([open])]:w-auto">
         <summary className={`${ghost} inline-flex list-none items-center border-0`}>Add a song</summary>
         <form action={createSong} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Hidden name="back" value={back} />
@@ -100,7 +100,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
         </form>
       </details>
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)]">
         <div className="hidden grid-cols-[48px_minmax(0,2fr)_minmax(0,1fr)_70px_70px_140px] gap-3 border-b border-line px-4 py-2 text-xs font-semibold text-muted sm:grid">
           <span />
           <span>Song</span>

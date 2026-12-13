@@ -102,7 +102,7 @@ export default async function GameProfit({ searchParams }: PageProps<"/admin/gam
           { label: "Total paid out", value: total.paid, cls: "" },
           { label: total.profit < 0 ? "App loss" : "App profit", value: total.profit, cls: tone(total.profit) },
         ].map((s) => (
-          <section key={s.label} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <section key={s.label} className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-5 shadow-sm">
             <p className="text-sm text-muted">{s.label}</p>
             <p className={`mt-1 text-2xl font-extrabold tabular-nums ${s.cls}`}>{fmt(s.value)}</p>
           </section>

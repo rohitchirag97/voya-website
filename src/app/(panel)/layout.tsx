@@ -21,7 +21,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
 
   const footer = (
     <div className="flex items-center gap-3 rounded-lg px-3 py-2">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/20 text-sm font-bold text-primary">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-pink text-sm font-bold text-white ring-2 ring-white/25">
         {(me.displayName ?? "?").slice(0, 1).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
@@ -45,9 +45,9 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
   );
 
   return (
-    <div className="min-h-screen lg:pl-64">
+    <div className="panel min-h-screen lg:pl-64">
       <Sidebar groups={groups} footer={footer} />
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-8 sm:py-10">{children}</main>
     </div>
   );
 }
