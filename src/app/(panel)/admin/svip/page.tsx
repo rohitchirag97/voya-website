@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ArtPreview } from "@/components/ArtPreview";
 import { button, Card, Flash, ghost, Hidden, input, Pill } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { createSvipItem, removeSvipFx, updateSvipItem, uploadSvipFx } from "../../../actions";
+import { createSvipItem, moveCpBackdrop, removeCpBackdrop, removeSvipFx, updateSvipItem, uploadCpBackdrop, uploadSvipFx } from "../../../actions";
 
 type Asset = { kind: "entry" | "fullEntry" | "seat" | "name" | "badge"; tier: number; svga: string };
 type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string; edge?: number } | null; minSvip: number; enabled: boolean };
@@ -28,7 +28,7 @@ export default async function Svip({ searchParams }: PageProps<"/admin/svip">) {
   const me = await requireMe();
   if (!can(me, "svip.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { assets, items } = await api<{ assets: Asset[]; items: Item[] }>("GET", "/admin/svip");
+  const { assets, items, cpBackdrops, cpMaxLevel } = await api<{ assets: Asset[]; items: Item[]; cpBackdrops: { fromLevel: number; svga: string }[]; cpMaxLevel: number }>("GET", "/admin/svip");
   const at = (kind: Asset["kind"], tier: number) => assets.find((a) => a.kind === kind && a.tier === tier);
 
   return (
@@ -83,6 +83,52 @@ export default async function Svip({ searchParams }: PageProps<"/admin/svip">) {
               ))}
             </tbody>
           </table>
+        </div>
+      </Card>
+
+      <Card
+        title="Love CP backdrops"
+        hint="Plays behind the Love CP card on profiles. Each backdrop starts at its level and stays until the next one starts. SVGA (up to 25 MB) or a PNG/WebP picture."
+      >
+        <div className="space-y-3">
+          {cpBackdrops.map((b, i) => {
+            const until = cpBackdrops[i + 1] ? cpBackdrops[i + 1]!.fromLevel - 1 : cpMaxLevel;
+            return (
+              <div key={b.fromLevel} className="flex flex-wrap items-center gap-4 rounded-2xl border border-line p-3">
+                <ArtPreview svga={b.svga} label={`Love CP backdrop from level ${b.fromLevel}`} />
+                <div className="min-w-32">
+                  <p className="text-sm font-bold">{until > b.fromLevel ? `Lv.${b.fromLevel} – ${until}` : `Lv.${b.fromLevel}`}</p>
+                  <p className="text-xs text-muted">starts at Lv.{b.fromLevel}</p>
+                </div>
+                <form action={uploadCpBackdrop} className="flex items-center gap-2">
+                  <Hidden name="level" value={String(b.fromLevel)} />
+                  <input name="svga" type="file" accept=".svga,image/png,image/webp,image/jpeg" required className="w-44 text-xs" aria-label={`New animation for the backdrop from level ${b.fromLevel}`} />
+                  <button className={`${ghost} h-8 px-3 text-xs`}>Replace</button>
+                </form>
+                <form action={moveCpBackdrop} className="flex items-center gap-2">
+                  <Hidden name="from" value={String(b.fromLevel)} />
+                  <label className="text-xs font-semibold text-muted">
+                    Start at Lv.
+                    <input name="to" type="number" min={1} max={cpMaxLevel} required defaultValue={b.fromLevel} className={`${input} ml-1 h-8 w-16`} />
+                  </label>
+                  <button className={`${ghost} h-8 px-3 text-xs`}>Move</button>
+                </form>
+                <form action={removeCpBackdrop}>
+                  <Hidden name="level" value={String(b.fromLevel)} />
+                  <button className="text-xs font-semibold text-muted hover:text-danger">Remove</button>
+                </form>
+              </div>
+            );
+          })}
+          {!cpBackdrops.length && <p className="text-sm text-muted">No backdrops: every Love CP card shows its plain colour.</p>}
+          <form action={uploadCpBackdrop} className="flex flex-wrap items-end gap-3 border-t border-line pt-4">
+            <label className="text-xs font-semibold text-muted">
+              New backdrop from Lv.
+              <input name="level" type="number" min={1} max={cpMaxLevel} required className={`${input} mt-1.5 block w-20`} />
+            </label>
+            <input name="svga" type="file" accept=".svga,image/png,image/webp,image/jpeg" required className="w-52 text-xs" aria-label="Animation for the new backdrop" />
+            <button className={button}>Add</button>
+          </form>
         </div>
       </Card>
 

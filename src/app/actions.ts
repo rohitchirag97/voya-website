@@ -756,6 +756,33 @@ export async function removeSvipFx(f: FormData) {
   });
 }
 
+// Love CP card backdrops: add or replace the animation at a starting level, move one, or remove it.
+export async function uploadCpBackdrop(f: FormData) {
+  const level = str(f, "level");
+  await run(SVIP, async () => {
+    const body = new FormData();
+    const file = f.get("svga");
+    if (file instanceof File && file.size) body.append("svga", file);
+    await api("POST", `${SVIP}/cp-backdrop/${encodeURIComponent(level)}`, body);
+    return `Love CP backdrop from Lv.${level} saved. Phones get it next time they open a profile.`;
+  });
+}
+export async function moveCpBackdrop(f: FormData) {
+  const from = str(f, "from");
+  const to = str(f, "to");
+  await run(SVIP, async () => {
+    await api("POST", `${SVIP}/cp-backdrop/${encodeURIComponent(from)}/move`, { to: Number(to) });
+    return `Backdrop now starts at Lv.${to}`;
+  });
+}
+export async function removeCpBackdrop(f: FormData) {
+  const level = str(f, "level");
+  await run(SVIP, async () => {
+    await api("DELETE", `${SVIP}/cp-backdrop/${encodeURIComponent(level)}`);
+    return `Backdrop from Lv.${level} removed`;
+  });
+}
+
 export async function createSvipItem(f: FormData) {
   await run(SVIP, async () => {
     await api("POST", `${SVIP}/items/${encodeURIComponent(str(f, "kind"))}/${encodeURIComponent(str(f, "tier"))}`, itemBody(f, false));
