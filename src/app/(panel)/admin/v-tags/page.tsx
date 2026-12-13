@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Card, Flash, ghost, button, danger, input, Hidden } from "@/components/ui";
 import { VTagMark } from "@/components/VTagMark";
+import { VTagOrder } from "@/components/VTagOrder";
 import { api, can, requireMe } from "@/lib/api";
 import { createVTag, deleteVTag, updateVTag } from "../../../actions";
 
@@ -18,17 +19,17 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
       <div>
         <h1 className="text-2xl font-extrabold">V tags</h1>
         <p className="mt-1 text-sm text-muted">
-          Verification marks. Each type has a name, a colour (the V is always white) and a rank. Someone with several shows one V, in the colour of their highest-ranked type, then every name in rank order: “V Official Host, Verified Singer”. Lower rank number = higher up. Give them on the Users page; deleting a type takes it off everyone.
+          Verification marks. Each type has a name and a colour (the V is always white). Someone with several shows one V, in the colour of their highest type in the order below, then every name in that order: “V Official Host, Verified Singer”. Give them on the Users page; deleting a type takes it off everyone.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 
-      <Card title="New type">
+      <Card title="Order" hint="Drag a type up or down; it saves when you let go. Top is highest.">
+        {vTags.length ? <VTagOrder tags={vTags} /> : <p className="text-sm text-muted">No types yet.</p>}
+      </Card>
+
+      <Card title="New type" hint="New types go to the bottom of the order.">
         <form action={createVTag} className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-semibold text-muted">
-            Rank
-            <input name="sortOrder" type="number" min={0} max={9999} defaultValue={100} className={`${input} mt-1.5 block w-20`} />
-          </label>
           <label className="text-xs font-semibold text-muted">
             Name
             <input name="label" required maxLength={30} placeholder="e.g. Verified DJ" className={`${input} mt-1.5 block w-56`} />
@@ -45,7 +46,7 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
         </form>
       </Card>
 
-      <Card title="Types" hint="Highest rank first.">
+      <Card title="Types" hint="Edit a name, colour or description.">
         {vTags.length ? (
           <div className="space-y-3">
             {vTags.map((t) => (
@@ -55,10 +56,6 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
                   <span className="flex h-10 items-center gap-1.5 text-sm font-bold" style={{ color: t.color }}>
                     <VTagMark color={t.color} size={22} />
                   </span>
-                  <label className="text-xs font-semibold text-muted">
-                    Rank
-                    <input name="sortOrder" type="number" required min={0} max={9999} defaultValue={t.sortOrder} className={`${input} mt-1.5 block w-20`} />
-                  </label>
                   <label className="text-xs font-semibold text-muted">
                     Name
                     <input name="label" required maxLength={30} defaultValue={t.label} className={`${input} mt-1.5 block w-56`} />

@@ -138,8 +138,18 @@ const vTagBody = (f: FormData) => ({
   label: str(f, "label"),
   color: str(f, "color"),
   description: str(f, "description"),
-  ...(str(f, "sortOrder") ? { sortOrder: Number(str(f, "sortOrder")) } : {}),
 });
+// Dragged order, top first. Returns an error message, or null when saved (the list stays as dragged).
+export async function saveVTagOrder(ids: string[]) {
+  try {
+    await api("PUT", "/admin/v-tags/order", { ids });
+    return null;
+  } catch (e) {
+    if (!(e instanceof ApiError)) throw e;
+    if (e.status === 401) redirect("/login");
+    return friendly(e);
+  }
+}
 export async function createVTag(f: FormData) {
   await run(V_TAGS_PAGE, async () => {
     await api("POST", "/admin/v-tags", vTagBody(f));
