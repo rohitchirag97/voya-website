@@ -18,8 +18,8 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
   const { grants, items } = await api<{ grants: Grant[]; items: (ItemOption & { enabled: boolean })[] }>("GET", "/admin/grants");
   const usable = items.filter((i) => i.enabled);
   const labels = {
-    badges: Object.fromEntries(items.filter((i) => i.kind === "BADGE").map((i) => [i.id, i])),
-    items: Object.fromEntries(items.filter((i) => i.kind !== "BADGE").map((i) => [i.id, i])),
+    badges: Object.fromEntries(items.filter((i) => i.kind === "BADGE" || i.kind === "MEDAL").map((i) => [i.id, i])),
+    items: Object.fromEntries(items.filter((i) => i.kind !== "BADGE" && i.kind !== "MEDAL").map((i) => [i.id, i])),
   };
 
   return (

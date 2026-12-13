@@ -34,6 +34,7 @@ const firstOf = (items: ItemOption[], kind: ItemOption["kind"]) => items.find((i
 const REWARD_CHIPS: Chip[] = [
   { key: "COINS", label: "Coins", tone: "bg-amber-100 text-amber-800 border-amber-300", make: () => ({ type: "COINS", amount: 1000 }) },
   { key: "BADGE", label: "Badge", tone: "bg-violet-100 text-violet-800 border-violet-300", make: (i) => (firstOf(i, "BADGE") ? { type: "BADGE", id: firstOf(i, "BADGE")!, days: 30 } : null) },
+  { key: "MEDAL", label: "Medal", tone: "bg-amber-100 text-amber-800 border-amber-300", make: (i) => (firstOf(i, "MEDAL") ? { type: "BADGE", id: firstOf(i, "MEDAL")!, days: 30 } : null) },
   { key: "AVATAR_FRAME", label: "Frame", tone: "bg-cyan-100 text-cyan-800 border-cyan-300", make: (i) => (firstOf(i, "AVATAR_FRAME") ? { type: "ITEM", id: firstOf(i, "AVATAR_FRAME")!, days: 30 } : null) },
   { key: "CARD_DECOR", label: "Profile card", tone: "bg-indigo-100 text-indigo-800 border-indigo-300", make: (i) => (firstOf(i, "CARD_DECOR") ? { type: "ITEM", id: firstOf(i, "CARD_DECOR")!, days: 30 } : null) },
   { key: "CHAT_BUBBLE", label: "Chat bubble", tone: "bg-sky-100 text-sky-800 border-sky-300", make: (i) => (firstOf(i, "CHAT_BUBBLE") ? { type: "ITEM", id: firstOf(i, "CHAT_BUBBLE")!, days: 30 } : null) },
@@ -54,7 +55,8 @@ const GIFT_ONLY: Filter["type"][] = ["EVENT_GIFTS", "GIFT_CATEGORIES"];
 const isGifts = (m: string) => m === "GIFTS_SENT" || m === "GIFTS_RECEIVED" || m === "ROOM_GIFTS";
 const filterFits = (m: string, f: Filter["type"]) => (m === "CP_POINTS" ? false : m === "ROOM_GIFTS" ? GIFT_ONLY.includes(f) : isGifts(m) || !GIFT_ONLY.includes(f));
 
-const chipKey = (r: RewardItem, items: ItemOption[]) => (r.type === "ITEM" ? (items.find((i) => i.id === r.id)?.kind ?? "AVATAR_FRAME") : r.type);
+const chipKey = (r: RewardItem, items: ItemOption[]) =>
+  r.type === "ITEM" ? (items.find((i) => i.id === r.id)?.kind ?? "AVATAR_FRAME") : r.type === "BADGE" && items.find((i) => i.id === r.id)?.kind === "MEDAL" ? "MEDAL" : r.type;
 const num = (v: string) => Number(v.replace(/[^0-9]/g, "")) || 0;
 const daysOf = (v: string) => (v.trim() ? Math.max(1, num(v)) : null);
 
@@ -388,7 +390,7 @@ function RewardEditor({ r, items, onChange }: { r: RewardItem; items: ItemOption
         {days(r.days, false)}
       </>
     );
-  const kind = r.type === "BADGE" ? "BADGE" : chipKey(r, items);
+  const kind = chipKey(r, items);
   const pick = items.find((i) => i.id === r.id);
   return (
     <>

@@ -5,7 +5,7 @@ import { ArtPreview } from "@/components/ArtPreview";
 import { api, can, requireMe } from "@/lib/api";
 import { createItem, deleteBackground, updateItem } from "../../../actions";
 
-type Kind = "BADGE" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN" | "ROOM_BACKGROUND";
+type Kind = "BADGE" | "MEDAL" | "AVATAR_FRAME" | "CARD_DECOR" | "CHAT_BUBBLE" | "ENTRY_EFFECT" | "SEAT_SKIN" | "ROOM_BACKGROUND";
 type Item = {
   kind: Kind;
   id: string;
@@ -32,6 +32,7 @@ const ACCESS_LABEL = { everyone: "Everyone", level: "From a level", svip: "SVIP 
 
 const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "BADGE", title: "Badges", hint: "Shown on profiles. A square PNG/WebP (about 200 × 200), or an animated SVGA." },
+  { kind: "MEDAL", title: "Medals", hint: "Like badges, in their own section: on the profile page, the profile card in rooms and beside the name in room chat. A square PNG/WebP (about 200 × 200), or an animated SVGA. Give them as event prizes or with Give to user." },
   { kind: "AVATAR_FRAME", title: "Avatar frames", hint: "Worn around the profile picture. Square PNG/WebP (about 400 × 400) with a clear middle (the photo fills the centre 70%), or an animated SVGA." },
   { kind: "CARD_DECOR", title: "Profile card decorations", hint: "The trim along the top of the profile card: drawn full width at its own shape, the edge line on the card's top edge (art above it rises over the card). SVGA or PNG/WebP, about 750 wide." },
   { kind: "CHAT_BUBBLE", title: "Chat bubbles", hint: "Pick the bubble's colours. Optional: a small corner picture (PNG/WebP, about 88 × 52)." },
@@ -53,7 +54,7 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
       <div>
         <h1 className="text-2xl font-extrabold">Items</h1>
         <p className="mt-1 text-sm text-muted">
-          Badges, frames, profile cards, chat bubbles, entry effects (mounts) and seat skins. Event prize: usable in events. Mall item: sold in the app&apos;s Mall for its price (set
+          Badges, medals, frames, profile cards, chat bubbles, entry effects (mounts) and seat skins. Event prize: usable in events. Mall item: sold in the app&apos;s Mall for its price (set
           both; badges aren&apos;t sold). Internal only (e.g. staff frames): never a prize or in the Mall, only given by staff. Hover a picture to play it.
         </p>
       </div>
@@ -137,7 +138,7 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
       <Field label="Name">
         <input name="name" required maxLength={40} defaultValue={item?.name} className={input} />
       </Field>
-      {kind === "BADGE" ? (
+      {kind === "BADGE" || kind === "MEDAL" ? (
         <Field label="Description (shown when tapped)">
           <input name="description" maxLength={120} defaultValue={item?.description} className={input} />
         </Field>
@@ -195,7 +196,7 @@ function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
           <input name="lockedArt" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
         </Field>
       )}
-      {kind !== "BADGE" && (
+      {kind !== "BADGE" && kind !== "MEDAL" && (
         <>
           <Field label="Mall price (coins). Empty: not for sale">
             <input name="mallPrice" type="number" min={1} step={1} defaultValue={item?.mallPrice ?? ""} placeholder="e.g. 5000" className={input} />

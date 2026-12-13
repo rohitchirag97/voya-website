@@ -606,7 +606,7 @@ const itemBody = (f: FormData, editing: boolean) => {
   if (locked instanceof File && locked.size) body.append("lockedArt", locked);
   return body;
 };
-const KIND_NAME: Record<string, string> = { BADGE: "Badge", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect", SEAT_SKIN: "Seat skin", ROOM_BACKGROUND: "Room background" };
+const KIND_NAME: Record<string, string> = { BADGE: "Badge", MEDAL: "Medal", AVATAR_FRAME: "Frame", CARD_DECOR: "Profile card", CHAT_BUBBLE: "Chat bubble", ENTRY_EFFECT: "Entry effect", SEAT_SKIN: "Seat skin", ROOM_BACKGROUND: "Room background" };
 
 export async function createItem(f: FormData) {
   const kind = str(f, "kind");
