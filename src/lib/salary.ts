@@ -11,6 +11,7 @@ export type Policy = {
   diamondSharePercent: number; // diamonds a host earns per 100 coins gifted
   rupeesPerCoin: number;
   minWithdrawalRupees: number;
+  live: { levels: (Level & { days: number })[]; rupeesPerDiamond: number; validDayMinutes: number }; // live agencies' sheet
 };
 
 // Fetched on every visit (the page is rendered per request), so a change on the server shows at once.

@@ -10,7 +10,7 @@ type Sheet = {
   month: string;
   over: boolean;
   run: { startedAt: string; finishedAt: string | null } | null;
-  hosts: { user: Person; agency: AgencyRef; level: number; diamonds: number; micMinutes: number; converted: number; grossPaise: number; payPaise: number; paidIn: "COINS" | "CASH" | "NONE"; coins: number; paid: boolean }[];
+  hosts: { user: Person; agency: AgencyRef; sheet: "AUDIO" | "LIVE"; level: number; diamonds: number; micMinutes: number; validDays: number; converted: number; grossPaise: number; payPaise: number; paidIn: "COINS" | "CASH" | "NONE"; coins: number; paid: boolean }[];
   owners: { user: Person; agency: AgencyRef; payPaise: number; leveledHosts: number; belowMinimum: boolean; paid: boolean }[];
   agencyMinHosts: number;
 };
@@ -76,7 +76,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
             <table className="w-full min-w-3xl text-sm tabular-nums">
               <thead className="text-left text-xs text-muted">
                 <tr>
-                  {["Host", "Agency", "Level", "Diamonds", "Mic", "Salary", "Converted", "Pays", ""].map((h) => (
+                  {["Host", "Agency", "Level", "Diamonds", "Mic / live", "Salary", "Converted", "Pays", ""].map((h) => (
                     <th key={h} className="px-5 py-2 font-semibold">{h}</th>
                   ))}
                 </tr>
@@ -86,9 +86,9 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
                   <tr key={h.user.userId + h.agency.agencyId}>
                     <td className="px-5 py-2.5"><b>{h.user.displayName}</b> <span className="font-mono text-muted">{h.user.publicId}</span></td>
                     <td className="px-5 py-2.5">{h.agency.name}</td>
-                    <td className="px-5 py-2.5">{h.level || "–"}</td>
+                    <td className="px-5 py-2.5">{h.level || "–"}{h.sheet === "LIVE" ? <span className="text-muted"> · live</span> : null}</td>
                     <td className="px-5 py-2.5">{fmt(h.diamonds)}</td>
-                    <td className="px-5 py-2.5">{hrs(h.micMinutes)}</td>
+                    <td className="px-5 py-2.5">{hrs(h.micMinutes)}{h.sheet === "LIVE" ? <span className="text-muted"> · {h.validDays} days</span> : null}</td>
                     <td className="px-5 py-2.5">{rs(h.grossPaise)}</td>
                     <td className="px-5 py-2.5">{h.converted ? `−${rs(h.converted * 5)}` : "–"}</td>
                     <td className="px-5 py-2.5 font-semibold">{h.paidIn === "NONE" ? "–" : h.paidIn === "COINS" ? `${fmt(h.coins)} coins` : rs(h.payPaise)}</td>

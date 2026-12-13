@@ -224,9 +224,10 @@ const AGENCY_DONE = { ACTIVE: "Agency is active", SUSPENDED: "Agency suspended",
 export async function updateAgency(f: FormData) {
   const status = str(f, "status") || undefined;
   const name = str(f, "name") || undefined;
+  const kind = str(f, "kind") || undefined;
   await run("/admin/agencies", async () => {
-    await api("PATCH", `/admin/agencies/${str(f, "agencyId")}`, { status, name });
-    return status ? AGENCY_DONE[status]! : "Agency renamed";
+    await api("PATCH", `/admin/agencies/${str(f, "agencyId")}`, { status, name, kind });
+    return status ? AGENCY_DONE[status]! : kind ? `Now a ${kind.toLowerCase()} agency: its hosts are paid on the ${kind.toLowerCase()} sheet` : "Agency renamed";
   });
 }
 

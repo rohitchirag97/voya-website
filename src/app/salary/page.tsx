@@ -46,7 +46,7 @@ export default async function Salary() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-extrabold">Salary levels</h2>
+        <h2 className="text-2xl font-extrabold">Salary levels: audio agencies</h2>
         <p className="max-w-2xl text-muted">
           A host reaches a level when both targets are met in the same month, and is paid that level&apos;s fixed salary. Diamonds earned above the level&apos;s target are not paid
           until the next level is reached.
@@ -80,6 +80,42 @@ export default async function Salary() {
         <p className="text-sm text-muted">
           Hosts choose in the app how they take their salary: cash you can withdraw to your bank account, or coins worth {bonusPct}% more ({rupees(p.rupeesPerCoin)} a coin).
         </p>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-extrabold">Salary levels: live agencies</h2>
+        <p className="max-w-2xl text-muted">
+          Hosts of a live agency are paid on this sheet. Only gifts received while live-streaming count; gifts in voice rooms become ordinary diamonds. A level needs its diamonds, live
+          hours and valid days (a day with at least {p.live.validDayMinutes / 60} hour live) in the same month.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+          <table className="w-full min-w-190 border-collapse text-right tabular-nums">
+            <thead>
+              <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-muted">
+                <th scope="col" className="px-4 py-3 text-left">Level</th>
+                <th scope="col" className="px-4 py-3">Diamonds / month</th>
+                <th scope="col" className="px-4 py-3">Live hours</th>
+                <th scope="col" className="px-4 py-3">Valid days</th>
+                <th scope="col" className="px-4 py-3">Host salary</th>
+                <th scope="col" className="px-4 py-3">Or as coins (+{bonusPct}%)</th>
+                <th scope="col" className="px-4 py-3">Agency bonus ({agencyPct}%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.live.levels.map((l) => (
+                <tr key={l.level} className="whitespace-nowrap border-t border-line first:border-t-0">
+                  <td className="px-4 py-2.5 text-left text-base font-extrabold">{l.level}</td>
+                  <td className="px-4 py-2.5">{num(l.diamonds)}</td>
+                  <td className="px-4 py-2.5">{l.hours} h</td>
+                  <td className="px-4 py-2.5">{l.days}</td>
+                  <td className="px-4 py-2.5 font-bold">{rupees(l.salary)}</td>
+                  <td className="px-4 py-2.5 text-gold">{num((l.salary / p.rupeesPerCoin) * (1 + p.coinBonus))}</td>
+                  <td className="px-4 py-2.5">{rupees(l.salary * p.agencyShare)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="flex flex-col gap-4">

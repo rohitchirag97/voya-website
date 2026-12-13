@@ -10,6 +10,7 @@ type Agency = {
   name: string;
   imageUrl: string | null;
   status: Status;
+  kind: "AUDIO" | "LIVE";
   createdAt: string;
   hosts: number;
   owner: { userId: string; displayName: string | null; publicId: number };
@@ -52,6 +53,7 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-mono">Agency ID {a.code}</span>
                 <Pill tone={TONE[a.status]}>{a.status.toLowerCase()}</Pill>
+                <Pill tone={a.kind === "LIVE" ? "gold" : "muted"}>{a.kind === "LIVE" ? "Live agency" : "Audio agency"}</Pill>
               </span>
             }
           >
@@ -84,6 +86,11 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
                 <div className="flex flex-wrap gap-2">
                   <StatusButton agencyId={a.agencyId} status={a.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} label={a.status === "ACTIVE" ? "Suspend" : "Reactivate"} />
                   <StatusButton agencyId={a.agencyId} status="CLOSED" label="Close agency" />
+                  <form action={updateAgency}>
+                    <Hidden name="agencyId" value={a.agencyId} />
+                    <Hidden name="kind" value={a.kind === "LIVE" ? "AUDIO" : "LIVE"} />
+                    <button className={ghost}>{a.kind === "LIVE" ? "Make audio agency" : "Make live agency"}</button>
+                  </form>
                 </div>
               </div>
             )}
