@@ -39,6 +39,13 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
         <form action={createAgency} className="flex flex-wrap gap-2">
           <input name="owner" required placeholder="Owner: profile ID, special ID or name" aria-label="Owner" className={`${input} min-w-64 flex-1`} />
           <input name="name" required minLength={2} maxLength={30} placeholder="Agency name" aria-label="Agency name" className={`${input} min-w-48 flex-1`} />
+          <select name="kind" required defaultValue="" aria-label="Agency type" className={input}>
+            <option value="" disabled>
+              Agency type
+            </option>
+            <option value="AUDIO">Audio agency (voice rooms)</option>
+            <option value="LIVE">Live agency (live streams)</option>
+          </select>
           <button className={button}>Create agency</button>
         </form>
       </Card>

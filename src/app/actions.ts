@@ -215,7 +215,7 @@ export async function mintCoins(f: FormData) {
 
 export async function createAgency(f: FormData) {
   await run("/admin/agencies", async () => {
-    const a = await api<{ name: string; code: number }>("POST", "/admin/agencies", { owner: str(f, "owner"), name: str(f, "name") });
+    const a = await api<{ name: string; code: number }>("POST", "/admin/agencies", { owner: str(f, "owner"), name: str(f, "name"), kind: str(f, "kind") });
     return `Agency "${a.name}" created. Its Agency ID is ${a.code}.`;
   });
 }
@@ -836,7 +836,7 @@ export async function deleteSplash(f: FormData) {
 
 export async function addTeamMember(f: FormData) {
   await run("/team", async () => {
-    const r = await api<{ status: string }>("POST", "/team", { user: str(f, "user"), role: str(f, "role"), agencyName: str(f, "agencyName") || undefined });
+    const r = await api<{ status: string }>("POST", "/team", { user: str(f, "user"), role: str(f, "role"), agencyName: str(f, "agencyName") || undefined, agencyKind: str(f, "agencyKind") || undefined });
     return r.status === "APPROVED" ? "Added" : "Added. Waiting for approval";
   });
 }
