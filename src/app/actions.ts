@@ -870,3 +870,11 @@ export async function updateFamilyLevel(f: FormData) {
     return `Step saved. Phones see it next time they open a family.`;
   });
 }
+
+// ---------- new user check-in ----------
+export async function updateCheckinDay(f: FormData) {
+  await run("/admin/checkin", async () => {
+    await api("PATCH", `/admin/checkin/${encodeURIComponent(str(f, "day"))}`, { rewards: JSON.parse(str(f, "items") || "[]") });
+    return `Day ${str(f, "day")} saved.`;
+  });
+}
