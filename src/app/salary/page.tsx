@@ -86,7 +86,7 @@ export default async function Salary() {
         <h2 className="text-2xl font-extrabold">Salary levels: live agencies</h2>
         <p className="max-w-2xl text-muted">
           Hosts of a live agency are paid on this sheet. Only gifts received while live-streaming count; gifts in voice rooms become ordinary diamonds. A level needs its diamonds, live
-          hours and valid days (a day with at least {p.live.validDayMinutes / 60} hour live) in the same month.
+          hours and valid days (a day with at least {p.live.validDayMinutes / 60} hour live) in the same month. From level 5 up, only diamonds count.
         </p>
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full min-w-190 border-collapse text-right tabular-nums">
@@ -106,8 +106,8 @@ export default async function Salary() {
                 <tr key={l.level} className="whitespace-nowrap border-t border-line first:border-t-0">
                   <td className="px-4 py-2.5 text-left text-base font-extrabold">{l.level}</td>
                   <td className="px-4 py-2.5">{num(l.diamonds)}</td>
-                  <td className="px-4 py-2.5">{l.hours} h</td>
-                  <td className="px-4 py-2.5">{l.days}</td>
+                  <td className="px-4 py-2.5">{l.hours ? `${l.hours} h` : "Not needed"}</td>
+                  <td className="px-4 py-2.5">{l.days || "Not needed"}</td>
                   <td className="px-4 py-2.5 font-bold">{rupees(l.salary)}</td>
                   <td className="px-4 py-2.5 text-gold">{num((l.salary / p.rupeesPerCoin) * (1 + p.coinBonus))}</td>
                   <td className="px-4 py-2.5">{rupees(l.salary * p.agencyShare)}</td>
