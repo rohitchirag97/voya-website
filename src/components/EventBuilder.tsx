@@ -447,8 +447,8 @@ function FilterEditor({ f, categories, onChange }: { f: Filter; categories: { id
 }
 
 // Reward items for one person (Give to user): the same tray and item cards, as a hidden "items" field.
-export function RewardItemsField({ items }: { items: ItemOption[] }) {
-  const [list, setList] = useState<RewardItem[]>([]);
+export function RewardItemsField({ items, initial = [] }: { items: ItemOption[]; initial?: RewardItem[] }) {
+  const [list, setList] = useState<RewardItem[]>(initial);
   const [over, setOver] = useState(false);
   const add = (key: string) => {
     const r = REWARD_CHIPS.find((c) => c.key === key)?.make(items);

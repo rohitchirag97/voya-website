@@ -854,3 +854,18 @@ export async function setTeamLook(f: FormData) {
     return "Look saved. Everyone in the role has it now";
   });
 }
+
+// ---------- family levels ----------
+const FAMILY_LEVELS = "/admin/family-levels";
+export async function updateFamilyLevel(f: FormData) {
+  await run(FAMILY_LEVELS, async () => {
+    const body = new FormData();
+    for (const k of ["minPoints", "maxMembers", "maxAdmins"]) body.append(k, str(f, k).replace(/[^0-9]/g, ""));
+    body.append("rewards", str(f, "items") || "[]");
+    if (f.get("clearArt") === "on") body.append("clearArt", "true");
+    const art = f.get("art");
+    if (art instanceof File && art.size) body.append("art", art);
+    await api("PATCH", `${FAMILY_LEVELS}/${encodeURIComponent(str(f, "level"))}`, body);
+    return `Step saved. Phones see it next time they open a family.`;
+  });
+}
