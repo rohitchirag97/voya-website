@@ -34,7 +34,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
       <Flash ok={sp.ok} error={sp.error} />
 
       {t.canAdd.length > 0 && (
-        <Card title="Add someone to your team" hint="They join under you at once and an Agency opens with the name you give. A Coin seller waits for approval, then becomes a top seller. To change someone's role, the owner adds them again with the new role.">
+        <Card title="Add someone to your team" hint="They join under you at once and an Agency opens with the name you give. A Coin seller waits for approval, then becomes a top seller. To change the role of someone under you, add them again with the new role.">
           <form action={addTeamMember} className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto]">
             <input name="user" required placeholder="Their profile ID or special ID" aria-label="User" className={input} />
             <select name="role" aria-label="Role" className={input}>
