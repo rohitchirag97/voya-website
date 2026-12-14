@@ -308,6 +308,7 @@ const giftBody = (f: FormData) => {
   const body = new FormData();
   for (const k of ["name", "categoryId", "coinPrice", "maxQuantity", "sortOrder", "enabled"]) if (str(f, k)) body.append(k, k === "name" ? str(f, k) : str(f, k).replace(/[, ]/g, ""));
   if (f.has("lightupField")) body.append("lightup", f.get("lightup") ? "true" : "false"); // the box was on this form
+  if (f.has("luckyField")) body.append("lucky", f.get("lucky") ? "true" : "false");
   if (f.has("minLevel")) body.append("minLevel", str(f, "minLevel") || "0"); // empty: anyone can send it
   for (const k of ["icon", "effect"]) {
     const file = f.get(k);

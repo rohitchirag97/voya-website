@@ -15,6 +15,7 @@ type Gift = {
   svg: string | null;
   effect: string | null;
   lightup: boolean;
+  lucky: boolean;
   minLevel: number;
   coinPrice: number;
   maxQuantity: number;
@@ -33,6 +34,7 @@ const FIELD: Record<string, string> = {
   sortOrder: "Position",
   enabled: "In the gift box",
   lightup: "Gift Wall gift",
+  lucky: "Lucky gift",
   minLevel: "Min level",
   assetUrl: "Icon",
   effect: "Animation",
@@ -138,6 +140,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
               <SvgaGiftInput required />
             </Field>
             <LightupBox />
+            <LuckyBox />
             <div className="flex items-end">
               <button className={button}>Add gift</button>
             </div>
@@ -207,6 +210,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <Pill tone={g.enabled ? "success" : "muted"}>{g.enabled ? "shown" : "hidden"}</Pill>
                 {g.effect && <Pill tone="primary">anim</Pill>}
                 {g.lightup && <Pill tone="primary">gift wall</Pill>}
+                {g.lucky && <Pill tone="primary">lucky</Pill>}
                 {g.minLevel > 0 && <Pill tone="muted">Lv {g.minLevel}+</Pill>}
               </span>
             </summary>
@@ -237,6 +241,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                   <SvgaGiftInput />
                 </Field>
                 <LightupBox checked={g.lightup} />
+                <LuckyBox checked={g.lucky} />
                 <div className="flex items-end">
                   <button className={ghost}>Save changes</button>
                 </div>
@@ -330,6 +335,17 @@ function LightupBox({ checked = false }: { checked?: boolean }) {
       <Hidden name="lightupField" value="1" />
       <input name="lightup" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
       Gift Wall gift
+    </label>
+  );
+}
+
+// Lucky gift: the sender may win up to ×1000 of its price back (90% payback); nothing counts for the receiver.
+function LuckyBox({ checked = false }: { checked?: boolean }) {
+  return (
+    <label className="flex items-center gap-2 self-end text-sm font-semibold">
+      <Hidden name="luckyField" value="1" />
+      <input name="lucky" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
+      Lucky gift (sender can win up to ×1000; receiver gets nothing)
     </label>
   );
 }
