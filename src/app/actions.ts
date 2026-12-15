@@ -189,6 +189,21 @@ export async function banUser(f: FormData) {
   });
 }
 
+// Take back coins and/or one badge or item (e.g. sent by mistake); the reason goes to them in Notices.
+export async function deductFromUser(f: FormData) {
+  const [kind, id] = str(f, "item").split(":");
+  const coins = str(f, "amount") ? amount(f) : 0;
+  await run(backTo(f, "/admin"), async () => {
+    const r = await api<{ taken: string }>("POST", `/admin/users/${str(f, "userId")}/deduct`, {
+      coins,
+      badgeId: kind === "badge" ? id : null,
+      cosmeticId: kind === "item" ? id : null,
+      reason: str(f, "reason"),
+    });
+    return `Taken back: ${r.taken}`;
+  });
+}
+
 export async function unbanUser(f: FormData) {
   await run(backTo(f, "/admin"), async () => {
     await api("POST", `/admin/users/${str(f, "userId")}/unban`);

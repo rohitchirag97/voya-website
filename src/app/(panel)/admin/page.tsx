@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
 import { VTagMark } from "@/components/VTagMark";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTags, unbanUser } from "../../actions";
+import { banUser, decideSeller, deductFromUser, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTags, unbanUser } from "../../actions";
 
 type AdminUser = {
   userId: string;
@@ -10,6 +10,11 @@ type AdminUser = {
   publicId: number;
   specialId: string | null;
   specialIdStyle?: string;
+  phone: string | null;
+  email: string | null; // the Google account's, saved from its next sign-in on
+  googleLinked: boolean;
+  badges: Owned[];
+  items: Owned[]; // kind: "frame", "chat bubble", …
   songUploader: boolean;
   staffRole: StaffRole | null;
   vTags?: string[];
@@ -20,6 +25,7 @@ type AdminUser = {
   seller: { status: "PENDING" | "APPROVED" | "REJECTED"; balance: number; parentId: string | null } | null; // null: never applied
 };
 
+type Owned = { id: string; name: string; kind: string; expiresAt: string | null };
 type Role = { id: string; name: string };
 const BAN_LENGTHS = [
   ["24h", "24 hours"],
@@ -55,10 +61,10 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
           Find someone, then use the tools your role allows. Staff roles and their access are set up in Roles.
         </p>
       </div>
-      <Flash ok={sp.ok} error={sp.error || (found ? undefined : "Search didn’t work. Use a profile ID, special ID, or the start of a name (up to 40 characters).")} />
+      <Flash ok={sp.ok} error={sp.error || (found ? undefined : "Search didn’t work. Use a profile ID, special ID, phone, email, or the start of a name (up to 40 characters).")} />
 
       <form className="flex gap-2">
-        <input name="q" defaultValue={q} required placeholder="Profile ID, special ID, or name" className={`${input} w-full max-w-md`} aria-label="Search users" />
+        <input name="q" defaultValue={q} required placeholder="Profile ID, special ID, phone, email, or name" className={`${input} w-full max-w-md`} aria-label="Search users" />
         <button className={button}>Search</button>
       </form>
 
@@ -86,7 +92,38 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                 </span>
               }
             >
+              {/* Contact and what they own, for checking before taking anything back. */}
+              <dl className="mb-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+                <dt className="text-muted">Phone</dt>
+                <dd className="font-mono">{u.phone ?? "—"}</dd>
+                <dt className="text-muted">Email</dt>
+                <dd>{u.email ?? (u.googleLinked ? "Google linked (email shows after their next Google sign-in)" : "— (no Google account)")}</dd>
+                <dt className="text-muted">Badges</dt>
+                <dd>{u.badges.length ? u.badges.map((b) => `${b.name}${b.expiresAt ? ` (until ${when(b.expiresAt)})` : ""}`).join(", ") : "—"}</dd>
+                <dt className="text-muted">Items</dt>
+                <dd>{u.items.length ? u.items.map((i) => `${i.name} ${i.kind}${i.expiresAt ? ` (until ${when(i.expiresAt)})` : ""}`).join(", ") : "—"}</dd>
+              </dl>
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {can(me, "users.deduct") && (
+                  <form action={deductFromUser} className="space-y-2">
+                    <Hidden name="userId" value={u.userId} />
+                    <Hidden name="back" value={back} />
+                    <p className="text-xs font-semibold text-muted">Take back (e.g. sent by mistake)</p>
+                    <input name="amount" type="number" min={1} max={u.coins ?? 0} placeholder={`Coins (has ${fmt(u.coins ?? 0)})`} className={`${input} w-full`} aria-label="Coins to take back" />
+                    <select name="item" defaultValue="" className={`${input} w-full`} aria-label="Badge or item to take back">
+                      <option value="">No badge or item</option>
+                      {u.badges.map((b) => (
+                        <option key={b.id} value={`badge:${b.id}`}>{b.name} ({b.kind === "MEDAL" ? "medal" : "badge"})</option>
+                      ))}
+                      {u.items.map((i) => (
+                        <option key={i.id} value={`item:${i.id}`}>{i.name} ({i.kind})</option>
+                      ))}
+                    </select>
+                    <textarea name="reason" required minLength={3} maxLength={300} rows={2} placeholder="Reason (they’ll see this)" className={`${input} h-auto w-full py-2`} aria-label="Reason" />
+                    <button className={danger}>Take back</button>
+                  </form>
+                )}
+
                 {roles && (
                   <form action={setStaffRole} className="space-y-2">
                     <Hidden name="userId" value={u.userId} />
