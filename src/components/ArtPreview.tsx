@@ -85,7 +85,7 @@ export function ArtPreview({
     };
   }, [open, svga]);
 
-  const thumb = bubble ? (
+  const thumb = bubble?.gradient ? ( // a bubble saved with only its art (no colours) shows the art
     <span className="flex h-full w-full items-center justify-center rounded-lg border-2 text-[11px] font-bold" style={{ background: `linear-gradient(135deg, ${bubble.gradient[0]}, ${bubble.gradient[1]})`, borderColor: bubble.border, color: bubble.text }}>
       Hi!
     </span>

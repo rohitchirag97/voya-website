@@ -137,7 +137,7 @@ const SELLABLE = (k: Kind) => k !== "BADGE" && k !== "MEDAL";
 function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
   const bubble = kind === "CHAT_BUBBLE";
   const bg = kind === "ROOM_BACKGROUND";
-  const colour = { from: item?.style?.gradient[0] ?? "#08C9D9", to: item?.style?.gradient[1] ?? "#077F8C", border: item?.style?.border ?? "#FFFFFF", text: item?.style?.text ?? "#FFFFFF" };
+  const colour = { from: item?.style?.gradient?.[0] ?? "#08C9D9", to: item?.style?.gradient?.[1] ?? "#077F8C", border: item?.style?.border ?? "#FFFFFF", text: item?.style?.text ?? "#FFFFFF" };
   return (
     <form action={item ? updateItem : createItem}>
       <Hidden name="kind" value={kind} />

@@ -180,7 +180,7 @@ export default async function Svip({ searchParams }: PageProps<"/admin/svip">) {
 const COLOURS = { from: "Colour 1", to: "Colour 2", border: "Border", text: "Text" } as const;
 
 function SvipItemForm({ kind, item }: { kind: Item["kind"]; item?: Item }) {
-  const colour = { from: item?.style?.gradient[0] ?? "#FFC94D", to: item?.style?.gradient[1] ?? "#B45309", border: item?.style?.border ?? "#FFE29A", text: item?.style?.text ?? "#FFFFFF" };
+  const colour = { from: item?.style?.gradient?.[0] ?? "#FFC94D", to: item?.style?.gradient?.[1] ?? "#B45309", border: item?.style?.border ?? "#FFE29A", text: item?.style?.text ?? "#FFFFFF" };
   return (
     <form action={item ? updateSvipItem : createSvipItem}>
       <Hidden name="kind" value={kind} />
