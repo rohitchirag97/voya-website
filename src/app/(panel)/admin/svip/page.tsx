@@ -4,14 +4,16 @@ import { Actions, button, Card, Field, fileInput, Flash, ghost, Hidden, input, O
 import { api, can, requireMe } from "@/lib/api";
 import { createSvipItem, moveCpBackdrop, removeCpBackdrop, removeSvipFx, updateSvipItem, uploadCpBackdrop, uploadSvipFx } from "../../../actions";
 
-type Asset = { kind: "entry" | "fullEntry" | "seat" | "name" | "badge"; tier: number; svga: string };
+type Asset = { kind: "entry" | "fullEntry" | "seat" | "waves" | "label" | "name" | "badge"; tier: number; svga: string };
 type Item = { id: string; kind: "AVATAR_FRAME" | "CHAT_BUBBLE" | "CARD_DECOR"; name: string; svg: string; svga: string | null; style: { gradient: string[]; border: string; text: string; edge?: number } | null; minSvip: number; enabled: boolean };
 
-const TIERS = [1, 2, 3, 4, 5, 6, 7]; // 7 is hidden in the app until SVIP7_OPEN (server services/svip.ts)
+const TIERS = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // the tiers and their prices are in the server (services/svip.ts)
 const FX: { kind: Asset["kind"]; title: string }[] = [
   { kind: "entry", title: "Entry banner" },
   { kind: "fullEntry", title: "Full-screen entrance" }, // optional: leave a tier empty and it has none
   { kind: "seat", title: "Seat medal" },
+  { kind: "waves", title: "Speaking waves" }, // round the seat while they talk; empty: the plain ripple
+  { kind: "label", title: "Name pill" }, // the small SVIP mark next to names, about 170×50
   { kind: "name", title: "Name shimmer" },
   { kind: "badge", title: "Profile title badge" },
 ];

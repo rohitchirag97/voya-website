@@ -381,7 +381,7 @@ function RewardEditor({ r, items, onChange }: { r: RewardItem; items: ItemOption
       <>
         {tag}
         <select aria-label="SVIP tier" value={r.tier} onChange={(e) => onChange({ ...r, tier: Number(e.target.value) })} className={`${input} h-8`}>
-          {[1, 2, 3, 4, 5, 6].map((t) => (
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((t) => (
             <option key={t} value={t}>
               SVIP{t}
             </option>

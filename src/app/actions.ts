@@ -750,7 +750,7 @@ export async function removeLevelBadge(f: FormData) {
 // ---------- SVIP designs ----------
 
 const SVIP = "/admin/svip";
-const FX_NAME: Record<string, string> = { entry: "entry banner", fullEntry: "full-screen entrance", seat: "seat medal", name: "name shimmer", badge: "profile title badge" };
+const FX_NAME: Record<string, string> = { entry: "entry banner", fullEntry: "full-screen entrance", seat: "seat medal", waves: "speaking waves", label: "name pill", name: "name shimmer", badge: "profile title badge" };
 
 export async function uploadSvipFx(f: FormData) {
   const kind = str(f, "kind");
