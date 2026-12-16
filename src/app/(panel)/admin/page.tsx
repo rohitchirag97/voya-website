@@ -104,17 +104,16 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
               {(can(me, "users.specialId") || can(me, "users.vTag")) && (
                 <Section title="Profile" description="How they show up in the app: their IDs and V tags." cols={3}>
                   {can(me, "users.specialId") && (
-                    <Tool title="Special ID" hint="4–6 letters or numbers, with its badge colour.">
+                    <Tool title="Special ID" hint="4–6 letters or numbers, with its design (the owner can change it in Style).">
                       <form action={setSpecialId} className="space-y-2">
                         <Hidden name="userId" value={u.userId} />
                         <Hidden name="back" value={back} />
                         <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" aria-label="Special ID" className={`${input} w-full uppercase placeholder:normal-case`} />
-                        <select name="style" defaultValue={u.specialIdStyle ?? "purple"} aria-label="Special ID design" className={`${input} w-full`}>
-                          <option value="blue">🔵 Diamond Blue</option>
-                          <option value="purple">🟣 Purple</option>
-                          <option value="black">⚫ Black</option>
-                          <option value="red">🔴 Red</option>
-                          <option value="green">🟢 Green</option>
+                        <select name="style" defaultValue={["fire", "ice", "violet"].includes(u.specialIdStyle ?? "") ? u.specialIdStyle : "purple"} aria-label="Special ID design" className={`${input} w-full`}>
+                          <option value="purple">💎 Classic</option>
+                          <option value="fire">🔥 Fire</option>
+                          <option value="ice">🧊 Ice</option>
+                          <option value="violet">🟣 Violet</option>
                         </select>
                         <button className={`${ghost} w-full`}>{u.specialId ? "Change Special ID" : "Give Special ID"}</button>
                       </form>
