@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { button, Card, Flash, Hidden } from "@/components/ui";
+import { Actions, button, Card, Flash, Hidden } from "@/components/ui";
 import { RewardItemsField } from "@/components/EventBuilder";
 import { api, can, requireMe } from "@/lib/api";
 import type { ItemOption, RewardItem } from "@/lib/rewards";
@@ -28,14 +28,14 @@ export default async function Checkin({ searchParams }: PageProps<"/admin/checki
       <Card title="Rewards">
         <ul className="grid gap-4">
           {days.map((d) => (
-            <li key={d.day} className="rounded-xl border border-line p-3">
-              <form action={updateCheckinDay} className="grid gap-3">
+            <li key={d.day} className="rounded-2xl border border-line p-5">
+              <form action={updateCheckinDay} className="grid gap-4">
                 <Hidden name="day" value={String(d.day)} />
-                <span className="text-lg font-extrabold">Day {d.day}</span>
+                <span className="text-base font-extrabold">Day {d.day}</span>
                 <RewardItemsField items={usable} initial={d.rewards} />
-                <div>
+                <Actions>
                   <button className={button}>Save Day {d.day}</button>
-                </div>
+                </Actions>
               </form>
             </li>
           ))}

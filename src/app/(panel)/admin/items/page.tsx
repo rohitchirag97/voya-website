@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { button, Card, Flash, ghost, Hidden, input, Pill } from "@/components/ui";
+import { Actions, button, Card, danger, Field, fileInput, Flash, ghost, Hidden, input, Option, Pill, Section, sm } from "@/components/ui";
 import { ArtPreview } from "@/components/ArtPreview";
 import { api, can, requireMe } from "@/lib/api";
 import { createItem, deleteBackground, updateItem } from "../../../actions";
@@ -64,9 +63,9 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
         const list = items.filter((i) => i.kind === kind);
         return (
           <Card key={kind} id={kind} title={title} hint={hint}>
-            <details className="mb-4 rounded-xl border border-dashed border-line">
-              <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-primary-strong">New {title.toLowerCase().replace(/s$/, "")}</summary>
-              <div className="px-3 pb-3">
+            <details className="mb-4 rounded-2xl border border-dashed border-line open:border-solid">
+              <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-primary-strong">+ New {title.toLowerCase().replace(/s$/, "")}</summary>
+              <div className="border-t border-line px-4 py-5 sm:px-5">
                 <ItemForm kind={kind} />
               </div>
             </details>
@@ -98,19 +97,19 @@ export default async function Items({ searchParams }: PageProps<"/admin/items">)
                       </details>
                     )}
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs font-semibold">Edit</summary>
-                      <div className="pt-2">
+                      <summary className="cursor-pointer text-xs font-semibold text-primary-strong">Edit</summary>
+                      <div className="mt-3 border-t border-line pt-4">
                         <ItemForm kind={kind} item={i} />
                       </div>
                     </details>
                     {kind === "ROOM_BACKGROUND" && (
                       <details className="mt-2">
                         <summary className="cursor-pointer text-xs font-semibold text-danger">Delete</summary>
-                        <form action={deleteBackground} className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted">
+                        <form action={deleteBackground} className="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-danger/20 bg-danger/5 p-3 text-xs text-muted">
                           <Hidden name="itemId" value={i.id} />
                           <Hidden name="name" value={i.name} />
-                          Gone for good: rooms using it switch to the default, and people who won or bought it lose it.
-                          <button className="rounded-lg bg-danger px-3 py-1.5 font-semibold text-white">Delete {i.name}</button>
+                          <span className="min-w-0 flex-1">Gone for good: rooms using it switch to the default, and people who won or bought it lose it.</span>
+                          <button className={`${danger} ${sm}`}>Delete {i.name}</button>
                         </form>
                       </details>
                     )}
@@ -130,108 +129,103 @@ function Thumb({ item }: { item: Item }) {
   return <ArtPreview svga={item.svga} svg={item.svg} bubble={item.kind === "CHAT_BUBBLE" ? item.style : null} wide={item.kind === "CARD_DECOR"} label={item.name} />;
 }
 
+const COLOURS = { from: "Colour 1", to: "Colour 2", border: "Border", text: "Text" } as const;
+const SELLABLE = (k: Kind) => k !== "BADGE" && k !== "MEDAL";
+
+// One form for adding (no item) and editing, grouped by purpose: what it is, its art, who can use it, the Mall, and
+// where it's offered.
 function ItemForm({ kind, item }: { kind: Kind; item?: Item }) {
+  const bubble = kind === "CHAT_BUBBLE";
+  const bg = kind === "ROOM_BACKGROUND";
+  const colour = { from: item?.style?.gradient[0] ?? "#08C9D9", to: item?.style?.gradient[1] ?? "#077F8C", border: item?.style?.border ?? "#FFFFFF", text: item?.style?.text ?? "#FFFFFF" };
   return (
-    <form action={item ? updateItem : createItem} className="grid gap-3 sm:grid-cols-2">
+    <form action={item ? updateItem : createItem}>
       <Hidden name="kind" value={kind} />
       {item && <Hidden name="itemId" value={item.id} />}
-      <Field label="Name">
-        <input name="name" required maxLength={40} defaultValue={item?.name} className={input} />
-      </Field>
-      {kind === "BADGE" || kind === "MEDAL" ? (
-        <Field label="Description (shown when tapped)">
-          <input name="description" maxLength={120} defaultValue={item?.description} className={input} />
+
+      <Section title="Details" description={kind === "BADGE" || kind === "MEDAL" ? "Name and the line shown when someone taps it." : "The name shown in My items and the Mall."}>
+        <Field label="Name">
+          <input name="name" required maxLength={40} defaultValue={item?.name} className={input} />
         </Field>
-      ) : (
-        <span />
-      )}
-      {kind === "CHAT_BUBBLE" && (
-        <div className="flex flex-wrap gap-4 sm:col-span-2">
-          {(
-            [
-              ["from", "Colour 1", item?.style?.gradient[0] ?? "#08C9D9"],
-              ["to", "Colour 2", item?.style?.gradient[1] ?? "#077F8C"],
-              ["border", "Border", item?.style?.border ?? "#FFFFFF"],
-              ["text", "Text", item?.style?.text ?? "#FFFFFF"],
-            ] as const
-          ).map(([name, label, value]) => (
-            <Field key={name} label={label}>
-              <input name={name} type="color" defaultValue={value} className="h-10 w-16 cursor-pointer rounded-lg border border-line" />
+        {(kind === "BADGE" || kind === "MEDAL") && (
+          <Field label="Description" hint="Shown when tapped">
+            <input name="description" maxLength={120} defaultValue={item?.description} className={input} />
+          </Field>
+        )}
+      </Section>
+
+      {bubble && (
+        <Section title="Colours" description="The bubble's fill, border and text." cols={4}>
+          {(Object.keys(COLOURS) as (keyof typeof COLOURS)[]).map((k) => (
+            <Field key={k} label={COLOURS[k]}>
+              <input name={k} type="color" defaultValue={colour[k]} className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
             </Field>
           ))}
-        </div>
+        </Section>
       )}
-      {kind === "CARD_DECOR" && (
-        <Field label="Card edge line (optional): % from the art's top where the card's top edge goes. Leave empty: the app finds the trim itself">
-          <input name="edge" type="number" min={0} max={100} step={1} defaultValue={item?.style?.edge ?? ""} placeholder="Automatic" className={input} />
-        </Field>
-      )}
-      {kind === "ROOM_BACKGROUND" ? (
-        <>
-          <Field label={`${item ? "Replace picture" : "Picture"}: JPEG, PNG or WebP, portrait, up to 2 MB`}>
-            <input name="art" type="file" accept="image/png,image/webp,image/jpeg" required={!item} className="text-sm" />
+
+      <Section
+        title="Artwork"
+        description={bg ? "Portrait JPEG, PNG or WebP, up to 2 MB." : "SVGA up to 25 MB, or PNG/WebP up to 2 MB. A picture and an SVGA together: the picture shows where animations can't play."}
+      >
+        {bg ? (
+          <Field label={item ? "Replace picture" : "Picture"} hint={item ? "Leave empty to keep the current one." : undefined} wide>
+            <input name="art" type="file" accept="image/png,image/webp,image/jpeg" required={!item} className={fileInput} />
           </Field>
-          <Field label="Who can use it">
+        ) : (
+          <Field label={item ? "Replace artwork" : bubble ? "Corner picture (optional)" : "Artwork"} hint={item ? "Leave empty to keep the current one." : bubble ? "About 88 × 52" : undefined} wide>
+            <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && !bubble} className={fileInput} />
+          </Field>
+        )}
+        {kind === "SEAT_SKIN" && (
+          <Field label="Locked seat art (optional)" hint={item?.style?.locked ? "One is set. Choose a file to replace it." : "Empty: the normal art with a lock icon."} wide>
+            <input name="lockedArt" type="file" accept=".svga,image/png,image/webp,image/jpeg" className={fileInput} />
+          </Field>
+        )}
+        {kind === "CARD_DECOR" && (
+          <Field label="Card edge line" hint="% from the art's top where the card's top edge goes. Empty: found automatically.">
+            <input name="edge" type="number" min={0} max={100} step={1} defaultValue={item?.style?.edge ?? ""} placeholder="Automatic" className={input} />
+          </Field>
+        )}
+      </Section>
+
+      {bg && (
+        <Section title="Who can use it" description="Room owners pick backgrounds in Room settings.">
+          <Field label="Access">
             <select name="access" defaultValue={accessOf(item)} className={input}>
               {Object.entries(ACCESS_LABEL).map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
               ))}
             </select>
           </Field>
-          <Field label="Level or SVIP tier it needs (only for those two choices)">
+          <Field label="Level or SVIP tier" hint="Only for “From a level” or “SVIP tier and up”">
             <input name="accessAt" type="number" min={1} max={1000} step={1} defaultValue={item?.minLevel || item?.minSvip || ""} placeholder="e.g. 50 or 3" className={input} />
           </Field>
-          <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2" title="Every room shows it until its owner picks another. Only one is the default: ticking this moves it here. Everyone can use it.">
-            <input type="checkbox" name="isDefault" defaultChecked={item?.isDefault ?? false} className="h-4 w-4 accent-primary-strong" /> Default for every room (rooms that haven&apos;t picked one show this)
-          </label>
-        </>
-      ) : (
-        <Field label={`${item ? "Replace artwork" : "Artwork"}: SVGA, PNG or WebP${kind === "CHAT_BUBBLE" ? " (optional corner art)" : ""}`}>
-          <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required={!item && kind !== "CHAT_BUBBLE"} className="text-sm" />
-          <span className="text-xs font-normal text-muted">One file, or a picture and an SVGA together (the picture is shown where animations can&apos;t play). Pictures up to 2 MB, SVGA up to 25 MB.</span>
-        </Field>
+          <Option name="isDefault" label="Default for every room" hint="Rooms that haven't picked one show this. Only one can be the default; everyone can use it." defaultChecked={item?.isDefault ?? false} wide />
+        </Section>
       )}
-      {kind === "SEAT_SKIN" && (
-        <Field label={`Locked seat art (optional${item?.style?.locked ? ", one is set: choose a file to replace it" : ""}): SVGA, PNG or WebP. Empty: the normal art with a lock icon`}>
-          <input name="lockedArt" type="file" accept=".svga,image/png,image/webp,image/jpeg" className="text-sm" />
-        </Field>
-      )}
-      {kind !== "BADGE" && kind !== "MEDAL" && (
-        <>
-          <Field label="Mall price (coins). Empty: not for sale">
+
+      {SELLABLE(kind) && (
+        <Section title="Mall" description="Leave the price empty to not sell it.">
+          <Field label="Price" hint="Coins">
             <input name="mallPrice" type="number" min={1} step={1} defaultValue={item?.mallPrice ?? ""} placeholder="e.g. 5000" className={input} />
           </Field>
-          <Field label="Lasts (days) per purchase. Empty: forever">
+          <Field label="Lasts" hint="Days per purchase. Empty: forever">
             <input name="mallDays" type="number" min={1} max={3650} step={1} defaultValue={item?.mallDays ?? ""} placeholder="e.g. 30" className={input} />
           </Field>
-        </>
+        </Section>
       )}
-      <div className="flex flex-wrap items-center gap-4 text-sm font-semibold sm:col-span-2">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="forPrize" defaultChecked={item ? item.forPrize : true} className="h-4 w-4 accent-primary-strong" /> Event prize
-        </label>
-        <label className="flex items-center gap-2" title="Sold in the Mall. Untick to stop selling it: people who bought it keep it until their time runs out.">
-          <input type="checkbox" name="forMall" defaultChecked={item?.forMall ?? false} className="h-4 w-4 accent-primary-strong" /> Mall item (untick: off sale, buyers keep it)
-        </label>
-        <label className="flex items-center gap-2" title="Never an event prize or sold in the Mall. Only given by staff: Give to user, or a role's badge/frame.">
-          <input type="checkbox" name="internal" defaultChecked={item?.internal ?? false} className="h-4 w-4 accent-primary-strong" /> Internal only (staff gives it)
-        </label>
-        {item && (
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="enabled" defaultChecked={item.enabled} className="h-4 w-4 accent-primary-strong" /> Shown (unticked: hidden everywhere, even from people who own it)
-          </label>
-        )}
-        <button className={`${item ? ghost : button} ml-auto`}>{item ? "Save" : "Add"}</button>
-      </div>
-    </form>
-  );
-}
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      {children}
-    </label>
+      <Section title="Availability" description="Where it's offered.">
+        <Option name="forPrize" label="Event prize" hint="Events can give it as a reward." defaultChecked={item ? item.forPrize : true} />
+        <Option name="forMall" label="Mall item" hint="Sold in the Mall. Untick to stop selling: buyers keep theirs." defaultChecked={item?.forMall ?? false} />
+        <Option name="internal" label="Internal only" hint="Never a prize or in the Mall. Only staff give it." defaultChecked={item?.internal ?? false} />
+        {item && <Option name="enabled" label="Shown" hint="Untick to hide it everywhere, even from people who own it." defaultChecked={item.enabled} />}
+      </Section>
+
+      <Actions>
+        <button className={item ? ghost : button}>{item ? "Save changes" : "Add"}</button>
+      </Actions>
+    </form>
   );
 }

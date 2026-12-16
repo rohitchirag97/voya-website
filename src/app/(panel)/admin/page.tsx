@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
+import type { ReactNode } from "react";
+import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill, Section, sm, textarea } from "@/components/ui";
 import { VTagMark } from "@/components/VTagMark";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
 import { banUser, decideSeller, deductFromUser, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTags, unbanUser } from "../../actions";
@@ -63,7 +64,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
       </div>
       <Flash ok={sp.ok} error={sp.error || (found ? undefined : "Search didn’t work. Use a profile ID, special ID, phone, email, or the start of a name (up to 40 characters).")} />
 
-      <form className="flex gap-2">
+      <form className="flex max-w-xl gap-2" role="search">
         <input name="q" defaultValue={q} required placeholder="Profile ID, special ID, phone, email, or name" className={`${input} w-full max-w-md`} aria-label="Search users" />
         <button className={button}>Search</button>
       </form>
@@ -93,45 +94,90 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
               }
             >
               {/* Contact and what they own, for checking before taking anything back. */}
-              <dl className="mb-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-                <dt className="text-muted">Phone</dt>
-                <dd className="font-mono">{u.phone ?? "—"}</dd>
-                <dt className="text-muted">Email</dt>
-                <dd>{u.email ?? (u.googleLinked ? "Google linked (email shows after their next Google sign-in)" : "— (no Google account)")}</dd>
-                <dt className="text-muted">Badges</dt>
-                <dd>{u.badges.length ? u.badges.map((b) => `${b.name}${b.expiresAt ? ` (until ${when(b.expiresAt)})` : ""}`).join(", ") : "—"}</dd>
-                <dt className="text-muted">Items</dt>
-                <dd>{u.items.length ? u.items.map((i) => `${i.name} ${i.kind}${i.expiresAt ? ` (until ${when(i.expiresAt)})` : ""}`).join(", ") : "—"}</dd>
+              <dl className="mb-6 grid gap-x-8 gap-y-3 rounded-2xl bg-bg p-4 text-sm sm:grid-cols-2">
+                <Info label="Phone"><span className="font-mono">{u.phone ?? "—"}</span></Info>
+                <Info label="Email">{u.email ?? (u.googleLinked ? "Google linked (shows after their next Google sign-in)" : "— (no Google account)")}</Info>
+                <Info label="Badges">{u.badges.length ? u.badges.map((b) => `${b.name}${b.expiresAt ? ` (until ${when(b.expiresAt)})` : ""}`).join(", ") : "—"}</Info>
+                <Info label="Items">{u.items.length ? u.items.map((i) => `${i.name} ${i.kind}${i.expiresAt ? ` (until ${when(i.expiresAt)})` : ""}`).join(", ") : "—"}</Info>
               </dl>
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {can(me, "users.deduct") && (
-                  <form action={deductFromUser} className="space-y-2">
-                    <Hidden name="userId" value={u.userId} />
-                    <Hidden name="back" value={back} />
-                    <p className="text-xs font-semibold text-muted">Take back (e.g. sent by mistake)</p>
-                    <input name="amount" type="number" min={1} max={u.coins ?? 0} placeholder={`Coins (has ${fmt(u.coins ?? 0)})`} className={`${input} w-full`} aria-label="Coins to take back" />
-                    <select name="item" defaultValue="" className={`${input} w-full`} aria-label="Badge or item to take back">
-                      <option value="">No badge or item</option>
-                      {u.badges.map((b) => (
-                        <option key={b.id} value={`badge:${b.id}`}>{b.name} ({b.kind === "MEDAL" ? "medal" : "badge"})</option>
-                      ))}
-                      {u.items.map((i) => (
-                        <option key={i.id} value={`item:${i.id}`}>{i.name} ({i.kind})</option>
-                      ))}
-                    </select>
-                    <textarea name="reason" required minLength={3} maxLength={300} rows={2} placeholder="Reason (they’ll see this)" className={`${input} h-auto w-full py-2`} aria-label="Reason" />
-                    <button className={danger}>Take back</button>
-                  </form>
-                )}
 
-                {roles && (
-                  <form action={setStaffRole} className="space-y-2">
-                    <Hidden name="userId" value={u.userId} />
-                    <Hidden name="back" value={back} />
-                    <label className="block text-xs font-semibold text-muted">
-                      Staff role
-                      <div className="mt-1.5 flex gap-2">
-                        <select name="role" defaultValue={u.staffRole ?? ""} disabled={self || u.staffRole === "OWNER"} className={`${input} w-full`}>
+              {(can(me, "users.specialId") || can(me, "users.vTag")) && (
+                <Section title="Profile" description="How they show up in the app: their IDs and V tags." cols={3}>
+                  {can(me, "users.specialId") && (
+                    <Tool title="Special ID" hint="4–6 letters or numbers, with its badge colour.">
+                      <form action={setSpecialId} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" aria-label="Special ID" className={`${input} w-full uppercase placeholder:normal-case`} />
+                        <select name="style" defaultValue={u.specialIdStyle ?? "purple"} aria-label="Special ID design" className={`${input} w-full`}>
+                          <option value="blue">🔵 Diamond Blue</option>
+                          <option value="purple">🟣 Purple</option>
+                          <option value="black">⚫ Black</option>
+                          <option value="red">🔴 Red</option>
+                          <option value="green">🟢 Green</option>
+                        </select>
+                        <button className={`${ghost} w-full`}>{u.specialId ? "Change Special ID" : "Give Special ID"}</button>
+                      </form>
+                      {u.specialId && (
+                        <form action={setSpecialId}>
+                          <Hidden name="userId" value={u.userId} />
+                          <Hidden name="back" value={back} />
+                          <Hidden name="specialId" value="" />
+                          <button className={`${danger} ${sm} w-full`}>Remove {u.specialId}</button>
+                        </form>
+                      )}
+                    </Tool>
+                  )}
+                  {can(me, "users.specialId") && (u.staffRole || u.publicId < 1000) && (
+                    <Tool title="Official ID" hint="3 digits, staff only. Shown as a plain “ID 111”; the old ID stops working.">
+                      {u.staffRole && (
+                        <form action={setOfficialId} className="space-y-2">
+                          <Hidden name="userId" value={u.userId} />
+                          <Hidden name="back" value={back} />
+                          <input name="officialId" defaultValue={u.publicId < 1000 ? u.publicId : ""} required pattern="[1-9][0-9]{2}" maxLength={3} inputMode="numeric" placeholder="e.g. 111 or 999" aria-label="Official ID" className={`${input} w-full`} />
+                          <button className={`${ghost} w-full`}>{u.publicId < 1000 ? "Change official ID" : "Give official ID"}</button>
+                        </form>
+                      )}
+                      {u.publicId < 1000 && (
+                        <form action={setOfficialId}>
+                          <Hidden name="userId" value={u.userId} />
+                          <Hidden name="back" value={back} />
+                          <Hidden name="officialId" value="" />
+                          <button className={`${danger} ${sm} w-full`}>Back to a 9-digit ID</button>
+                        </form>
+                      )}
+                    </Tool>
+                  )}
+                  {can(me, "users.vTag") && (
+                    <Tool title="V tags" hint="Tick any. The top ticked one shows on their picture.">
+                      <form action={setVTags} className="space-y-3">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <div className="grid gap-2">
+                          {vTags.map((t) => (
+                            <label key={t.key} className="flex items-center gap-2 text-sm">
+                              <input type="checkbox" name="vTags" value={t.key} defaultChecked={(u.vTags ?? []).includes(t.key)} className="h-4 w-4 accent-primary-strong" />
+                              <VTagMark color={t.color} size={16} />
+                              {t.label}
+                            </label>
+                          ))}
+                          {!vTags.length && <span className="text-xs text-muted">No V tag types yet. Make them in V tags.</span>}
+                        </div>
+                        <button className={`${ghost} w-full`}>Save V tags</button>
+                      </form>
+                    </Tool>
+                  )}
+                </Section>
+              )}
+
+              {(roles || can(me, "sellers.manage") || can(me, "songs.manage")) && (
+                <Section title="Access" description="What they're allowed to do: a staff role, selling coins, adding songs." cols={3}>
+                  {roles && (
+                    <Tool title="Staff role" hint={self ? "That’s you. To step down, make someone else the owner." : "Roles and their access are set up in Roles."}>
+                      <form action={setStaffRole} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <select name="role" defaultValue={u.staffRole ?? ""} disabled={self || u.staffRole === "OWNER"} aria-label="Staff role" className={`${input} w-full`}>
                           <option value="">Regular user</option>
                           {roles
                             .filter((r) => r.id !== "OWNER" || owner)
@@ -141,161 +187,126 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                               </option>
                             ))}
                         </select>
-                        <button disabled={self} className={ghost}>Save</button>
-                      </div>
-                    </label>
-                    {self && <p className="text-xs text-muted">That’s you. To step down, make someone else the owner.</p>}
-                  </form>
-                )}
-
-                {can(me, "users.vTag") && (
-                  <form action={setVTags}>
-                    <Hidden name="userId" value={u.userId} />
-                    <Hidden name="back" value={back} />
-                    <p className="text-xs font-semibold text-muted">V tags (tick any; the top ticked one shows on their picture)</p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      {vTags.map((t) => (
-                        <label key={t.key} className="flex items-center gap-1.5 text-sm">
-                          <input type="checkbox" name="vTags" value={t.key} defaultChecked={(u.vTags ?? []).includes(t.key)} />
-                          <VTagMark color={t.color} size={16} />
-                          {t.label}
-                        </label>
-                      ))}
-                      <button className={`${ghost} h-8 px-3 text-xs`}>Save</button>
-                    </div>
-                  </form>
-                )}
-
-                {can(me, "users.specialId") && (
-                <div className="space-y-2">
-                  <form action={setSpecialId}>
-                    <Hidden name="userId" value={u.userId} />
-                    <Hidden name="back" value={back} />
-                    <label className="block text-xs font-semibold text-muted">
-                      Special ID (4–6 letters or numbers)
-                      <div className="mt-1.5 flex gap-2">
-                        <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" className={`${input} min-w-0 flex-1 uppercase`} />
-                        <button className={ghost}>{u.specialId ? "Change" : "Give"}</button>
-                      </div>
-                    </label>
-                    {/* The badge's colour in the app: its own row, so the ID box keeps its width. */}
-                    <label className="mt-2 block text-xs font-semibold text-muted">
-                      Design
-                      <select name="style" defaultValue={u.specialIdStyle ?? "purple"} className={`${input} mt-1.5 w-full`}>
-                        <option value="blue">🔵 Diamond Blue</option>
-                        <option value="purple">🟣 Purple</option>
-                        <option value="black">⚫ Black</option>
-                        <option value="red">🔴 Red</option>
-                        <option value="green">🟢 Green</option>
-                      </select>
-                    </label>
-                  </form>
-                  {u.specialId && (
-                    <form action={setSpecialId}>
-                      <Hidden name="userId" value={u.userId} />
-                      <Hidden name="back" value={back} />
-                      <Hidden name="specialId" value="" />
-                      <button className={`${danger} h-8 px-3 text-xs`}>Remove special ID {u.specialId}</button>
-                    </form>
+                        <button disabled={self} className={`${ghost} w-full disabled:opacity-50`}>Save role</button>
+                      </form>
+                    </Tool>
                   )}
-                  {u.staffRole && (
-                    <form action={setOfficialId}>
-                      <Hidden name="userId" value={u.userId} />
-                      <Hidden name="back" value={back} />
-                      <label className="block text-xs font-semibold text-muted">
-                        Official ID (3 digits, staff only)
-                        <div className="mt-1.5 flex gap-2">
-                          <input name="officialId" defaultValue={u.publicId < 1000 ? u.publicId : ""} required pattern="[1-9][0-9]{2}" maxLength={3} inputMode="numeric" placeholder="e.g. 111 or 999" className={`${input} w-full`} />
-                          <button className={ghost}>{u.publicId < 1000 ? "Change" : "Give"}</button>
-                        </div>
-                      </label>
-                      <p className="mt-1 text-xs text-muted">Shown as a plain “ID 111”, not the gold Special ID. The old ID stops working.</p>
-                    </form>
+                  {can(me, "sellers.manage") && (
+                    <Tool title="Coin seller" hint={seller ? "They can sell coins from their seller wallet." : u.seller?.status === "PENDING" ? "They applied to sell coins." : "Not a coin seller."}>
+                      <form action={decideSeller}>
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <Hidden name="approve" value={String(!seller)} />
+                        <button className={`${seller ? danger : ghost} w-full`}>{seller ? "Revoke seller" : u.seller?.status === "PENDING" ? "Approve application" : "Make coin seller"}</button>
+                      </form>
+                    </Tool>
                   )}
-                  {u.publicId < 1000 && (
-                    <form action={setOfficialId}>
-                      <Hidden name="userId" value={u.userId} />
-                      <Hidden name="back" value={back} />
-                      <Hidden name="officialId" value="" />
-                      <button className={`${danger} h-8 px-3 text-xs`}>Back to a 9-digit ID</button>
-                    </form>
+                  {can(me, "songs.manage") && (
+                    <Tool title="Karaoke songs" hint="They sign in on this website with their mobile number and add songs. No staff role needed.">
+                      <form action={setSongUploader}>
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <Hidden name="on" value={String(!u.songUploader)} />
+                        <button className={`${u.songUploader ? danger : ghost} w-full`}>{u.songUploader ? "Remove song uploading" : "Allow adding songs"}</button>
+                      </form>
+                    </Tool>
                   )}
-                </div>
-                )}
+                </Section>
+              )}
 
-                {can(me, "sellers.manage") && (
-                <form action={decideSeller} className="space-y-2">
-                  <Hidden name="userId" value={u.userId} />
-                  <Hidden name="back" value={back} />
-                  <Hidden name="approve" value={String(!seller)} />
-                  <p className="text-xs font-semibold text-muted">Coin seller tag</p>
-                  <button className={seller ? danger : ghost}>{seller ? "Revoke seller" : u.seller?.status === "PENDING" ? "Approve application" : "Make coin seller"}</button>
-                </form>
-                )}
+              {(can(me, "users.deduct") || (seller && can(me, "coins.mint"))) && (
+                <Section title="Coins and items" description="Take back what was sent by mistake, or top up a seller wallet." cols={3}>
+                  {can(me, "users.deduct") && (
+                    <Tool title="Take back" hint="Coins and/or one badge or item. They’re told why in Notices.">
+                      <form action={deductFromUser} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <input name="amount" type="number" min={1} max={u.coins ?? 0} placeholder={`Coins (has ${fmt(u.coins ?? 0)})`} aria-label="Coins to take back" className={`${input} w-full`} />
+                        <select name="item" defaultValue="" aria-label="Badge or item to take back" className={`${input} w-full`}>
+                          <option value="">No badge or item</option>
+                          {u.badges.map((b) => (
+                            <option key={b.id} value={`badge:${b.id}`}>{b.name} ({b.kind === "MEDAL" ? "medal" : "badge"})</option>
+                          ))}
+                          {u.items.map((i) => (
+                            <option key={i.id} value={`item:${i.id}`}>{i.name} ({i.kind})</option>
+                          ))}
+                        </select>
+                        <textarea name="reason" required minLength={3} maxLength={300} rows={2} placeholder="Reason (they’ll see this)" aria-label="Reason" className={textarea} />
+                        <button className={`${danger} w-full`}>Take back</button>
+                      </form>
+                    </Tool>
+                  )}
+                  {seller && can(me, "coins.mint") && (
+                    <Tool title="Seller wallet" hint={`${fmt(u.seller?.balance ?? 0)} coins now. Add coins after they pay.`}>
+                      <form action={mintCoins} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <IdemKey />
+                        <input name="amount" type="number" min={1} required placeholder="Amount" aria-label="Coins to add" className={`${input} w-full`} />
+                        <button className={`${button} w-full`}>Add coins</button>
+                      </form>
+                    </Tool>
+                  )}
+                </Section>
+              )}
 
-                {can(me, "songs.manage") && (
-                <form action={setSongUploader} className="space-y-2">
-                  <Hidden name="userId" value={u.userId} />
-                  <Hidden name="back" value={back} />
-                  <Hidden name="on" value={String(!u.songUploader)} />
-                  <p className="text-xs font-semibold text-muted">Karaoke songs</p>
-                  <button className={u.songUploader ? danger : ghost}>{u.songUploader ? "Remove song uploading" : "Allow adding songs"}</button>
-                  <p className="text-xs text-muted">They sign in on this website with their mobile number and add songs. No staff role needed.</p>
-                </form>
-                )}
-
-                {/* Ban / unban: not for staff (change their role first) or yourself. */}
-                {!u.staffRole && !self && can(me, "users.ban") && (
-                  u.status === "BANNED" ? (
-                    <form action={unbanUser} className="space-y-2">
-                      <Hidden name="userId" value={u.userId} />
-                      <Hidden name="back" value={back} />
-                      <p className="text-xs font-semibold text-muted">Banned</p>
-                      <p className="text-sm">
-                        {u.bannedUntil ? <>Until <span className="font-semibold">{when(u.bannedUntil)}</span></> : <span className="font-semibold">For life</span>}
-                        {u.banReason && <span className="block text-muted">Reason: {u.banReason}</span>}
-                      </p>
-                      <button className={ghost}>Unban</button>
-                    </form>
+              {/* Ban / unban: not for staff (change their role first) or yourself. */}
+              {!u.staffRole && !self && can(me, "users.ban") && (
+                <Section title="Moderation" description="Banned people are signed out at once and see the reason when they try to sign in." cols={3}>
+                  {u.status === "BANNED" ? (
+                    <Tool title="Banned" hint={u.banReason ? `Reason: ${u.banReason}` : undefined}>
+                      <form action={unbanUser} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <p className="text-sm">{u.bannedUntil ? <>Until <span className="font-semibold">{when(u.bannedUntil)}</span></> : <span className="font-semibold">For life</span>}</p>
+                        <button className={`${ghost} w-full`}>Unban</button>
+                      </form>
+                    </Tool>
                   ) : (
-                    <form action={banUser} className="space-y-2">
-                      <Hidden name="userId" value={u.userId} />
-                      <Hidden name="back" value={back} />
-                      <label className="block text-xs font-semibold text-muted">
-                        Ban user
-                        <select name="duration" defaultValue="24h" className={`${input} mt-1.5 w-full`} aria-label="Ban length">
+                    <Tool title="Ban user">
+                      <form action={banUser} className="space-y-2">
+                        <Hidden name="userId" value={u.userId} />
+                        <Hidden name="back" value={back} />
+                        <select name="duration" defaultValue="24h" className={`${input} w-full`} aria-label="Ban length">
                           {BAN_LENGTHS.map(([v, label]) => (
                             <option key={v} value={v}>
                               {label}
                             </option>
                           ))}
                         </select>
-                      </label>
-                      <textarea name="reason" required minLength={3} maxLength={300} rows={2} placeholder="Reason (they’ll see this)" className={`${input} h-auto w-full py-2`} aria-label="Ban reason" />
-                      <button className={danger}>Ban</button>
-                    </form>
-                  )
-                )}
-
-                {seller && can(me, "coins.mint") && (
-                  <form action={mintCoins} className="space-y-2">
-                    <Hidden name="userId" value={u.userId} />
-                    <Hidden name="back" value={back} />
-                    <IdemKey />
-                    <label className="block text-xs font-semibold text-muted">
-                      Add coins to seller wallet
-                      <div className="mt-1.5 flex gap-2">
-                        <input name="amount" type="number" min={1} required placeholder="Amount" className={`${input} w-full`} />
-                        <button className={button}>Add</button>
-                      </div>
-                    </label>
-                  </form>
-                )}
-              </div>
+                        <textarea name="reason" required minLength={3} maxLength={300} rows={2} placeholder="Reason (they’ll see this)" className={textarea} aria-label="Ban reason" />
+                        <button className={`${danger} w-full`}>Ban</button>
+                      </form>
+                    </Tool>
+                  )}
+                </Section>
+              )}
             </Card>
           );
         })}
       </div>
     </>
+  );
+}
+
+// One tool in a user's card: its name, a short line about it, and its form(s).
+function Tool({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-4">
+      <div>
+        <p className="text-[13px] font-semibold text-ink">{title}</p>
+        {hint && <p className="mt-0.5 text-xs leading-relaxed text-muted">{hint}</p>}
+      </div>
+      <div className="mt-auto space-y-2">{children}</div>
+    </div>
+  );
+}
+
+function Info({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
+      <dd className="mt-0.5 break-words">{children}</dd>
+    </div>
   );
 }

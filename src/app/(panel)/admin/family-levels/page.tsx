@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { button, Card, Flash, Hidden, input } from "@/components/ui";
+import { Actions, button, Card, Field, fileInput, Flash, Hidden, input, Option, Section } from "@/components/ui";
 import { ArtPreview } from "@/components/ArtPreview";
 import { RewardItemsField } from "@/components/EventBuilder";
 import { api, can, requireMe } from "@/lib/api";
@@ -38,46 +38,43 @@ export default async function FamilyLevels({ searchParams }: PageProps<"/admin/f
             {levels
               .filter((l) => l.tier === tier)
               .map((l) => (
-                <li key={l.level} className="rounded-xl border border-line p-3">
-                  <form action={updateFamilyLevel} className="grid gap-3">
+                <li key={l.level} className="rounded-2xl border border-line p-5">
+                  <form action={updateFamilyLevel}>
                     <Hidden name="level" value={String(l.level)} />
-                    <div className="flex items-center gap-3">
-                      {l.art ? <ArtPreview svga={l.art} label={`${TIER[tier]} ${ROMAN[l.step - 1]}`} /> : <span className="grid size-12 place-items-center rounded-lg bg-surface text-xs text-muted">No art</span>}
+                    <div className="mb-5 flex items-center gap-3">
+                      {l.art ? <ArtPreview svga={l.art} label={`${TIER[tier]} ${ROMAN[l.step - 1]}`} /> : <span className="grid size-12 place-items-center rounded-lg bg-bg text-xs text-muted">No art</span>}
                       <span className="text-lg font-extrabold">
                         {TIER[tier]} {ROMAN[l.step - 1]}
                       </span>
                       <span className="text-xs text-muted">Level {l.level}</span>
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <label className="grid gap-1 text-sm font-semibold">
-                        Points needed (coins this month)
+                    <Section title="Reaching it" description="Coins its members gifted this month." cols={3}>
+                      <Field label="Points needed" hint={l.level === 1 ? "Every family starts here" : "Coins this month"}>
                         <input name="minPoints" required inputMode="numeric" defaultValue={l.minPoints} readOnly={l.level === 1} className={input} />
-                      </label>
-                      <label className="grid gap-1 text-sm font-semibold">
-                        Max members
+                      </Field>
+                    </Section>
+                    <Section title="Limits" description="People already in stay if the level drops." cols={3}>
+                      <Field label="Max members">
                         <input name="maxMembers" required inputMode="numeric" defaultValue={l.maxMembers} className={input} />
-                      </label>
-                      <label className="grid gap-1 text-sm font-semibold">
-                        Max admins
+                      </Field>
+                      <Field label="Max admins">
                         <input name="maxAdmins" required inputMode="numeric" defaultValue={l.maxAdmins} className={input} />
-                      </label>
-                    </div>
-                    <label className="grid gap-1 text-sm font-semibold">
-                      {l.art ? "Replace badge" : "Badge"}: SVGA, PNG or WebP (square, about 400 × 400)
-                      <input name="art" type="file" accept=".svga,image/png,image/webp" className="text-sm" />
-                    </label>
-                    {l.art ? (
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="clearArt" /> Remove the badge
-                      </label>
-                    ) : null}
-                    <div className="grid gap-1 text-sm font-semibold">
-                      Member rewards (each member, once a month)
+                      </Field>
+                    </Section>
+                    <Section title="Badge" description="SVGA, PNG or WebP. Square, about 400 × 400.">
+                      <Field label={l.art ? "Replace badge" : "Badge"} hint={l.art ? "Leave empty to keep the current one." : undefined}>
+                        <input name="art" type="file" accept=".svga,image/png,image/webp" className={fileInput} />
+                      </Field>
+                      {l.art ? <Option name="clearArt" label="Remove the badge" /> : null}
+                    </Section>
+                    <Section title="Member rewards" description="Each member gets these once a month on reaching it." cols={1}>
                       <RewardItemsField items={usable} initial={l.rewards} />
-                    </div>
-                    <div>
-                      <button className={button}>Save {TIER[tier]} {ROMAN[l.step - 1]}</button>
-                    </div>
+                    </Section>
+                    <Actions>
+                      <button className={button}>
+                        Save {TIER[tier]} {ROMAN[l.step - 1]}
+                      </button>
+                    </Actions>
                   </form>
                 </li>
               ))}

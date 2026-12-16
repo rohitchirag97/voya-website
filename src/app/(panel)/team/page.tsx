@@ -1,4 +1,4 @@
-import { button, Card, danger, Flash, ghost, Hidden, input, ist, Pill } from "@/components/ui";
+import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, ist, Pill, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { addTeamMember, decideTeamMember, setTeamLook } from "../../actions";
 
@@ -34,25 +34,41 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
       <Flash ok={sp.ok} error={sp.error} />
 
       {t.canAdd.length > 0 && (
-        <Card title="Add someone to your team" hint="They join under you at once and an Agency opens with the name and type (Audio or Live) you give; the type sets its salary sheet. One person can run only one agency. A Coin seller waits for approval, then becomes a top seller. To change the role of someone under you, add them again with the new role.">
-          <form action={addTeamMember} className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_auto]">
-            <input name="user" required placeholder="Their profile ID or special ID" aria-label="User" className={input} />
-            <select name="role" aria-label="Role" className={input}>
-              {t.canAdd.map((r) => (
-                <option key={r} value={r}>
-                  {NAMES[r]}
-                </option>
-              ))}
-            </select>
-            <input name="agencyName" placeholder="Agency name (for an Agency)" maxLength={40} aria-label="Agency name" className={input} />
-            <select name="agencyKind" defaultValue="" aria-label="Agency type" className={input}>
-              <option value="" disabled>
-                Agency type (for an Agency)
-              </option>
-              <option value="AUDIO">Audio agency (voice rooms)</option>
-              <option value="LIVE">Live agency (live streams)</option>
-            </select>
-            <button className={button}>Add</button>
+        <Card title="Add someone to your team" hint="They join under you at once. A Coin seller waits for approval, then becomes a top seller. To change the role of someone under you, add them again with the new role.">
+          <form action={addTeamMember}>
+            <Section title="Person" description="Who joins, and in which role.">
+              <Field label="User" hint="Profile ID or Special ID">
+                <input name="user" required placeholder="e.g. 630000123" className={input} />
+              </Field>
+              <Field label="Role">
+                <select name="role" className={input}>
+                  {t.canAdd.map((r) => (
+                    <option key={r} value={r}>
+                      {NAMES[r]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </Section>
+            {t.canAdd.includes("AGENCY") && (
+              <Section title="Agency" description="Only when adding an Agency. The type sets its salary sheet; one person runs only one agency.">
+                <Field label="Agency name">
+                  <input name="agencyName" placeholder="e.g. Star Voices" maxLength={40} className={input} />
+                </Field>
+                <Field label="Agency type">
+                  <select name="agencyKind" defaultValue="" className={input}>
+                    <option value="" disabled>
+                      Choose a type
+                    </option>
+                    <option value="AUDIO">Audio agency (voice rooms)</option>
+                    <option value="LIVE">Live agency (live streams)</option>
+                  </select>
+                </Field>
+              </Section>
+            )}
+            <Actions>
+              <button className={button}>Add to team</button>
+            </Actions>
           </form>
         </Card>
       )}
@@ -92,12 +108,12 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
                   <form action={decideTeamMember}>
                     <Hidden name="userId" value={m.userId} />
                     <Hidden name="approve" value="1" />
-                    <button className={button}>Approve</button>
+                    <button className={`${button} ${sm}`}>Approve</button>
                   </form>
                   <form action={decideTeamMember}>
                     <Hidden name="userId" value={m.userId} />
                     <Hidden name="approve" value="0" />
-                    <button className={danger}>Reject</button>
+                    <button className={`${danger} ${sm}`}>Reject</button>
                   </form>
                 </li>
               ))}
@@ -110,11 +126,16 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
 
       {looks && (
         <Card title="Badge and frame for each role" hint="Given when someone starts in the role; saving gives it to everyone already in the role. Make badges and frames in Items.">
-          <div className="space-y-3">
+          <div className="mb-2 hidden gap-3 px-1 text-xs font-semibold text-muted sm:grid sm:grid-cols-[8rem_1fr_1fr_5rem]">
+            <span>Role</span>
+            <span>Badge</span>
+            <span>Frame</span>
+          </div>
+          <div className="divide-y divide-line">
             {(Object.keys(NAMES) as Role[]).map((r) => {
               const l = looks.looks.find((x) => x.role === r);
               return (
-                <form key={r} action={setTeamLook} className="grid items-center gap-2 sm:grid-cols-[8rem_1fr_1fr_auto]">
+                <form key={r} action={setTeamLook} className="grid items-center gap-3 py-2.5 sm:grid-cols-[8rem_1fr_1fr_5rem]">
                   <Hidden name="role" value={r} />
                   <span className="font-semibold">{NAMES[r]}</span>
                   <select name="badgeId" defaultValue={l?.badgeId ?? ""} aria-label={`${NAMES[r]} badge`} disabled={!editLooks} className={input}>
@@ -133,7 +154,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
                       </option>
                     ))}
                   </select>
-                  {editLooks && <button className={ghost}>Save</button>}
+                  {editLooks && <button className={`${ghost} ${sm}`}>Save</button>}
                 </form>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { svgaLib } from "./ArtPreview";
+import { fileInput } from "./ui";
 
 const ICON = 256; // px, square: the gift box icon
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -31,7 +32,7 @@ export function SvgaGiftInput({ required }: { required?: boolean }) {
 
   return (
     <div className="grid gap-1">
-      <input name="effect" type="file" required={required} accept=".svga" onChange={(e) => choose(e.target.files?.[0])} className="text-sm" />
+      <input name="effect" type="file" required={required} accept=".svga" onChange={(e) => choose(e.target.files?.[0])} className={fileInput} />
       <input ref={icon} name="icon" type="file" accept="image/png" hidden tabIndex={-1} aria-hidden />
       {state.busy && <span className="text-xs text-muted">Making the icon…</span>}
       {state.error && <span className="text-xs text-danger" role="alert">{state.error}</span>}

@@ -1,11 +1,10 @@
-import type { ReactNode } from "react";
-import { button, Card, Flash, fmt, input, Pill } from "@/components/ui";
+import { Actions, button, Card, Flash, fmt, Pill } from "@/components/ui";
+import { SongFields } from "@/components/SongFields";
 import { api, requireMe, songAccess } from "@/lib/api";
 import { uploadSong } from "../../actions";
 
 type MySong = { songId: string; title: string; artist: string; cover: string | null; durationMs: number; hasOriginal: boolean; enabled: boolean; plays: number; createdAt: string };
 
-const AUDIO = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
 // Add songs: for song uploaders (set in Users), staff with Karaoke songs, and everyone while Free song upload is on.
@@ -36,31 +35,11 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="Add a song">
-        <form action={uploadSong} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Title">
-            <input name="title" required maxLength={80} className={input} />
-          </Field>
-          <Field label="Artist">
-            <input name="artist" maxLength={80} className={input} />
-          </Field>
-          <Field label="Length in minutes (optional, e.g. 3.5)">
-            <input name="minutes" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" className={input} />
-          </Field>
-          <Field label="Backing track, no vocals (MP3/M4A, max 30 MB)">
-            <input name="track" type="file" required accept={AUDIO} className="text-sm" />
-          </Field>
-          <Field label="Original with vocals (optional)">
-            <input name="original" type="file" accept={AUDIO} className="text-sm" />
-          </Field>
-          <Field label="Cover picture (JPEG/PNG, optional)">
-            <input name="cover" type="file" accept="image/jpeg,image/png" className="text-sm" />
-          </Field>
-          <Field label="Lyrics file (.lrc)">
-            <input name="lyricsFile" type="file" required accept=".lrc,.txt,text/plain" className="text-sm" />
-          </Field>
-          <div className="flex items-end">
+        <form action={uploadSong}>
+          <SongFields />
+          <Actions>
             <button className={button}>Add song</button>
-          </div>
+          </Actions>
         </form>
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-semibold">What’s an .lrc file?</summary>
@@ -92,14 +71,5 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
         ))}
       </section>
     </>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      {children}
-    </label>
   );
 }

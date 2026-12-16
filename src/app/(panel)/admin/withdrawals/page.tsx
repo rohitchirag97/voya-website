@@ -75,26 +75,40 @@ export default async function Withdrawals({ searchParams }: PageProps<"/admin/wi
               )}
             </dl>
             {w.status === "PENDING" && (
-              <div className="mt-4 space-y-2">
-                <form action={decideWithdrawal} className="flex gap-2">
-                  <Hidden name="id" value={w.id} />
-                  <Hidden name="back" value={back} />
-                  <Hidden name="paid" value="true" />
-                  <input name="note" maxLength={200} placeholder="Transfer reference (UTR)" aria-label="Transfer reference" className={`${input} w-full`} />
-                  <button className={button}>Mark paid</button>
-                </form>
-                <form action={decideWithdrawal} className="flex gap-2">
-                  <Hidden name="id" value={w.id} />
-                  <Hidden name="back" value={back} />
-                  <Hidden name="paid" value="false" />
-                  <input name="note" maxLength={200} placeholder="Reason (they'll see it)" aria-label="Reason for rejecting" className={`${input} w-full`} />
-                  <button className={danger}>Reject</button>
-                </form>
+              <div className="mt-5 space-y-4 border-t border-line pt-4">
+                <Decision title="Paid" hint="After the bank transfer, add its reference.">
+                  <form action={decideWithdrawal} className="flex gap-2">
+                    <Hidden name="id" value={w.id} />
+                    <Hidden name="back" value={back} />
+                    <Hidden name="paid" value="true" />
+                    <input name="note" maxLength={200} placeholder="Transfer reference (UTR)" aria-label="Transfer reference" className={`${input} w-full`} />
+                    <button className={button}>Mark paid</button>
+                  </form>
+                </Decision>
+                <Decision title="Reject" hint="The amount goes back to their balance. They see the reason.">
+                  <form action={decideWithdrawal} className="flex gap-2">
+                    <Hidden name="id" value={w.id} />
+                    <Hidden name="back" value={back} />
+                    <Hidden name="paid" value="false" />
+                    <input name="note" maxLength={200} placeholder="Reason" aria-label="Reason for rejecting" className={`${input} w-full`} />
+                    <button className={danger}>Reject</button>
+                  </form>
+                </Decision>
               </div>
             )}
           </Card>
         ))}
       </div>
     </>
+  );
+}
+
+function Decision({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[13px] font-semibold text-ink">{title}</p>
+      {children}
+      <p className="text-xs text-muted">{hint}</p>
+    </div>
   );
 }

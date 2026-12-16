@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Card, Flash, ghost, Hidden, input } from "@/components/ui";
+import { Card, Flash, ghost, Hidden, input, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { setEmoteRule } from "../../../actions";
 
@@ -27,23 +27,23 @@ export default async function Emotes({ searchParams }: PageProps<"/admin/emotes"
       <Flash ok={sp.ok} error={sp.error} />
       {groups.map((g) => (
         <Card key={g} title={g}>
+          <div className="flex flex-wrap gap-3 border-b border-line pb-2 text-xs font-semibold text-muted">
+            <span className="min-w-40 flex-1">Emote</span>
+            <span className="w-28">Min level</span>
+            <span className="w-28">Min SVIP</span>
+            <span className="w-[3.6rem]" />
+          </div>
           <div className="divide-y divide-line">
             {emotes
               .filter((e) => packOf(e.key) === g)
               .map((e) => (
-                <form key={e.key} action={setEmoteRule} className="flex flex-wrap items-end gap-3 py-2">
+                <form key={e.key} action={setEmoteRule} className="flex flex-wrap items-center gap-3 py-2.5">
                   <Hidden name="emote" value={e.key} />
                   <Hidden name="label" value={e.label} />
                   <span className="min-w-40 flex-1 text-sm font-semibold">{e.label}</span>
-                  <label className="flex flex-col gap-1 text-xs text-muted">
-                    Min level
-                    <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Any" defaultValue={e.minLevel || ""} className={`${input} w-24`} />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs text-muted">
-                    Min SVIP
-                    <input name="minSvip" inputMode="numeric" pattern="[0-9]*" placeholder="Any" defaultValue={e.minSvip || ""} className={`${input} w-24`} />
-                  </label>
-                  <button className={ghost}>Save</button>
+                  <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Any" defaultValue={e.minLevel || ""} aria-label={`${e.label}: min level`} className={`${input} w-28`} />
+                  <input name="minSvip" inputMode="numeric" pattern="[0-9]*" placeholder="Any" defaultValue={e.minSvip || ""} aria-label={`${e.label}: min SVIP`} className={`${input} w-28`} />
+                  <button className={`${ghost} ${sm}`}>Save</button>
                 </form>
               ))}
           </div>

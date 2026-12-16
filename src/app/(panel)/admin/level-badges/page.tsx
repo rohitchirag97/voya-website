@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ArtPreview } from "@/components/ArtPreview";
-import { Card, Flash, ghost, button, Hidden } from "@/components/ui";
+import { button, Card, Field, fileInput, Flash, ghost, Hidden, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { removeLevelBadge, uploadLevelBadges } from "../../../actions";
 
@@ -29,9 +29,13 @@ export default async function LevelBadges({ searchParams }: PageProps<"/admin/le
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="Upload many at once" hint="Choose several files: each goes to the level number in its file name, e.g. Lv12.svga, level_12.png or 12.svga. Replaces what that level had.">
-        <form action={uploadLevelBadges} className="flex flex-wrap items-center gap-3">
-          <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required className="text-sm" aria-label="Level badge files" />
-          <button className={button}>Upload</button>
+        <form action={uploadLevelBadges} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-72 flex-1">
+            <Field label="Badge files" hint="Lv12.svga, level_12.png or 12.svga">
+              <input name="art" type="file" multiple accept=".svga,image/png,image/webp,image/jpeg" required className={fileInput} />
+            </Field>
+          </div>
+          <button className={`${button} mb-5`}>Upload all</button>
         </form>
       </Card>
 
@@ -53,8 +57,8 @@ export default async function LevelBadges({ searchParams }: PageProps<"/admin/le
                 )}
                 <form action={uploadLevelBadges} className="flex flex-col gap-1">
                   <Hidden name="level" value={String(level)} />
-                  <input name="art" type="file" accept=".svga,image/png,image/webp,image/jpeg" required className="w-full text-xs" aria-label={`Badge for level ${level}`} />
-                  <button className={`${ghost} h-8 w-fit px-3 text-xs`}>{mine ? "Replace" : "Add"}</button>
+                  <input name="art" type="file" accept=".svga,image/png,image/webp,image/jpeg" required className={`${fileInput} text-xs file:h-7 file:text-xs`} aria-label={`Badge for level ${level}`} />
+                  <button className={`${ghost} ${sm} w-full`}>{mine ? "Replace" : "Add"}</button>
                 </form>
                 {mine && (
                   <form action={removeLevelBadge}>

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ArtPreview } from "@/components/ArtPreview";
 import { RewardItemsField } from "@/components/EventBuilder";
-import { button, Card, danger, Flash, Hidden, input, ist } from "@/components/ui";
+import { Actions, button, Card, danger, Field, Flash, Hidden, input, ist, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { rewardText, type ItemOption, type RewardItem } from "@/lib/rewards";
 import { giveToUser, revokeGrant } from "../../../actions";
@@ -31,19 +31,21 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="Give" hint="Find them by their 9-digit ID or their Special ID. Items are made in Items.">
-        <form action={giveToUser} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              User ID
+        <form action={giveToUser}>
+          <Section title="Who and why" description="They get your reason in their inbox.">
+            <Field label="User ID" hint="9-digit ID or Special ID">
               <input name="user" required minLength={3} maxLength={20} placeholder="1234567890 or KING7" className={input} />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              Reason (they see it)
+            </Field>
+            <Field label="Reason">
               <input name="reason" required minLength={3} maxLength={300} placeholder="Sorry for the failed recharge" className={input} />
-            </label>
-          </div>
-          <RewardItemsField items={usable} />
-          <button className={button}>Give</button>
+            </Field>
+          </Section>
+          <Section title="What to give" description="Add as many lines as you need." cols={1}>
+            <RewardItemsField items={usable} />
+          </Section>
+          <Actions>
+            <button className={button}>Give</button>
+          </Actions>
         </form>
       </Card>
 
@@ -79,7 +81,7 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
                     <form action={revokeGrant} className="mt-2 flex flex-wrap items-center gap-3">
                       <Hidden name="grantId" value={String(g.id)} />
                       <span className="text-xs text-muted">Takes back what&apos;s left of the coins, and removes the badges, items, SVIP time and Special ID voucher (or the ID claimed with it).</span>
-                      <button className={`${danger} h-8 px-3 text-xs`}>Yes, take it back</button>
+                      <button className={`${danger} ${sm}`}>Yes, take it back</button>
                     </form>
                   </details>
                 )}

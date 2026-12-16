@@ -50,25 +50,25 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
       </div>
 
       <Card title="Filter" hint="User: profile ID, Special ID or exact name. Dates are India days, both included.">
-        <form key={qs.toString()} className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Source
+        <form key={qs.toString()} className="flex flex-wrap items-end gap-3 [&_input]:min-w-36">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">Source</span>
             <select name="source" defaultValue={f.source} className={input}>
               {Object.entries(SOURCES).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            User
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">User</span>
             <input name="user" defaultValue={f.user} placeholder="Any" className={input} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            From
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">From</span>
             <input type="date" name="from" defaultValue={f.from} className={input} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            To
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">To</span>
             <input type="date" name="to" defaultValue={f.to} className={input} />
           </label>
           <button className={button}>Show</button>

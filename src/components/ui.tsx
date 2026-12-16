@@ -15,6 +15,72 @@ export const ghost =
 export const danger =
   "h-10 rounded-xl border border-danger/30 bg-surface px-4 text-sm font-semibold text-danger transition hover:bg-danger/5 active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger/20";
 
+export const textarea = `${input} h-auto w-full py-2.5 leading-relaxed`;
+// Native file picker, styled: a soft button on the left, the chosen file's name beside it.
+export const fileInput =
+  "block w-full cursor-pointer rounded-xl border border-dashed border-line bg-[#fbfaff] p-1.5 text-sm text-muted transition hover:border-violet/50 file:mr-3 file:h-8 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet/10 file:px-3 file:text-sm file:font-semibold file:text-violet-deep hover:file:bg-violet/15";
+// Small buttons for inline rows (tables, lists). Important (!), so it wins over the button's own size.
+export const sm = "h-8! rounded-lg! px-3! text-xs!";
+
+// ---------- forms ----------
+// Every panel form is built from these, so they all look the same: Sections (what a group of fields is for), Fields
+// (label, control, short hint), Options (a tick with its explanation) and one Actions row at the bottom.
+
+// A group of fields with one purpose. In a wide box: title and description on the left, fields on the right. Sizes
+// follow the box it sits in (container queries), so the same form works full width and in a half-width card.
+export function Section({ title, description, children, cols = 2 }: { title: string; description?: ReactNode; children: ReactNode; cols?: 1 | 2 | 3 | 4 }) {
+  const grid = { 1: "", 2: "@md:grid-cols-2", 3: "@md:grid-cols-2 @2xl:grid-cols-3", 4: "@md:grid-cols-2 @2xl:grid-cols-4" }[cols];
+  return (
+    <fieldset className="@container min-w-0 border-t border-line py-5 first-of-type:border-t-0 first-of-type:pt-0">
+      <legend className="sr-only">{title}</legend>
+      <div className="grid gap-x-8 gap-y-3 @3xl:grid-cols-[200px_minmax(0,1fr)]">
+        <div aria-hidden>
+          <p className="text-sm font-bold text-ink">{title}</p>
+          {description && <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p>}
+        </div>
+        <div className={`@container grid min-w-0 content-start gap-4 ${grid}`}>{children}</div>
+      </div>
+    </fieldset>
+  );
+}
+
+// A labelled control. `wide`: takes the whole row of its Section.
+export function Field({ label, hint, children, wide }: { label: string; hint?: ReactNode; children: ReactNode; wide?: boolean }) {
+  return (
+    <label className={`flex min-w-0 flex-col gap-1.5 ${wide ? "col-span-full" : ""}`}>
+      <span className="text-[13px] font-semibold text-ink">{label}</span>
+      <span className="contents [&>input:not([type=color])]:w-full [&>select]:w-full">{children}</span>
+      {hint && <span className="text-xs leading-relaxed text-muted">{hint}</span>}
+    </label>
+  );
+}
+
+// A tick box with a title and what it does. Highlights when ticked.
+export function Option({ name, label, hint, defaultChecked, value, wide, title }: { name: string; label: string; hint?: ReactNode; defaultChecked?: boolean; value?: string; wide?: boolean; title?: string }) {
+  return (
+    <label
+      title={title}
+      className={`flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 transition hover:border-violet/40 has-checked:border-violet/50 has-checked:bg-violet/5 ${wide ? "col-span-full" : ""}`}
+    >
+      <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="mt-0.5 h-4 w-4 shrink-0 accent-primary-strong" />
+      <span className="min-w-0">
+        <span className="block text-[13px] font-semibold text-ink">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs leading-relaxed text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+// The buttons at the end of a form, with an optional note on the left.
+export function Actions({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
+      {note && <p className="mr-auto text-xs text-muted">{note}</p>}
+      {children}
+    </div>
+  );
+}
+
 // The result of the last form action, carried in the URL (?ok= / ?error=).
 export function Flash({ ok, error }: { ok?: string | string[]; error?: string | string[] }) {
   if (error)

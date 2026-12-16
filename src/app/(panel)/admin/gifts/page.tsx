@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { button, Flash, first, fmt, ghost, Hidden, input, Pill } from "@/components/ui";
+import { Actions, button, Field, Flash, first, fmt, ghost, Hidden, input, Option, Pill, Section, sm } from "@/components/ui";
 import { ArtPreview } from "@/components/ArtPreview";
 import { SvgaGiftInput } from "@/components/SvgaGiftInput";
 import { api, can, requireMe } from "@/lib/api";
@@ -116,35 +116,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
 
       <div className="flex flex-wrap gap-2">
         <Panel label="Add a gift">
-          <form action={createGift} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Hidden name="back" value={back} />
-            <Field label="Name">
-              <input name="name" required maxLength={24} className={input} />
-            </Field>
-            <Field label="Category">
-              <CategorySelect categories={categories} value={Number(tab) || categories[0]?.id} />
-            </Field>
-            <Field label="Price (coins)">
-              <input name="coinPrice" required inputMode="numeric" pattern="[0-9, ]+" className={input} />
-            </Field>
-            <Field label="Max per send">
-              <input name="maxQuantity" inputMode="numeric" pattern="[0-9]+" defaultValue="99" className={input} />
-            </Field>
-            <Field label="Min level to send (empty: everyone)">
-              <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Everyone" className={input} />
-            </Field>
-            <Field label="Position (lower shows first)">
-              <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" defaultValue="100" className={input} />
-            </Field>
-            <Field label="Animation: SVGA 2.x (max 25 MB). Its gift box icon is made from it">
-              <SvgaGiftInput required />
-            </Field>
-            <LightupBox />
-            <LuckyBox />
-            <div className="flex items-end">
-              <button className={button}>Add gift</button>
-            </div>
-          </form>
+          <GiftForm categories={categories} back={back} category={Number(tab) || categories[0]?.id} />
         </Panel>
 
         <Panel label="Categories">
@@ -154,15 +126,15 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <form action={updateCategory} className="flex flex-wrap items-center gap-2">
                   <Hidden name="back" value={back} />
                   <Hidden name="id" value={String(c.id)} />
-                  <input name="name" required maxLength={20} defaultValue={c.name} aria-label="Category name" className={`${input} w-40`} />
-                  <input name="sortOrder" required inputMode="numeric" pattern="[0-9]+" defaultValue={c.sortOrder} aria-label={`Position of ${c.name}`} className={`${input} w-20`} />
-                  <button className={ghost}>Save</button>
+                  <input name="name" required maxLength={20} defaultValue={c.name} aria-label="Category name" className={`${input} w-44`} />
+                  <input name="sortOrder" required inputMode="numeric" pattern="[0-9]+" defaultValue={c.sortOrder} aria-label={`Position of ${c.name}`} title="Position (lower shows first)" className={`${input} w-20`} />
+                  <button className={`${ghost} ${sm}`}>Save</button>
                 </form>
                 <form action={updateCategory}>
                   <Hidden name="back" value={back} />
                   <Hidden name="id" value={String(c.id)} />
                   <Hidden name="enabled" value={String(!c.enabled)} />
-                  <button className={ghost}>{c.enabled ? "Hide" : "Show"}</button>
+                  <button className={`${ghost} ${sm}`}>{c.enabled ? "Hide" : "Show"}</button>
                 </form>
                 <span className="text-sm text-muted">
                   {c.gifts} {c.gifts === 1 ? "gift" : "gifts"}
@@ -171,13 +143,17 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
               </li>
             ))}
           </ul>
-          <form action={createCategory} className="mt-3 flex flex-wrap gap-2">
+          <form action={createCategory} className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-4">
             <Hidden name="back" value={back} />
-            <input name="name" required maxLength={20} placeholder="New category" aria-label="New category name" className={`${input} w-40`} />
-            <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" placeholder="Position" aria-label="Position" className={`${input} w-24`} />
+            <Field label="New category">
+              <input name="name" required maxLength={20} placeholder="e.g. Festival" className={`${input} w-44`} />
+            </Field>
+            <Field label="Position">
+              <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" placeholder="e.g. 5" className={`${input} w-24`} />
+            </Field>
             <button className={button}>Add category</button>
+            <p className="basis-full text-xs text-muted">Tabs show in position order (lower first). Hiding a category hides its gifts from the gift box.</p>
           </form>
-          <p className="mt-2 text-xs text-muted">Tabs show in position order (lower first). Hiding a category hides its gifts from the gift box.</p>
         </Panel>
       </div>
 
@@ -215,44 +191,17 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
               </span>
             </summary>
 
-            <div className="space-y-4 bg-bg px-4 py-4">
-              <form action={updateGift} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Hidden name="back" value={back} />
-                <Hidden name="giftId" value={g.id} />
-                <Field label="Name">
-                  <input name="name" required maxLength={24} defaultValue={g.name} className={input} />
-                </Field>
-                <Field label="Category">
-                  <CategorySelect categories={categories} value={g.categoryId} />
-                </Field>
-                <Field label="Price (coins)">
-                  <input name="coinPrice" required inputMode="numeric" pattern="[0-9, ]+" defaultValue={g.coinPrice} className={input} />
-                </Field>
-                <Field label="Max per send">
-                  <input name="maxQuantity" required inputMode="numeric" pattern="[0-9]+" defaultValue={g.maxQuantity} className={input} />
-                </Field>
-                <Field label="Min level to send (empty: everyone)">
-                  <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Everyone" defaultValue={g.minLevel || ""} className={input} />
-                </Field>
-                <Field label="Position">
-                  <input name="sortOrder" required inputMode="numeric" pattern="[0-9]+" defaultValue={g.sortOrder} className={input} />
-                </Field>
-                <Field label={`${g.effect ? "Replace" : "Add"} animation (SVGA): the icon is remade from it`}>
-                  <SvgaGiftInput />
-                </Field>
-                <LightupBox checked={g.lightup} />
-                <LuckyBox checked={g.lucky} />
-                <div className="flex items-end">
-                  <button className={ghost}>Save changes</button>
-                </div>
-              </form>
+            <div className="space-y-4 border-t border-line bg-bg px-4 py-5 sm:px-6">
+              <div className="rounded-2xl border border-line bg-surface p-5">
+                <GiftForm categories={categories} back={back} gift={g} />
+              </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 <form action={updateGift}>
                   <Hidden name="back" value={back} />
                   <Hidden name="giftId" value={g.id} />
                   <Hidden name="enabled" value={String(!g.enabled)} />
-                  <button className={g.enabled ? ghost : button}>{g.enabled ? "Hide from gift box" : "Show in gift box"}</button>
+                  <button className={`${g.enabled ? ghost : button} ${sm}`}>{g.enabled ? "Hide from gift box" : "Show in gift box"}</button>
                 </form>
                 <span className="font-mono text-xs text-muted">{g.id}</span>
               </div>
@@ -298,9 +247,9 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
 // A collapsed section opened by its button-like label (no client JS).
 function Panel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-4 [&:not([open])]:w-auto">
+    <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-5 [&:not([open])]:w-auto">
       <summary className={`${ghost} inline-flex list-none items-center border-0`}>{label}</summary>
-      <div className="mt-3">{children}</div>
+      <div className="mt-4 border-t border-line pt-5">{children}</div>
     </details>
   );
 }
@@ -318,35 +267,50 @@ function CategorySelect({ categories, value }: { categories: Category[]; value?:
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+// Add (no gift) or edit one gift, grouped: what it is, what it costs, where it shows, its art, and its special kind.
+// "lightupField"/"luckyField" say the boxes were on the form, so an unticked box saves "no".
+function GiftForm({ categories, back, gift: g, category }: { categories: Category[]; back: string; gift?: Gift; category?: number }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      {children}
-    </label>
-  );
-}
-
-// Light-up gift: its last sender shows on the recipient's light-up wall, and the room hears when it's lit or taken
-// over. "lightupField" says the box was on the form, so an unticked box saves "no" (and other forms leave it alone).
-function LightupBox({ checked = false }: { checked?: boolean }) {
-  return (
-    <label className="flex items-center gap-2 self-end text-sm font-semibold">
-      <Hidden name="lightupField" value="1" />
-      <input name="lightup" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
-      Gift Wall gift
-    </label>
-  );
-}
-
-// Lucky gift: the sender may win up to ×1000 of its price back (90% payback); nothing counts for the receiver.
-function LuckyBox({ checked = false }: { checked?: boolean }) {
-  return (
-    <label className="flex items-center gap-2 self-end text-sm font-semibold">
-      <Hidden name="luckyField" value="1" />
-      <input name="lucky" type="checkbox" defaultChecked={checked} className="h-4 w-4" />
-      Lucky gift (sender can win up to ×1000; receiver gets nothing)
-    </label>
+    <form action={g ? updateGift : createGift}>
+      <Hidden name="back" value={back} />
+      {g && <Hidden name="giftId" value={g.id} />}
+      <Section title="Gift" description="What people see in the gift box, and where." cols={3}>
+        <Field label="Name">
+          <input name="name" required maxLength={24} defaultValue={g?.name} className={input} />
+        </Field>
+        <Field label="Category">
+          <CategorySelect categories={categories} value={g?.categoryId ?? category} />
+        </Field>
+        <Field label="Position" hint="Lower shows first in its tab">
+          <input name="sortOrder" required={!!g} inputMode="numeric" pattern="[0-9]+" defaultValue={g?.sortOrder ?? 100} className={input} />
+        </Field>
+      </Section>
+      <Section title="Price and limits" description="What one costs and who may send it." cols={3}>
+        <Field label="Price" hint="Coins for one">
+          <input name="coinPrice" required inputMode="numeric" pattern="[0-9, ]+" defaultValue={g?.coinPrice} className={input} />
+        </Field>
+        <Field label="Max per send" hint="How many in one send">
+          <input name="maxQuantity" required={!!g} inputMode="numeric" pattern="[0-9]+" defaultValue={g?.maxQuantity ?? 99} className={input} />
+        </Field>
+        <Field label="Min level to send" hint="Empty: everyone">
+          <input name="minLevel" inputMode="numeric" pattern="[0-9]*" placeholder="Everyone" defaultValue={g?.minLevel || ""} className={input} />
+        </Field>
+      </Section>
+      <Section title="Animation" description="SVGA 2.x, up to 25 MB. The gift box icon is made from it." cols={1}>
+        <Field label={g ? (g.effect ? "Replace animation" : "Add animation") : "Animation file"} hint={g ? "Leave empty to keep the current one." : undefined}>
+          <SvgaGiftInput required={!g} />
+        </Field>
+      </Section>
+      <Section title="Gift type" description="Special behaviour. Leave both unticked for a normal gift.">
+        <Hidden name="lightupField" value="1" />
+        <Hidden name="luckyField" value="1" />
+        <Option name="lightup" label="Gift Wall gift" hint="Its last sender shows on the receiver's Gift Wall, and the room hears when it's lit or taken over." defaultChecked={g?.lightup} />
+        <Option name="lucky" label="Lucky gift" hint="The sender can win up to ×1000 of its price back. The receiver gets nothing for it." defaultChecked={g?.lucky} />
+      </Section>
+      <Actions note={g ? undefined : "New gifts start hidden. Preview it, then press Show in gift box."}>
+        <button className={g ? ghost : button}>{g ? "Save changes" : "Add gift"}</button>
+      </Actions>
+    </form>
   );
 }
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Card, Flash, ghost, button, danger, input, Hidden } from "@/components/ui";
+import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, Section } from "@/components/ui";
 import { VTagMark } from "@/components/VTagMark";
 import { VTagOrder } from "@/components/VTagOrder";
 import { api, can, requireMe } from "@/lib/api";
@@ -29,20 +29,21 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
       </Card>
 
       <Card title="New type" hint="New types go to the bottom of the order.">
-        <form action={createVTag} className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-semibold text-muted">
-            Name
-            <input name="label" required maxLength={30} placeholder="e.g. Verified DJ" className={`${input} mt-1.5 block w-56`} />
-          </label>
-          <label className="text-xs font-semibold text-muted">
-            Colour
-            <input name="color" type="color" defaultValue="#2F9BFF" className="mt-1.5 block h-10 w-16 cursor-pointer rounded-lg border border-line bg-surface p-1" />
-          </label>
-          <label className="min-w-64 flex-1 text-xs font-semibold text-muted">
-            Description (shown when someone taps the tag)
-            <input name="description" maxLength={300} placeholder="e.g. VoyaLive has verified this account as a DJ." className={`${input} mt-1.5 block w-full`} />
-          </label>
-          <button className={button}>Add</button>
+        <form action={createVTag}>
+          <Section title="Tag" description="The V is always white, on your colour." cols={3}>
+            <Field label="Name">
+              <input name="label" required maxLength={30} placeholder="e.g. Verified DJ" className={input} />
+            </Field>
+            <Field label="Colour">
+              <input name="color" type="color" defaultValue="#2F9BFF" className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
+            </Field>
+            <Field label="Description" hint="Shown when someone taps the tag">
+              <input name="description" maxLength={300} placeholder="e.g. VoyaLive has verified this account as a DJ." className={input} />
+            </Field>
+          </Section>
+          <Actions>
+            <button className={button}>Add type</button>
+          </Actions>
         </form>
       </Card>
 
@@ -50,29 +51,26 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
         {vTags.length ? (
           <div className="space-y-3">
             {vTags.map((t) => (
-              <div key={t.key} className="flex flex-wrap items-end gap-3 rounded-xl border border-line p-3">
-                <form action={updateVTag} className="flex flex-1 flex-wrap items-end gap-3">
+              <div key={t.key} className="flex flex-wrap items-end gap-3 rounded-xl border border-line p-4">
+                <span className="flex h-10 items-center" aria-hidden>
+                  <VTagMark color={t.color} size={24} />
+                </span>
+                <form action={updateVTag} className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-[minmax(0,12rem)_5rem_minmax(0,1fr)_auto]">
                   <Hidden name="id" value={t.key} />
-                  <span className="flex h-10 items-center gap-1.5 text-sm font-bold" style={{ color: t.color }}>
-                    <VTagMark color={t.color} size={22} />
-                  </span>
-                  <label className="text-xs font-semibold text-muted">
-                    Name
-                    <input name="label" required maxLength={30} defaultValue={t.label} className={`${input} mt-1.5 block w-56`} />
-                  </label>
-                  <label className="text-xs font-semibold text-muted">
-                    Colour
-                    <input name="color" type="color" defaultValue={t.color} className="mt-1.5 block h-10 w-16 cursor-pointer rounded-lg border border-line bg-surface p-1" />
-                  </label>
-                  <label className="min-w-64 flex-1 text-xs font-semibold text-muted">
-                    Description
-                    <input name="description" maxLength={300} defaultValue={t.description} className={`${input} mt-1.5 block w-full`} />
-                  </label>
+                  <Field label="Name">
+                    <input name="label" required maxLength={30} defaultValue={t.label} className={input} />
+                  </Field>
+                  <Field label="Colour">
+                    <input name="color" type="color" defaultValue={t.color} className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
+                  </Field>
+                  <Field label="Description">
+                    <input name="description" maxLength={300} defaultValue={t.description} className={input} />
+                  </Field>
                   <button className={ghost}>Save</button>
                 </form>
                 <form action={deleteVTag}>
                   <Hidden name="id" value={t.key} />
-                  <button className={danger}>Delete</button>
+                  <button className={danger} title="Deleting takes it off everyone">Delete</button>
                 </form>
               </div>
             ))}

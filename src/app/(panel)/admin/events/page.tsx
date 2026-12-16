@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { button, Card, Flash, input, ist, Pill } from "@/components/ui";
+import { Actions, button, Card, Field, Flash, input, ist, Pill, Section } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { createEvent } from "../../../actions";
 
@@ -24,20 +24,21 @@ export default async function Events({ searchParams }: PageProps<"/admin/events"
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="New event" hint="Times are India time. It starts as a draft, visible only to staff until you publish it.">
-        <form action={createEvent} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr_auto] sm:items-end">
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Name
-            <input name="title" required maxLength={60} className={input} />
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Starts
-            <input name="startsAt" type="datetime-local" required className={input} />
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Ends
-            <input name="endsAt" type="datetime-local" required className={input} />
-          </label>
-          <button className={button}>Create event</button>
+        <form action={createEvent}>
+          <Section title="Event" description="You can set up its page, boards and prizes next." cols={3}>
+            <Field label="Name">
+              <input name="title" required maxLength={60} placeholder="e.g. Diwali Gifting Week" className={input} />
+            </Field>
+            <Field label="Starts">
+              <input name="startsAt" type="datetime-local" required className={input} />
+            </Field>
+            <Field label="Ends">
+              <input name="endsAt" type="datetime-local" required className={input} />
+            </Field>
+          </Section>
+          <Actions>
+            <button className={button}>Create event</button>
+          </Actions>
         </form>
       </Card>
 

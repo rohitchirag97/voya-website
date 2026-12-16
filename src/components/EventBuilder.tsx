@@ -125,7 +125,7 @@ export function EventPartBuilder({
 
       {/* 1. What counts */}
       <section className="space-y-3">
-        <h4 className="text-sm font-bold">1. What counts</h4>
+        <h4 className="text-sm font-bold text-ink">1. What counts</h4>
         <div className={`grid gap-3 ${kind === "board" ? "sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_110px]" : "sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_140px]"}`}>
           <Label text="Title">
             <input required maxLength={kind === "board" ? 40 : 60} value={p.title} onChange={(e) => set({ title: e.target.value })} placeholder={kind === "task" ? "Send 1,000 coins of gifts" : ""} className={input} />
@@ -319,9 +319,9 @@ export function EventPartBuilder({
         </section>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
+        {onRemove && <div className="mr-auto">{onRemove}</div>}
         <button className={button}>Save {kind === "board" ? "leaderboard" : "task"}</button>
-        {onRemove}
       </div>
     </form>
   );
@@ -329,8 +329,8 @@ export function EventPartBuilder({
 
 function Label({ text, children, inline }: { text: string; children: ReactNode; inline?: boolean }) {
   return (
-    <label className={`flex gap-1 text-sm font-semibold ${inline ? "items-center gap-2" : "flex-col"}`}>
-      {text}
+    <label className={`flex min-w-0 ${inline ? "items-center gap-2" : "flex-col gap-1.5"}`}>
+      <span className="text-[13px] font-semibold text-ink">{text}</span>
       {children}
     </label>
   );

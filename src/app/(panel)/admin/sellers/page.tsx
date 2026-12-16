@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill } from "@/components/ui";
+import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { decideSeller, mintCoins } from "../../../actions";
 
@@ -80,15 +80,21 @@ export default async function Sellers({ searchParams }: PageProps<"/admin/seller
                   Seller wallet: <b className="text-lg">{fmt(s.balance)}</b> coins
                 </p>
                 {status === "APPROVED" && (
-                  <div className="mt-4 flex flex-wrap items-end gap-2">
-                    <form action={mintCoins} className="flex flex-1 gap-2">
+                  <div className="mt-4 space-y-3 border-t border-line pt-4">
+                    <form action={mintCoins} className="space-y-1.5">
                       <Hidden name="userId" value={s.userId} />
                       <Hidden name="back" value={back} />
                       <IdemKey />
-                      <input name="amount" type="number" min={1} required placeholder="Coins to add" aria-label="Coins to add" className={`${input} w-full min-w-28`} />
-                      <button className={button}>Add coins</button>
+                      <label htmlFor={`mint-${s.userId}`} className="block text-[13px] font-semibold text-ink">Add coins to their wallet</label>
+                      <div className="flex gap-2">
+                        <input id={`mint-${s.userId}`} name="amount" type="number" min={1} required placeholder="Amount" className={`${input} w-full min-w-28`} />
+                        <button className={button}>Add coins</button>
+                      </div>
                     </form>
-                    <DecisionButton userId={s.userId} back={back} approve={false} label="Revoke" />
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-muted">Revoking freezes their seller wallet.</span>
+                      <DecisionButton userId={s.userId} back={back} approve={false} label="Revoke seller" />
+                    </div>
                   </div>
                 )}
                 {status === "REJECTED" && (
@@ -111,7 +117,7 @@ function DecisionButton({ userId, back, approve, label }: { userId: string; back
       <Hidden name="userId" value={userId} />
       <Hidden name="back" value={back} />
       <Hidden name="approve" value={String(approve)} />
-      <button className={approve ? button : danger}>{label}</button>
+      <button className={`${approve ? button : danger} ${sm}`}>{label}</button>
     </form>
   );
 }

@@ -73,17 +73,17 @@ export default async function GameProfit({ searchParams }: PageProps<"/admin/gam
 
       <Card title="Custom range" hint="India dates, both days included.">
         {/* key: remount on each view, or the select keeps its old choice (defaultValue only applies on mount) */}
-        <form key={`${from}${to}${group}`} className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            From
+        <form key={`${from}${to}${group}`} className="flex flex-wrap items-end gap-3 [&_input]:min-w-36">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">From</span>
             <input type="date" name="from" required defaultValue={from} max={today()} className={input} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            To
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">To</span>
             <input type="date" name="to" required defaultValue={to} max={today()} className={input} />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Group by
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold text-ink">Group by</span>
             <select name="group" defaultValue={group} className={input}>
               {Object.entries(GROUPS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>

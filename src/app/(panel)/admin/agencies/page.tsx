@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { button, Card, danger, Flash, ghost, Hidden, input, Pill } from "@/components/ui";
+import { Actions, button, Card, danger, Field, fileInput, Flash, ghost, Hidden, input, Pill, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { createAgency, setAgencyImage, updateAgency } from "../../../actions";
 
@@ -36,17 +36,27 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="New agency" hint="The owner gets the Agency Owner badge. They can't be a host anywhere at the same time.">
-        <form action={createAgency} className="flex flex-wrap gap-2">
-          <input name="owner" required placeholder="Owner: profile ID, special ID or name" aria-label="Owner" className={`${input} min-w-64 flex-1`} />
-          <input name="name" required minLength={2} maxLength={30} placeholder="Agency name" aria-label="Agency name" className={`${input} min-w-48 flex-1`} />
-          <select name="kind" required defaultValue="" aria-label="Agency type" className={input}>
-            <option value="" disabled>
-              Agency type
-            </option>
-            <option value="AUDIO">Audio agency (voice rooms)</option>
-            <option value="LIVE">Live agency (live streams)</option>
-          </select>
-          <button className={button}>Create agency</button>
+        <form action={createAgency}>
+          <Section title="Agency" description="Who runs it, its name, and which salary sheet its hosts are paid on." cols={3}>
+            <Field label="Owner" hint="Profile ID, Special ID or name">
+              <input name="owner" required placeholder="e.g. 630000123" className={input} />
+            </Field>
+            <Field label="Agency name">
+              <input name="name" required minLength={2} maxLength={30} placeholder="e.g. Star Voices" className={input} />
+            </Field>
+            <Field label="Type">
+              <select name="kind" required defaultValue="" className={input}>
+                <option value="" disabled>
+                  Choose a type
+                </option>
+                <option value="AUDIO">Audio agency (voice rooms)</option>
+                <option value="LIVE">Live agency (live streams)</option>
+              </select>
+            </Field>
+          </Section>
+          <Actions>
+            <button className={button}>Create agency</button>
+          </Actions>
         </form>
       </Card>
 
@@ -79,26 +89,34 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
             </div>
 
             {a.status !== "CLOSED" && (
-              <div className="mt-4 space-y-3">
-                <form action={updateAgency} className="flex gap-2">
-                  <Hidden name="agencyId" value={a.agencyId} />
-                  <input name="name" required minLength={2} maxLength={30} defaultValue={a.name} aria-label={`New name for ${a.name}`} className={`${input} w-full`} />
-                  <button className={ghost}>Rename</button>
-                </form>
-                <form action={setAgencyImage} className="flex items-center gap-2">
-                  <Hidden name="agencyId" value={a.agencyId} />
-                  <input name="file" type="file" required accept="image/jpeg,image/png" aria-label={`Image for ${a.name}`} className="w-full text-sm" />
-                  <button className={ghost}>Upload image</button>
-                </form>
-                <div className="flex flex-wrap gap-2">
-                  <StatusButton agencyId={a.agencyId} status={a.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} label={a.status === "ACTIVE" ? "Suspend" : "Reactivate"} />
-                  <StatusButton agencyId={a.agencyId} status="CLOSED" label="Close agency" />
+              <div className="mt-5 space-y-4 border-t border-line pt-4">
+                <Group title="Name">
+                  <form action={updateAgency} className="flex gap-2">
+                    <Hidden name="agencyId" value={a.agencyId} />
+                    <input name="name" required minLength={2} maxLength={30} defaultValue={a.name} aria-label={`New name for ${a.name}`} className={`${input} w-full`} />
+                    <button className={ghost}>Rename</button>
+                  </form>
+                </Group>
+                <Group title="Image" hint="JPEG or PNG">
+                  <form action={setAgencyImage} className="flex items-center gap-2">
+                    <Hidden name="agencyId" value={a.agencyId} />
+                    <input name="file" type="file" required accept="image/jpeg,image/png" aria-label={`Image for ${a.name}`} className={fileInput} />
+                    <button className={ghost}>Upload</button>
+                  </form>
+                </Group>
+                <Group title="Type" hint={a.kind === "LIVE" ? "Hosts are paid on the live sheet." : "Hosts are paid on the audio sheet."}>
                   <form action={updateAgency}>
                     <Hidden name="agencyId" value={a.agencyId} />
                     <Hidden name="kind" value={a.kind === "LIVE" ? "AUDIO" : "LIVE"} />
-                    <button className={ghost}>{a.kind === "LIVE" ? "Make audio agency" : "Make live agency"}</button>
+                    <button className={`${ghost} ${sm}`}>{a.kind === "LIVE" ? "Make audio agency" : "Make live agency"}</button>
                   </form>
-                </div>
+                </Group>
+                <Group title="Status" hint="Suspending hides the badge and pauses invites. Closing lets every host go.">
+                  <div className="flex flex-wrap gap-2">
+                    <StatusButton agencyId={a.agencyId} status={a.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} label={a.status === "ACTIVE" ? "Suspend" : "Reactivate"} />
+                    <StatusButton agencyId={a.agencyId} status="CLOSED" label="Close agency" />
+                  </div>
+                </Group>
               </div>
             )}
           </Card>
@@ -113,7 +131,22 @@ function StatusButton({ agencyId, status, label }: { agencyId: string; status: S
     <form action={updateAgency}>
       <Hidden name="agencyId" value={agencyId} />
       <Hidden name="status" value={status} />
-      <button className={status === "ACTIVE" ? button : danger}>{label}</button>
+      <button className={`${status === "ACTIVE" ? button : danger} ${sm}`}>{label}</button>
     </form>
+  );
+}
+
+// One labelled row in an agency card.
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-[110px_minmax(0,1fr)] sm:items-start">
+      <div className="pt-2">
+        <p className="text-[13px] font-semibold text-ink">{title}</p>
+      </div>
+      <div className="min-w-0 space-y-1">
+        {children}
+        {hint && <p className="text-xs text-muted">{hint}</p>}
+      </div>
+    </div>
   );
 }

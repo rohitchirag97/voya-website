@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { button, Card, danger, Flash, ghost, Hidden, input, Pill } from "@/components/ui";
+import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, Option, Pill, Section } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { createRole, deleteRole, updateRole } from "../../../actions";
 
@@ -51,15 +50,16 @@ export default async function Roles({ searchParams }: PageProps<"/admin/roles">)
                 {r.frameId && <Pill tone="gold">Frame: {name(r.frameId) ?? "?"}</Pill>}
               </span>
             </summary>
-            <div className="border-t border-line px-4 py-4">
+            <div className="border-t border-line px-4 py-5 sm:px-6">
               {r.fixed ? (
                 <p className="text-sm text-muted">The owner&apos;s role has every switch and can&apos;t be changed. Hand ownership over in Users.</p>
               ) : edit && r.id !== me.staffRole ? (
                 <>
                   <RoleForm role={r} permissions={permissions} items={items} mine={me.permissions} />
-                  <form action={deleteRole} className="mt-3 flex justify-end">
+                  <form action={deleteRole} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger/5 p-3">
                     <Hidden name="id" value={r.id} />
-                    <button className={danger}>Delete role{r.members ? ` (${r.members} back to regular users)` : ""}</button>
+                    <span className="text-xs text-muted">{r.members ? `${r.members} ${r.members === 1 ? "person goes" : "people go"} back to regular users.` : "Nobody has this role."}</span>
+                    <button className={danger}>Delete role</button>
                   </form>
                 </>
               ) : (
@@ -82,40 +82,41 @@ export default async function Roles({ searchParams }: PageProps<"/admin/roles">)
 function RoleForm({ role, permissions, items, mine }: { role?: Role; permissions: Perm[]; items: Item[]; mine: string[] }) {
   const groups = [...new Set(permissions.map((p) => p.group))];
   return (
-    <form action={role ? updateRole : createRole} className="space-y-4">
+    <form action={role ? updateRole : createRole}>
       {role && <Hidden name="id" value={role.id} />}
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <Section title="Role" description="Its name, and the colour of its official tick.">
         <Field label="Name">
           <input name="name" required maxLength={30} defaultValue={role?.name} placeholder="Event Manager" className={input} />
         </Field>
-        <Field label="Colour (tick)">
-          <input name="color" type="color" defaultValue={role?.color ?? "#1D9BF0"} className="h-10 w-20 cursor-pointer rounded-lg border border-line" />
+        <Field label="Tick colour">
+          <input name="color" type="color" defaultValue={role?.color ?? "#1D9BF0"} className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
         </Field>
-      </div>
-      <fieldset className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <legend className="mb-2 text-sm font-semibold">Access</legend>
-        {groups.map((g) => (
-          <div key={g} className="space-y-1.5">
-            <p className="text-xs font-semibold text-muted">{g}</p>
-            {permissions
-              .filter((p) => p.group === g)
-              .map((p) => {
-                const allowed = mine.includes(p.key);
-                return (
-                  <label key={p.key} className={`flex items-center gap-2 text-sm ${allowed ? "" : "opacity-50"}`} title={allowed ? undefined : "You don't have this access yourself"}>
-                    <input type="checkbox" name="perm" value={p.key} defaultChecked={role?.permissions.includes(p.key)} disabled={!allowed} className="h-4 w-4 accent-primary-strong" />
-                    {p.label}
-                  </label>
-                );
-              })}
-          </div>
-        ))}
-      </fieldset>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold">
-          <input type="checkbox" name="showTag" defaultChecked={role?.showTag ?? true} className="h-4 w-4 accent-primary-strong" /> Official tick next to their name
-        </label>
-        <Field label="Staff badge (shown automatically)">
+      </Section>
+      <Section title="Access" description="What this role can open and do. Greyed out: you don't have it yourself, so you can't give it." cols={1}>
+        <div className="grid gap-4 @md:grid-cols-2 @2xl:grid-cols-4">
+          {groups.map((g) => (
+            <div key={g} className="rounded-xl border border-line p-3">
+              <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{g}</p>
+              <div className="space-y-2">
+                {permissions
+                  .filter((p) => p.group === g)
+                  .map((p) => {
+                    const allowed = mine.includes(p.key);
+                    return (
+                      <label key={p.key} className={`flex items-start gap-2 text-sm ${allowed ? "cursor-pointer" : "opacity-50"}`} title={allowed ? undefined : "You don't have this access yourself"}>
+                        <input type="checkbox" name="perm" value={p.key} defaultChecked={role?.permissions.includes(p.key)} disabled={!allowed} className="mt-0.5 h-4 w-4 shrink-0 accent-primary-strong" />
+                        {p.label}
+                      </label>
+                    );
+                  })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section title="Look in the app" description="Made in Items. Taking the role away takes these too." cols={3}>
+        <Option name="showTag" label="Official tick" hint="Next to their name, in the role's colour." defaultChecked={role?.showTag ?? true} />
+        <Field label="Staff badge" hint="Shown automatically">
           <select name="badgeId" defaultValue={role?.badgeId ?? ""} className={input}>
             <option value="">None</option>
             {items.filter((i) => i.kind === "BADGE").map((i) => (
@@ -125,7 +126,7 @@ function RoleForm({ role, permissions, items, mine }: { role?: Role; permissions
             ))}
           </select>
         </Field>
-        <Field label="Staff frame (put on; they can switch)">
+        <Field label="Staff frame" hint="Put on for them; they can switch">
           <select name="frameId" defaultValue={role?.frameId ?? ""} className={input}>
             <option value="">None</option>
             {items.filter((i) => i.kind === "AVATAR_FRAME").map((i) => (
@@ -135,18 +136,10 @@ function RoleForm({ role, permissions, items, mine }: { role?: Role; permissions
             ))}
           </select>
         </Field>
-      </div>
-      <p className="text-xs text-muted">Badges and frames are made in Items. Taking the role away takes its tick, badge and frame too.</p>
-      <button className={role ? ghost : button}>{role ? "Save role" : "Create role"}</button>
+      </Section>
+      <Actions>
+        <button className={role ? ghost : button}>{role ? "Save role" : "Create role"}</button>
+      </Actions>
     </form>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      {children}
-    </label>
   );
 }

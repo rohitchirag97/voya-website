@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { button, Flash, first, fmt, ghost, Hidden, input, Pill } from "@/components/ui";
+import { Actions, button, Flash, first, fmt, ghost, Hidden, input, Pill, sm } from "@/components/ui";
+import { SongFields } from "@/components/SongFields";
 import { api, can, requireMe } from "@/lib/api";
 import { createSong, updateSong } from "../../../actions";
 
@@ -22,7 +22,6 @@ type Song = {
 };
 
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
-const AUDIO = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 
 // The karaoke song library: a backing track (no vocals) and LRC lyrics are needed; the original with vocals and a
 // cover are optional. Songs show in the app's Karaoke song list at once; Hide takes one out without deleting it.
@@ -63,40 +62,20 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
           ["users", `Added by users (${songs.filter(VIEWS.users).length})`],
           ["hidden", `Hidden (${songs.filter(VIEWS.hidden).length})`],
         ].map(([v, label]) => (
-          <a key={v} href={link(v)} aria-current={view === v ? "page" : undefined} className={view === v ? button : ghost}>
+          <a key={v} href={link(v)} aria-current={view === v ? "page" : undefined} className={`${view === v ? button : ghost} inline-flex items-center`}>
             {label}
           </a>
         ))}
       </nav>
 
-      <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-4 [&:not([open])]:w-auto">
+      <details className="w-full rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] open:p-5 [&:not([open])]:w-auto">
         <summary className={`${ghost} inline-flex list-none items-center border-0`}>Add a song</summary>
-        <form action={createSong} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <form action={createSong} className="mt-4 border-t border-line pt-5">
           <Hidden name="back" value={back} />
-          <Field label="Title">
-            <input name="title" required maxLength={80} className={input} />
-          </Field>
-          <Field label="Artist">
-            <input name="artist" maxLength={80} className={input} />
-          </Field>
-          <Field label="Length in minutes (optional, e.g. 3.5)">
-            <input name="minutes" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" className={input} />
-          </Field>
-          <Field label="Backing track, no vocals (MP3/M4A, max 30 MB)">
-            <input name="track" type="file" required accept={AUDIO} className="text-sm" />
-          </Field>
-          <Field label="Original with vocals (optional)">
-            <input name="original" type="file" accept={AUDIO} className="text-sm" />
-          </Field>
-          <Field label="Cover (JPEG/PNG, optional)">
-            <input name="cover" type="file" accept="image/jpeg,image/png" className="text-sm" />
-          </Field>
-          <Field label="Lyrics file (.lrc)">
-            <input name="lyricsFile" type="file" required accept=".lrc,.txt,text/plain" className="text-sm" />
-          </Field>
-          <div className="flex items-end">
+          <SongFields />
+          <Actions>
             <button className={button}>Add song</button>
-          </div>
+          </Actions>
         </form>
       </details>
 
@@ -128,52 +107,32 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
               </span>
             </summary>
 
-            <div className="space-y-4 bg-bg px-4 py-4">
+            <div className="space-y-4 border-t border-line bg-bg px-4 py-5 sm:px-6">
               {s.uploadedBy && (
                 <p className="text-sm text-muted">
                   Added by <span className="font-semibold text-ink">{s.uploadedBy.displayName ?? "(no name)"}</span> · ID {s.uploadedBy.publicId}
                 </p>
               )}
               <div className="flex flex-wrap gap-4 text-sm">
-                <label className="flex flex-col gap-1 font-semibold">
+                <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
                   Backing track
                   <audio controls preload="none" src={s.track} className="h-9" />
                 </label>
                 {s.original && (
-                  <label className="flex flex-col gap-1 font-semibold">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
                     Original
                     <audio controls preload="none" src={s.original} className="h-9" />
                   </label>
                 )}
               </div>
 
-              <form action={updateSong} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <form action={updateSong} className="rounded-2xl border border-line bg-surface p-5">
                 <Hidden name="back" value={back} />
                 <Hidden name="songId" value={s.songId} />
-                <Field label="Title">
-                  <input name="title" required maxLength={80} defaultValue={s.title} className={input} />
-                </Field>
-                <Field label="Artist">
-                  <input name="artist" maxLength={80} defaultValue={s.artist} className={input} />
-                </Field>
-                <Field label={`Length in minutes (${s.givenDurationMs ? "set" : "guessed from the lyrics"}: ${length(s.durationMs)})`}>
-                  <input name="minutes" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" defaultValue={s.givenDurationMs ? (s.givenDurationMs / 60000).toFixed(2) : ""} className={input} />
-                </Field>
-                <Field label="Replace backing track">
-                  <input name="track" type="file" accept={AUDIO} className="text-sm" />
-                </Field>
-                <Field label={`${s.original ? "Replace" : "Add"} original with vocals`}>
-                  <input name="original" type="file" accept={AUDIO} className="text-sm" />
-                </Field>
-                <Field label={`${s.cover ? "Replace" : "Add"} cover`}>
-                  <input name="cover" type="file" accept="image/jpeg,image/png" className="text-sm" />
-                </Field>
-                <Field label="Replace lyrics (.lrc)">
-                  <input name="lyricsFile" type="file" accept=".lrc,.txt,text/plain" className="text-sm" />
-                </Field>
-                <div className="flex items-end">
+                <SongFields song={s} />
+                <Actions>
                   <button className={ghost}>Save changes</button>
-                </div>
+                </Actions>
               </form>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -181,7 +140,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
                   <Hidden name="back" value={back} />
                   <Hidden name="songId" value={s.songId} />
                   <Hidden name="enabled" value={String(!s.enabled)} />
-                  <button className={s.enabled ? ghost : button}>{s.enabled ? "Hide from the song list" : "Show in the song list"}</button>
+                  <button className={`${s.enabled ? ghost : button} ${sm}`}>{s.enabled ? "Hide from the song list" : "Show in the song list"}</button>
                 </form>
               </div>
 
@@ -194,14 +153,5 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
         ))}
       </section>
     </>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      {children}
-    </label>
   );
 }

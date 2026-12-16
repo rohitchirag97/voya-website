@@ -1,4 +1,4 @@
-import { button, Card, danger, Flash, fmt, Hidden, IdemKey, input } from "@/components/ui";
+import { button, Card, danger, Field, Flash, fmt, Hidden, IdemKey, input } from "@/components/ui";
 import { api, ApiError, requireMe } from "@/lib/api";
 import { addSubSeller, removeSubSeller, sellCoins, topUpSubSeller } from "../../actions";
 
@@ -60,31 +60,43 @@ export default async function SellerWallet({ searchParams }: PageProps<"/seller"
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Sell coins to a user" hint="The coins land in their main wallet right away. Check the name in the confirmation.">
-          <form action={sellCoins} className="space-y-3">
+          <form action={sellCoins} className="space-y-4">
             <IdemKey />
-            <input name="to" required placeholder="Their profile ID, special ID, or name" aria-label="Recipient" className={`${input} w-full`} />
-            <div className="flex gap-2">
-              <input name="amount" type="number" min={1} max={w.balance || 1} required placeholder="Coins" aria-label="Coins" className={`${input} w-full`} />
-              <button className={button}>Send</button>
+            <Field label="Buyer" hint="Profile ID, Special ID, or name">
+              <input name="to" required placeholder="e.g. 630000123" className={input} />
+            </Field>
+            <Field label="Coins" hint={`You have ${fmt(w.balance)}`}>
+              <input name="amount" type="number" min={1} max={w.balance || 1} required placeholder="e.g. 10000" className={input} />
+            </Field>
+            <div className="flex justify-end border-t border-line pt-4">
+              <button className={button}>Send coins</button>
             </div>
           </form>
         </Card>
 
         <Card title="Move to my main wallet" hint="For your own spending in the app: gifts, games and more.">
-          <form action={sellCoins} className="flex gap-2">
+          <form action={sellCoins} className="space-y-4">
             <IdemKey />
             <Hidden name="to" value={String(me.publicId)} />
-            <input name="amount" type="number" min={1} max={w.balance || 1} required placeholder="Coins" aria-label="Coins to move" className={`${input} w-full`} />
-            <button className={button}>Move</button>
+            <Field label="Coins" hint={`You have ${fmt(w.balance)}`}>
+              <input name="amount" type="number" min={1} max={w.balance || 1} required placeholder="e.g. 5000" className={input} />
+            </Field>
+            <div className="flex justify-end border-t border-line pt-4">
+              <button className={button}>Move coins</button>
+            </div>
           </form>
         </Card>
       </div>
 
       {!w.isSub && (
         <Card title="Sub sellers" hint="Sub sellers sell from their own seller wallet, which you fill from yours. Removing one sends their remaining coins back to you.">
-          <form action={addSubSeller} className="flex max-w-lg gap-2">
-            <input name="user" required placeholder="Profile ID, special ID, or name" aria-label="New sub seller" className={`${input} w-full`} />
-            <button className={button}>Add sub seller</button>
+          <form action={addSubSeller} className="flex max-w-xl flex-wrap items-end gap-3">
+            <div className="min-w-56 flex-1">
+              <Field label="New sub seller" hint="Profile ID, Special ID, or name">
+                <input name="user" required placeholder="e.g. 630000123" className={input} />
+              </Field>
+            </div>
+            <button className={`${button} mb-5`}>Add sub seller</button>
           </form>
           {w.subSellers.length > 0 ? (
             <ul className="mt-5 divide-y divide-line">

@@ -1,0 +1,41 @@
+import { Field, fileInput, input, Section } from "./ui";
+
+const AUDIO = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
+const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+type Song = { title: string; artist: string; cover: string | null; durationMs: number; givenDurationMs: number | null; original: string | null };
+
+// A karaoke song's fields, grouped, for adding (no song) and editing: staff Songs page and the uploaders' Add songs page.
+export function SongFields({ song: s }: { song?: Song }) {
+  const keep = s ? "Leave empty to keep the current one." : undefined;
+  return (
+    <>
+      <Section title="Song" description="What people see in the song list." cols={3}>
+        <Field label="Title">
+          <input name="title" required maxLength={80} defaultValue={s?.title} className={input} />
+        </Field>
+        <Field label="Artist">
+          <input name="artist" maxLength={80} defaultValue={s?.artist} className={input} />
+        </Field>
+        <Field label="Length in minutes" hint={s ? `${s.givenDurationMs ? "Set" : "Guessed from the lyrics"}: ${length(s.durationMs)}` : "Optional, e.g. 3.5"}>
+          <input name="minutes" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" defaultValue={s?.givenDurationMs ? (s.givenDurationMs / 60000).toFixed(2) : ""} className={input} />
+        </Field>
+      </Section>
+      <Section title="Audio" description="MP3 or M4A, up to 30 MB each.">
+        <Field label={s ? "Replace backing track" : "Backing track"} hint={keep ?? "The music without vocals"}>
+          <input name="track" type="file" required={!s} accept={AUDIO} className={fileInput} />
+        </Field>
+        <Field label={s?.original ? "Replace original" : "Original with vocals"} hint={s?.original ? keep : "Optional"}>
+          <input name="original" type="file" accept={AUDIO} className={fileInput} />
+        </Field>
+      </Section>
+      <Section title="Lyrics and cover" description="Synced lyrics as an .lrc file, and an optional picture.">
+        <Field label={s ? "Replace lyrics" : "Lyrics file"} hint={keep ?? ".lrc (lines like [00:12.50]text)"}>
+          <input name="lyricsFile" type="file" required={!s} accept=".lrc,.txt,text/plain" className={fileInput} />
+        </Field>
+        <Field label={s?.cover ? "Replace cover" : "Cover"} hint={s?.cover ? keep : "JPEG or PNG, optional"}>
+          <input name="cover" type="file" accept="image/jpeg,image/png" className={fileInput} />
+        </Field>
+      </Section>
+    </>
+  );
+}

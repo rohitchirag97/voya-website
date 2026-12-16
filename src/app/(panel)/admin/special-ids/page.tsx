@@ -40,17 +40,21 @@ export default async function SpecialIds({ searchParams }: PageProps<"/admin/spe
                 </>
               )}
             </dl>
-            <div className="mt-4 space-y-2">
+            <div className="mt-5 space-y-4 border-t border-line pt-4">
               <form action={decideSpecialId}>
                 <Hidden name="id" value={r.id} />
                 <Hidden name="approve" value="true" />
-                <button className={button}>Approve {r.specialId}</button>
+                <button className={`${button} w-full`}>Approve {r.specialId}</button>
               </form>
-              <form action={decideSpecialId} className="flex gap-2">
+              <form action={decideSpecialId} className="space-y-1.5">
                 <Hidden name="id" value={r.id} />
                 <Hidden name="approve" value="false" />
-                <input name="note" maxLength={200} placeholder="Reason (they'll see it)" aria-label="Reason for rejecting" className={`${input} w-full`} />
-                <button className={danger}>Reject</button>
+                <p className="text-[13px] font-semibold text-ink">Or reject</p>
+                <div className="flex gap-2">
+                  <input name="note" maxLength={200} placeholder="Reason (they'll see it)" aria-label="Reason for rejecting" className={`${input} w-full`} />
+                  <button className={danger}>Reject</button>
+                </div>
+                <p className="text-xs text-muted">Their voucher comes back so they can pick another.</p>
               </form>
             </div>
           </Card>

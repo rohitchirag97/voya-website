@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EventPartBuilder } from "@/components/EventBuilder";
-import { button, Card, danger, Flash, ghost, Hidden, input, ist, Pill } from "@/components/ui";
+import { Actions, button, Card, danger, Field, fileInput, Flash, ghost, Hidden, input, ist, Option, Pill, Section, textarea } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 import { rewardText, type ItemOption, type Part, type Prize as RankPrize, type RewardItem } from "@/lib/rewards";
 import { approveEventPayouts, removeEventPart, saveEventBasics, saveEventBoard, saveEventTask, uploadEventImage } from "../../../../actions";
@@ -72,63 +72,70 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
-          <Card title="Basics and page" hint="Publish to show it in the app (banners appear while it's live). Times are India time.">
-            <form action={saveEventBasics} className="grid gap-3 sm:grid-cols-2">
+          <Card title="Basics and page">
+            <form action={saveEventBasics}>
               <Hidden name="id" value={e.id} />
-              <Field label="Name">
-                <input name="title" required maxLength={60} defaultValue={e.title} className={input} />
-              </Field>
-              <Field label="Theme colour">
-                <input name="color" type="color" defaultValue={c.page.color} className="h-10 w-20 cursor-pointer rounded-lg border border-line" />
-              </Field>
-              <Field label="Starts">
-                <input name="startsAt" type="datetime-local" required defaultValue={local(e.startsAt)} className={input} />
-              </Field>
-              <Field label="Ends">
-                <input name="endsAt" type="datetime-local" required defaultValue={local(e.endsAt)} className={input} />
-              </Field>
-              <Field label="Event gifts (category shown only while live)">
-                <select name="giftCategoryId" defaultValue={e.giftCategoryId ?? ""} className={input}>
-                  <option value="">None</option>
-                  {options.categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Banner order (lower first)">
-                <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" defaultValue={e.sortOrder} className={input} />
-              </Field>
-              <Field label="Home banner shows on">
-                <select name="homeTab" defaultValue={e.homeTab} className={input}>
-                  <option value="BOTH">Live and Rooms tabs</option>
-                  <option value="LIVE">Live tab only</option>
-                  <option value="ROOMS">Rooms tab only</option>
-                </select>
-              </Field>
-              <Field label="Repeat">
-                <select name="repeat" defaultValue={e.repeat} className={input}>
-                  <option value="NONE">Never (one-off)</option>
-                  <option value="WEEKLY">Every week</option>
-                  <option value="MONTHLY">Every month</option>
-                </select>
-              </Field>
-              <p className="self-end pb-2 text-xs text-muted">
-                Repeating: when this period ends, the next one starts by itself with the same page, boards, tasks and prizes (fresh scores). Each period&apos;s rewards wait for your approval.
-              </p>
-              <Field label="Description" wide>
-                <textarea name="description" maxLength={2000} rows={3} defaultValue={c.page.description} className={`${input} h-auto py-2`} />
-              </Field>
-              <Field label="Rules" wide>
-                <textarea name="rules" maxLength={4000} rows={3} defaultValue={c.page.rules} className={`${input} h-auto py-2`} />
-              </Field>
-              <div className="flex flex-wrap items-center gap-4 text-sm font-semibold sm:col-span-2">
-                <Check name="published" on={e.published} label="Published" />
-                <Check name="bannerHome" on={e.bannerHome} label="Banner on Home" />
-                <Check name="bannerRoom" on={e.bannerRoom} label="Banner in rooms" />
-                <button className={`${button} ml-auto`}>Save</button>
-              </div>
+              <Section title="Event" description="Its name and page colour.">
+                <Field label="Name">
+                  <input name="title" required maxLength={60} defaultValue={e.title} className={input} />
+                </Field>
+                <Field label="Theme colour">
+                  <input name="color" type="color" defaultValue={c.page.color} className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
+                </Field>
+              </Section>
+              <Section title="Schedule" description="India time. Repeating: the next period starts by itself with fresh scores; each period's rewards wait for approval.">
+                <Field label="Starts">
+                  <input name="startsAt" type="datetime-local" required defaultValue={local(e.startsAt)} className={input} />
+                </Field>
+                <Field label="Ends">
+                  <input name="endsAt" type="datetime-local" required defaultValue={local(e.endsAt)} className={input} />
+                </Field>
+                <Field label="Repeat">
+                  <select name="repeat" defaultValue={e.repeat} className={input}>
+                    <option value="NONE">Never (one-off)</option>
+                    <option value="WEEKLY">Every week</option>
+                    <option value="MONTHLY">Every month</option>
+                  </select>
+                </Field>
+              </Section>
+              <Section title="Page text" description="Shown on the event page." cols={1}>
+                <Field label="Description">
+                  <textarea name="description" maxLength={2000} rows={3} defaultValue={c.page.description} className={textarea} />
+                </Field>
+                <Field label="Rules">
+                  <textarea name="rules" maxLength={4000} rows={3} defaultValue={c.page.rules} className={textarea} />
+                </Field>
+              </Section>
+              <Section title="Gifts" description="A gift category that shows in the gift box only while the event is live.">
+                <Field label="Event gifts">
+                  <select name="giftCategoryId" defaultValue={e.giftCategoryId ?? ""} className={input}>
+                    <option value="">None</option>
+                    {options.categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </Section>
+              <Section title="Visibility" description="Publish to show it in the app. Banners appear while it's live.">
+                <Field label="Home banner shows on">
+                  <select name="homeTab" defaultValue={e.homeTab} className={input}>
+                    <option value="BOTH">Live and Rooms tabs</option>
+                    <option value="LIVE">Live tab only</option>
+                    <option value="ROOMS">Rooms tab only</option>
+                  </select>
+                </Field>
+                <Field label="Banner order" hint="Lower shows first">
+                  <input name="sortOrder" inputMode="numeric" pattern="[0-9]+" defaultValue={e.sortOrder} className={input} />
+                </Field>
+                <Option name="published" label="Published" hint="Shows in the app." defaultChecked={e.published} />
+                <Option name="bannerHome" label="Banner on Home" defaultChecked={e.bannerHome} />
+                <Option name="bannerRoom" label="Banner in rooms" defaultChecked={e.bannerRoom} />
+              </Section>
+              <Actions>
+                <button className={button}>Save</button>
+              </Actions>
             </form>
           </Card>
 
@@ -141,18 +148,18 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
                 const url = slot === "banner" ? e.bannerUrl : slot === "room" ? e.roomBannerUrl : c.page.headerUrl;
                 const shape = slot === "room" ? "mx-auto aspect-[3/4] w-1/2" : "aspect-[2.8/1] w-full";
                 return (
-                  <form key={slot} action={uploadEventImage} className="space-y-2">
+                  <form key={slot} action={uploadEventImage} className="space-y-2 rounded-xl border border-line p-3">
                     <Hidden name="id" value={e.id} />
                     <Hidden name="slot" value={slot} />
-                    <p className="text-sm font-semibold">{slot === "banner" ? "Banner (lists)" : slot === "room" ? "Room banner" : "Page header"}</p>
+                    <p className="text-[13px] font-semibold">{slot === "banner" ? "Banner (lists)" : slot === "room" ? "Room banner" : "Page header"}</p>
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- served by the API, not part of the site build
                       <img src={`/${url}`} alt="" className={`${shape} rounded-lg object-cover`} />
                     ) : (
                       <div className={`flex ${shape} items-center justify-center rounded-lg bg-surface-high text-sm text-muted`}>None yet</div>
                     )}
-                    <input name="file" type="file" required accept="image/png,image/jpeg,image/webp" className="w-full text-sm" />
-                    <button className={ghost}>Upload</button>
+                    <input name="file" type="file" required accept="image/png,image/jpeg,image/webp" className={fileInput} />
+                    <button className={`${ghost} w-full`}>Upload</button>
                   </form>
                 );
               })}
@@ -162,18 +169,18 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
           <Card title="Leaderboards" hint="Live rankings for the event's time only. Build what counts, then drag prizes onto each rank range. Room boards are for show (no prizes).">
             <div className="space-y-3">
               {c.boards.map((b, i) => (
-                <details key={b.id} className="rounded-xl border border-line">
-                  <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">
+                <details key={b.id} className="rounded-2xl border border-line">
+                  <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
                     {b.title} <span className="font-normal text-muted">({METRIC_NAME[b.metric] ?? b.metric}, top {b.size})</span>
                   </summary>
-                  <div className="px-3 pb-3">
+                  <div className="border-t border-line px-4 py-5">
                     <EventPartBuilder kind="board" eventId={e.id} index={String(i)} initial={b} items={options.items} categories={options.categories} action={saveEventBoard} onRemove={<Remove kind="board" index={i} />} />
                   </div>
                 </details>
               ))}
-              <details className="rounded-xl border border-dashed border-line">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-primary-strong">Add a leaderboard</summary>
-                <div className="px-3 pb-3">
+              <details className="rounded-2xl border border-dashed border-line open:border-solid">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-primary-strong">+ Add a leaderboard</summary>
+                <div className="border-t border-line px-4 py-5">
                   <EventPartBuilder kind="board" eventId={e.id} index="" items={options.items} categories={options.categories} action={saveEventBoard} />
                 </div>
               </details>
@@ -183,18 +190,18 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
           <Card title="Tasks" hint="Goals each person can complete. Daily tasks reset every day (India time) and can be rewarded once per day.">
             <div className="space-y-3">
               {c.tasks.map((t, i) => (
-                <details key={t.id} className="rounded-xl border border-line">
-                  <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">
+                <details key={t.id} className="rounded-2xl border border-line">
+                  <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
                     {t.title} <span className="font-normal text-muted">({rewardText(t.reward?.items ?? [], payouts.labels)})</span>
                   </summary>
-                  <div className="px-3 pb-3">
+                  <div className="border-t border-line px-4 py-5">
                     <EventPartBuilder kind="task" eventId={e.id} index={String(i)} initial={t} items={options.items} categories={options.categories} action={saveEventTask} onRemove={<Remove kind="task" index={i} />} />
                   </div>
                 </details>
               ))}
-              <details className="rounded-xl border border-dashed border-line">
-                <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-primary-strong">Add a task</summary>
-                <div className="px-3 pb-3">
+              <details className="rounded-2xl border border-dashed border-line open:border-solid">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-primary-strong">+ Add a task</summary>
+                <div className="border-t border-line px-4 py-5">
                   <EventPartBuilder kind="task" eventId={e.id} index="" items={options.items} categories={options.categories} action={saveEventTask} />
                 </div>
               </details>
@@ -234,21 +241,6 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
     </>
   );
 }
-
-function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <label className={`flex flex-col gap-1 text-sm font-semibold ${wide ? "sm:col-span-2" : ""}`}>
-      {label}
-      {children}
-    </label>
-  );
-}
-
-const Check = ({ name, on, label }: { name: string; on: boolean; label: string }) => (
-  <label className="flex items-center gap-2">
-    <input type="checkbox" name={name} defaultChecked={on} className="h-4 w-4 accent-primary-strong" /> {label}
-  </label>
-);
 
 // Sits inside the builder's form (which already carries the event id), so it posts to its own action (formAction).
 function Remove({ kind, index }: { kind: "board" | "task"; index: number }) {
