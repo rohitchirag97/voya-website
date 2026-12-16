@@ -109,11 +109,10 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                         <Hidden name="userId" value={u.userId} />
                         <Hidden name="back" value={back} />
                         <input name="specialId" defaultValue={u.specialId ?? ""} required pattern="[A-Za-z0-9]{4,6}" maxLength={6} autoCapitalize="characters" placeholder="e.g. 8888 or VIP88" aria-label="Special ID" className={`${input} w-full uppercase placeholder:normal-case`} />
-                        <select name="style" defaultValue={["fire", "ice", "violet"].includes(u.specialIdStyle ?? "") ? u.specialIdStyle : "purple"} aria-label="Special ID design" className={`${input} w-full`}>
-                          <option value="purple">💎 Classic</option>
+                        <select name="style" defaultValue={u.specialIdStyle ?? "violet"} aria-label="Special ID design" className={`${input} w-full`}>
+                          <option value="violet">🟣 Violet</option>
                           <option value="fire">🔥 Fire</option>
                           <option value="ice">🧊 Ice</option>
-                          <option value="violet">🟣 Violet</option>
                         </select>
                         <button className={`${ghost} w-full`}>{u.specialId ? "Change Special ID" : "Give Special ID"}</button>
                       </form>
