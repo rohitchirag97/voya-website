@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 
 // The panel's left navigation: grouped links with icons, the current page highlighted. Fixed on wide screens; on
 // phones it slides in from a menu button. Client component only for the highlight and the drawer.
@@ -36,9 +36,21 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactNode }) {
+// waiting: menu href -> how many things wait for a decision there (a red count on the menu, the total in the tab title).
+export function Sidebar({ groups, footer, waiting = {} }: { groups: NavGroup[]; footer: ReactNode; waiting?: Record<string, number> }) {
   const here = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const total = Object.values(waiting).reduce((a, b) => a + b, 0);
+  // Fresh counts every minute (re-renders the layout on the server), and the total in the tab so it shows from other tabs too.
+  useEffect(() => {
+    const t = setInterval(() => router.refresh(), 60_000);
+    return () => clearInterval(t);
+  }, [router]);
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = total ? `(${total}) ${base}` : base;
+  }, [total, here]);
   // The most specific link that contains this page ("/admin" must not light up on "/admin/gifts").
   const active = groups
     .flatMap((g) => g.links.map((l) => l.href))
@@ -70,7 +82,12 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
                     >
                       <Icon name={l.icon} />
                     </span>
-                    {l.label}
+                    <span className="min-w-0 flex-1 truncate">{l.label}</span>
+                    {waiting[l.href] ? (
+                      <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[0.7rem] font-bold text-white shadow-md shadow-red-500/40" aria-label={`${waiting[l.href]} waiting`}>
+                        {waiting[l.href]! > 99 ? "99+" : waiting[l.href]}
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               );
@@ -109,6 +126,11 @@ export function Sidebar({ groups, footer }: { groups: NavGroup[]; footer: ReactN
           </svg>
         </button>
         <span className="font-extrabold text-white">VoyaLive</span>
+        {total ? (
+          <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-red-500 px-2 text-xs font-bold text-white" aria-label={`${total} waiting for you`}>
+            {total > 99 ? "99+" : total}
+          </span>
+        ) : null}
       </div>
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-violet-deep/50 backdrop-blur-sm lg:hidden" />}
 

@@ -17,6 +17,9 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
     // Business team: members who can add people, staff who approve adds, and the owner.
     ...(["SUPER_ADMIN", "ADMIN", "BD"].includes(me.teamRole ?? "") || can(me, "team.approve") ? [{ title: "Business team", links: [{ href: "/team", label: "Team", icon: "agency" as const }] }] : []),
   ];
+  // Red counts on the menus with something waiting for this person's decision (refreshed by the sidebar every minute).
+  const w = me.staffRole ? await api<{ specialIds: number; sellers: number; withdrawals: number; team: number }>("GET", "/admin/waiting").catch(() => null) : null;
+  const waiting: Record<string, number> = w ? { "/admin/special-ids": w.specialIds, "/admin/sellers": w.sellers, "/admin/withdrawals": w.withdrawals, "/team": w.team } : {};
   const roleName = me.staffRole ? ((await api<{ roles: { id: string; name: string }[] }>("GET", "/staff-roles").catch(() => ({ roles: [] }))).roles.find((r) => r.id === me.staffRole)?.name ?? "Staff") : seller ? "Seller" : songs ? "Song uploader" : "Member";
 
   const footer = (
@@ -46,7 +49,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="panel min-h-screen lg:pl-64">
-      <Sidebar groups={groups} footer={footer} />
+      <Sidebar groups={groups} footer={footer} waiting={waiting} />
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-8 sm:py-10">{children}</main>
     </div>
   );
