@@ -141,12 +141,12 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
 
           <Card
             title="Images"
-            hint="PNG, JPEG or WebP up to 2 MB. Banner (home and live lists): wide, about 1080 × 390. Room banner (the small card inside rooms): square or tall, about 600 × 800. Header: about 1080 × 600."
+            hint="PNG, JPEG or WebP up to 2 MB. Banner (home and live lists): wide, about 1080 × 390. Room banner (the round badge inside rooms): square, about 600 × 600, shown as a circle (corners cropped), so keep the picture in the middle. A round PNG/WebP with a clear background works too. Header: about 1080 × 600."
           >
             <div className="grid gap-4 sm:grid-cols-3">
               {(["banner", "room", "header"] as const).map((slot) => {
                 const url = slot === "banner" ? e.bannerUrl : slot === "room" ? e.roomBannerUrl : c.page.headerUrl;
-                const shape = slot === "room" ? "mx-auto aspect-[3/4] w-1/2" : "aspect-[2.8/1] w-full";
+                const shape = slot === "room" ? "mx-auto aspect-square w-1/2 rounded-full" : "aspect-[2.8/1] w-full rounded-lg"; // room: round, as in the app
                 return (
                   <form key={slot} action={uploadEventImage} className="space-y-2 rounded-xl border border-line p-3">
                     <Hidden name="id" value={e.id} />
@@ -154,9 +154,9 @@ export default async function EventEditor({ params, searchParams }: PageProps<"/
                     <p className="text-[13px] font-semibold">{slot === "banner" ? "Banner (lists)" : slot === "room" ? "Room banner" : "Page header"}</p>
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- served by the API, not part of the site build
-                      <img src={`/${url}`} alt="" className={`${shape} rounded-lg object-cover`} />
+                      <img src={`/${url}`} alt="" className={`${shape} object-cover`} />
                     ) : (
-                      <div className={`flex ${shape} items-center justify-center rounded-lg bg-surface-high text-sm text-muted`}>None yet</div>
+                      <div className={`flex ${shape} items-center justify-center bg-surface-high text-sm text-muted`}>None yet</div>
                     )}
                     <input name="file" type="file" required accept="image/png,image/jpeg,image/webp" className={fileInput} />
                     <button className={`${ghost} w-full`}>Upload</button>
