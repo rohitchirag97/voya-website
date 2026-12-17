@@ -1,8 +1,9 @@
+import { LrcEditor } from "./LrcEditor";
 import { Field, fileInput, input, Section } from "./ui";
 
 const AUDIO = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
-type Song = { title: string; artist: string; cover: string | null; durationMs: number; givenDurationMs: number | null; original: string | null };
+type Song = { title: string; artist: string; cover: string | null; durationMs: number; givenDurationMs: number | null; original: string | null; lyrics?: string; track?: string };
 
 // A karaoke song's fields, grouped, for adding (no song) and editing: staff Songs page and the uploaders' Add songs page.
 export function SongFields({ song: s }: { song?: Song }) {
@@ -28,10 +29,10 @@ export function SongFields({ song: s }: { song?: Song }) {
           <input name="original" type="file" accept={AUDIO} className={fileInput} />
         </Field>
       </Section>
-      <Section title="Lyrics and cover" description="Synced lyrics as an .lrc file, and an optional picture.">
-        <Field label={s ? "Replace lyrics" : "Lyrics file"} hint={keep ?? ".lrc (lines like [00:12.50]text)"}>
-          <input name="lyricsFile" type="file" required={!s} accept=".lrc,.txt,text/plain" className={fileInput} />
-        </Field>
+      <Section title="Lyrics" description="Load an .lrc file and fix it, or paste the words and tap along with the song to time each line." cols={1}>
+        <LrcEditor initial={s?.lyrics} trackUrl={s?.track} />
+      </Section>
+      <Section title="Cover" description="An optional picture.">
         <Field label={s?.cover ? "Replace cover" : "Cover"} hint={s?.cover ? keep : "JPEG or PNG, optional"}>
           <input name="cover" type="file" accept="image/jpeg,image/png" className={fileInput} />
         </Field>

@@ -45,7 +45,7 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
           <summary className="cursor-pointer font-semibold">What’s an .lrc file?</summary>
           <p className="mt-2 text-muted">
             A text file where every lyric line starts with the time it’s sung, so the app can highlight it. Lines look like <code>[00:12.50]Tum hi ho</code> (minutes,
-            seconds). Many lyrics sites offer .lrc downloads, or make one with a free LRC maker. For duets, add <code>[A]</code>, <code>[B]</code> or <code>[AB]</code> (both
+            seconds). Many lyrics sites offer .lrc downloads. Or make one right here: paste the words in Lyrics › Text, then tap along with the song in Lines and times. For duets, add <code>[A]</code>, <code>[B]</code> or <code>[AB]</code> (both
             sing) right after the time, like <code>[00:12.50][A]text</code>.
           </p>
         </details>
