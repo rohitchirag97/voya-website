@@ -392,8 +392,8 @@ export async function createSong(f: FormData) {
 // The Add songs page (song uploaders, or everyone while Free song upload is on).
 export async function uploadSong(f: FormData) {
   await run("/songs", async () => {
-    const s = await api<{ title: string }>("POST", "/song-uploads", songBody(f));
-    return `"${s.title}" added. It's in the app's karaoke song list now.`;
+    const s = await api<{ title: string; pending: boolean }>("POST", "/song-uploads", songBody(f));
+    return s.pending ? `"${s.title}" added. It shows in the app once the VoyaLive team approves it.` : `"${s.title}" added. It's in the app's karaoke song list now.`;
   });
 }
 
@@ -402,6 +402,14 @@ export async function setSongUploader(f: FormData) {
   await run(backTo(f, "/admin"), async () => {
     await api("POST", `/admin/users/${encodeURIComponent(str(f, "userId"))}/song-uploader`, { on });
     return on ? "They can add karaoke songs now: sign in on this website with their mobile number, then Add songs." : "They can't add songs any more.";
+  });
+}
+
+export async function setSongApprovalSwitch(f: FormData) {
+  const enabled = str(f, "enabled") === "true";
+  await run("/admin/features", async () => {
+    await api("POST", "/admin/features/song-approval", { enabled });
+    return enabled ? "Songs users add now go into the app at once." : "Songs users add now wait for your approval in Karaoke songs.";
   });
 }
 

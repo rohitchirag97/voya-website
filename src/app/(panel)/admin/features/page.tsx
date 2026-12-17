@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { button, Card, Flash, ghost } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { setFreeSongsSwitch, setGamesSwitch } from "../../../actions";
+import { setFreeSongsSwitch, setGamesSwitch, setSongApprovalSwitch } from "../../../actions";
 
 // Feature switches: features that ship hidden and are turned on here when the time comes. Needs the Feature switches
 // switch (the owner has it).
@@ -9,7 +9,7 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
   const me = await requireMe();
   if (!can(me, "features.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { games, freeSongUpload } = await api<{ games: boolean; freeSongUpload: boolean }>("GET", "/admin/features");
+  const { games, freeSongUpload, songAutoApprove } = await api<{ games: boolean; freeSongUpload: boolean; songAutoApprove: boolean }>("GET", "/admin/features");
 
   return (
     <>
@@ -47,13 +47,32 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
             </p>
             <p className="mt-1 text-sm text-muted">
               {freeSongUpload
-                ? "Every user can sign in here with their mobile number and add songs (with lyrics). New songs show in the app at once; hide any in Karaoke songs."
+                ? "Every user can sign in here with their mobile number and add songs (with lyrics). Song approval below decides whether they go into the app at once."
                 : "Only song uploaders (Users: Allow adding songs) and staff with Karaoke songs can add songs."}
             </p>
           </div>
           <form action={setFreeSongsSwitch}>
             <input type="hidden" name="enabled" value={freeSongUpload ? "false" : "true"} />
             <button className={freeSongUpload ? ghost : button}>{freeSongUpload ? "Turn free upload off" : "Turn free upload on"}</button>
+          </form>
+        </div>
+      </Card>
+
+      <Card title="Song approval" hint="Songs added by users (song uploaders, or everyone while Free song upload is on). Staff songs always go in at once.">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold">
+              Status: <span className={songAutoApprove ? "text-success" : "text-muted"}>{songAutoApprove ? "Automatic" : "Needs your approval"}</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {songAutoApprove
+                ? "New songs from users show in the app at once; hide any in Karaoke songs."
+                : "New songs from users stay out of the app until you approve them in Karaoke songs › Waiting."}
+            </p>
+          </div>
+          <form action={setSongApprovalSwitch}>
+            <input type="hidden" name="enabled" value={songAutoApprove ? "false" : "true"} />
+            <button className={songAutoApprove ? button : ghost}>{songAutoApprove ? "Require my approval" : "Approve automatically"}</button>
           </form>
         </div>
       </Card>

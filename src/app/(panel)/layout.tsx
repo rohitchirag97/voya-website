@@ -18,8 +18,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
     ...(["SUPER_ADMIN", "ADMIN", "BD"].includes(me.teamRole ?? "") || can(me, "team.approve") ? [{ title: "Business team", links: [{ href: "/team", label: "Team", icon: "agency" as const }] }] : []),
   ];
   // Red counts on the menus with something waiting for this person's decision (refreshed by the sidebar every minute).
-  const w = me.staffRole ? await api<{ specialIds: number; sellers: number; withdrawals: number; team: number }>("GET", "/admin/waiting").catch(() => null) : null;
-  const waiting: Record<string, number> = w ? { "/admin/special-ids": w.specialIds, "/admin/sellers": w.sellers, "/admin/withdrawals": w.withdrawals, "/team": w.team } : {};
+  const w = me.staffRole ? await api<{ specialIds: number; sellers: number; withdrawals: number; team: number; songs: number }>("GET", "/admin/waiting").catch(() => null) : null;
+  const waiting: Record<string, number> = w ? { "/admin/special-ids": w.specialIds, "/admin/sellers": w.sellers, "/admin/withdrawals": w.withdrawals, "/team": w.team, "/admin/songs": w.songs } : {};
   const roleName = me.staffRole ? ((await api<{ roles: { id: string; name: string }[] }>("GET", "/staff-roles").catch(() => ({ roles: [] }))).roles.find((r) => r.id === me.staffRole)?.name ?? "Staff") : seller ? "Seller" : songs ? "Song uploader" : "Member";
 
   const footer = (

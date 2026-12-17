@@ -3,7 +3,7 @@ import { SongFields } from "@/components/SongFields";
 import { api, requireMe, songAccess } from "@/lib/api";
 import { uploadSong } from "../../actions";
 
-type MySong = { songId: string; title: string; artist: string; cover: string | null; durationMs: number; hasOriginal: boolean; enabled: boolean; plays: number; createdAt: string };
+type MySong = { songId: string; title: string; artist: string; cover: string | null; durationMs: number; hasOriginal: boolean; enabled: boolean; pending: boolean; plays: number; createdAt: string };
 
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
@@ -28,7 +28,7 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
       <div>
         <h1 className="text-2xl font-extrabold">Add karaoke songs</h1>
         <p className="mt-1 text-sm text-muted">
-          Songs you add show in the app’s Karaoke song list right away, for everyone to sing. Each song needs a backing track (the music without vocals) and synced
+          Songs you add go into the app’s Karaoke song list for everyone to sing, once the VoyaLive team approves them. Each song needs a backing track (the music without vocals) and synced
           lyrics as an .lrc file.
         </p>
       </div>
@@ -64,7 +64,7 @@ export default async function AddSongs({ searchParams }: PageProps<"/songs">) {
               </span>
             </span>
             <span className="flex flex-wrap gap-1">
-              <Pill tone={s.enabled ? "success" : "muted"}>{s.enabled ? "in the app" : "hidden by staff"}</Pill>
+              {s.pending ? <Pill tone="gold">waiting for approval</Pill> : <Pill tone={s.enabled ? "success" : "muted"}>{s.enabled ? "in the app" : "not approved"}</Pill>}
               {s.hasOriginal && <Pill tone="primary">vocals</Pill>}
             </span>
           </div>

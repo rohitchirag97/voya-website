@@ -13,6 +13,7 @@ type Song = {
   givenDurationMs: number | null;
   hasOriginal: boolean;
   enabled: boolean;
+  pending: boolean;
   plays: number;
   track: string;
   original: string | null;
@@ -24,15 +25,16 @@ type Song = {
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
 // The karaoke song library: a backing track (no vocals) and LRC lyrics are needed; the original with vocals and a
-// cover are optional. Songs show in the app's Karaoke song list at once; Hide takes one out without deleting it.
+// cover are optional. Songs show in the app's Karaoke song list at once; Hide takes one out without deleting it. Songs
+// users add wait under Waiting (unless Song approval is automatic): Approve shows them, Turn down keeps them hidden.
 export default async function Songs({ searchParams }: PageProps<"/admin/songs">) {
   const me = await requireMe();
   if (!can(me, "songs.manage")) redirect("/dashboard");
   const sp = await searchParams;
   const { songs } = await api<{ songs: Song[] }>("GET", "/admin/songs");
   const q = first(sp.q).trim().toLowerCase();
-  const view = first(sp.view); // "" all, "users" added by users on the Add songs page, "hidden"
-  const VIEWS = { "": () => true, users: (s: Song) => !!s.uploadedBy, hidden: (s: Song) => !s.enabled } as Record<string, (s: Song) => boolean>;
+  const view = first(sp.view); // "" all, "waiting" for approval, "users" added by users on the Add songs page, "hidden"
+  const VIEWS = { "": () => true, waiting: (s: Song) => s.pending, users: (s: Song) => !!s.uploadedBy, hidden: (s: Song) => !s.enabled && !s.pending } as Record<string, (s: Song) => boolean>;
   const inView = VIEWS[view] ?? VIEWS[""];
   const shown = songs.filter((s) => inView(s) && (!q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)));
   const link = (v: string) => `/admin/songs${v || q ? `?${new URLSearchParams({ ...(v && { view: v }), ...(q && { q }) })}` : ""}`;
@@ -59,6 +61,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
       <nav className="flex flex-wrap gap-2" aria-label="Which songs">
         {[
           ["", `All (${songs.length})`],
+          ["waiting", `Waiting (${songs.filter(VIEWS.waiting).length})`],
           ["users", `Added by users (${songs.filter(VIEWS.users).length})`],
           ["hidden", `Hidden (${songs.filter(VIEWS.hidden).length})`],
         ].map(([v, label]) => (
@@ -102,7 +105,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
               <span className="hidden text-sm sm:block">{length(s.durationMs)}</span>
               <span className="hidden text-sm sm:block">{fmt(s.plays)}</span>
               <span className="flex flex-wrap gap-1">
-                <Pill tone={s.enabled ? "success" : "muted"}>{s.enabled ? "shown" : "hidden"}</Pill>
+                {s.pending ? <Pill tone="gold">waiting</Pill> : <Pill tone={s.enabled ? "success" : "muted"}>{s.enabled ? "shown" : "hidden"}</Pill>}
                 {s.hasOriginal && <Pill tone="primary">vocals</Pill>}
               </span>
             </summary>
@@ -136,12 +139,30 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
               </form>
 
               <div className="flex flex-wrap items-center gap-3">
-                <form action={updateSong}>
-                  <Hidden name="back" value={back} />
-                  <Hidden name="songId" value={s.songId} />
-                  <Hidden name="enabled" value={String(!s.enabled)} />
-                  <button className={`${s.enabled ? ghost : button} ${sm}`}>{s.enabled ? "Hide from the song list" : "Show in the song list"}</button>
-                </form>
+                {s.pending ? (
+                  <>
+                    <form action={updateSong}>
+                      <Hidden name="back" value={back} />
+                      <Hidden name="songId" value={s.songId} />
+                      <Hidden name="enabled" value="true" />
+                      <button className={`${button} ${sm}`}>Approve: add to the app</button>
+                    </form>
+                    <form action={updateSong}>
+                      <Hidden name="back" value={back} />
+                      <Hidden name="songId" value={s.songId} />
+                      <Hidden name="enabled" value="false" />
+                      <button className={`${ghost} ${sm}`}>Turn down</button>
+                    </form>
+                    <span className="text-sm text-muted">Listen to the backing track and check the lyrics first.</span>
+                  </>
+                ) : (
+                  <form action={updateSong}>
+                    <Hidden name="back" value={back} />
+                    <Hidden name="songId" value={s.songId} />
+                    <Hidden name="enabled" value={String(!s.enabled)} />
+                    <button className={`${s.enabled ? ghost : button} ${sm}`}>{s.enabled ? "Hide from the song list" : "Show in the song list"}</button>
+                  </form>
+                )}
               </div>
 
               <details>
