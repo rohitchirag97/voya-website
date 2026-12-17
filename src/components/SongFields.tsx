@@ -30,7 +30,7 @@ export function SongFields({ song: s }: { song?: Song }) {
         </Field>
       </Section>
       <Section title="Lyrics" description="Load an .lrc file and fix it, or paste the words and tap along with the song to time each line." cols={1}>
-        <LrcEditor initial={s?.lyrics} trackUrl={s?.track} />
+        <LrcEditor initial={s?.lyrics} trackUrl={s?.track} originalUrl={s?.original ?? undefined} />
       </Section>
       <Section title="Cover" description="An optional picture.">
         <Field label={s?.cover ? "Replace cover" : "Cover"} hint={s?.cover ? keep : "JPEG or PNG, optional"}>

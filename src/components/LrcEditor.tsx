@@ -6,16 +6,25 @@ import { button, ghost, input, sm } from "./ui";
 
 // Synced lyrics, made or fixed by hand: load an .lrc file or paste lyrics, then set each line's time while the backing
 // track plays (tap Mark, or Space, as each line starts), or type times in. Sends the result as the form's "lyrics";
-// when editing a song, only if something changed. The track is the song's own (`trackUrl`), or the file just picked
-// in the form's backing track field.
-export function LrcEditor({ initial, trackUrl }: { initial?: string; trackUrl?: string }) {
+// when editing a song, only if something changed. It plays the song's own files (trackUrl / originalUrl), or the
+// files just picked in the form, straight from this computer (nothing is uploaded until the form is sent): the backing
+// track, or the original with vocals (easier to sync to), at normal or slower speed. Preview shows the lines lighting
+// up as in the app.
+type Which = "track" | "original";
+const SPEEDS = [0.5, 0.75, 1];
+export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string; trackUrl?: string; originalUrl?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [lrc, setLrc] = useState<Lrc>(() => parseLrc(initial ?? ""));
   const [dirty, setDirty] = useState(false);
-  const [view, setView] = useState<"lines" | "text">(initial ? "lines" : "text");
+  const [view, setView] = useState<"lines" | "text" | "preview">(initial ? "lines" : "text");
   const [text, setText] = useState(() => (initial ? serializeLrc(parseLrc(initial)) : ""));
-  const [src, setSrc] = useState(trackUrl ?? "");
+  const [files, setFiles] = useState<Record<Which, string>>({ track: trackUrl ?? "", original: originalUrl ?? "" });
+  const [which, setWhich] = useState<Which>("track");
+  const [speed, setSpeed] = useState(1);
+  const resumeAt = useRef<number | null>(null); // switching files carries on from the same moment
+  const src = files[which] || files.track || files.original;
+  const playingWhich: Which = files[which] ? which : files.track ? "track" : "original";
   const [now, setNow] = useState(0);
   const [syncAt, setSyncAt] = useState<number | null>(null); // the line the next Mark times
   const { lines } = lrc;
@@ -26,23 +35,36 @@ export function LrcEditor({ initial, trackUrl }: { initial?: string; trackUrl?: 
   };
   const setLine = (i: number, patch: Partial<Lrc["lines"][number]>) => update({ ...lrc, lines: lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
 
-  // Play along with the backing track picked in this form (before it's uploaded).
+  // Play along with the audio files picked in this form, from this computer, before anything is uploaded.
   useEffect(() => {
-    const field = root.current?.closest("form")?.querySelector<HTMLInputElement>('input[name="track"]');
-    if (!field) return;
-    let url = "";
-    const onPick = () => {
-      if (url) URL.revokeObjectURL(url);
-      const f = field.files?.[0];
-      url = f ? URL.createObjectURL(f) : "";
-      setSrc(url || trackUrl || "");
-    };
-    field.addEventListener("change", onPick);
-    return () => {
-      field.removeEventListener("change", onPick);
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [trackUrl]);
+    const form = root.current?.closest("form");
+    const off: (() => void)[] = [];
+    for (const [name, saved] of [["track", trackUrl], ["original", originalUrl]] as const) {
+      const field = form?.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+      if (!field) continue;
+      let url = "";
+      const onPick = () => {
+        if (url) URL.revokeObjectURL(url);
+        const f = field.files?.[0];
+        url = f ? URL.createObjectURL(f) : "";
+        setFiles((x) => ({ ...x, [name]: url || saved || "" }));
+      };
+      field.addEventListener("change", onPick);
+      off.push(() => {
+        field.removeEventListener("change", onPick);
+        if (url) URL.revokeObjectURL(url);
+      });
+    }
+    return () => off.forEach((f) => f());
+  }, [trackUrl, originalUrl]);
+  useEffect(() => {
+    if (audio.current) audio.current.playbackRate = speed;
+  }, [speed]);
+  const pickFile = (w: Which) => {
+    if (w === playingWhich) return;
+    resumeAt.current = audio.current?.currentTime ?? 0;
+    setWhich(w);
+  };
 
   const at = () => Math.round((audio.current?.currentTime ?? 0) * 1000);
   const mark = () => {
@@ -103,6 +125,9 @@ export function LrcEditor({ initial, trackUrl }: { initial?: string; trackUrl?: 
           <button type="button" role="tab" aria-selected={view === "text"} onClick={showText} className={`${view === "text" ? button : ghost} ${sm}`}>
             Text
           </button>
+          <button type="button" role="tab" aria-selected={view === "preview"} onClick={() => setView("preview")} className={`${view === "preview" ? button : ghost} ${sm}`}>
+            Preview
+          </button>
         </div>
         <label className={`${ghost} ${sm} inline-flex cursor-pointer items-center`}>
           Load .lrc file
@@ -129,12 +154,54 @@ export function LrcEditor({ initial, trackUrl }: { initial?: string; trackUrl?: 
       </div>
 
       {src ? (
-        <audio ref={audio} src={src} controls preload="metadata" className="w-full" onTimeUpdate={() => setNow(at())} onSeeked={() => setNow(at())} />
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface-high/50 p-3">
+          <audio
+            ref={audio}
+            src={src}
+            controls
+            preload="metadata"
+            className="w-full"
+            onTimeUpdate={() => setNow(at())}
+            onSeeked={() => setNow(at())}
+            onLoadedMetadata={(e) => {
+              const a = e.currentTarget;
+              a.playbackRate = speed;
+              if (resumeAt.current !== null) {
+                a.currentTime = resumeAt.current;
+                resumeAt.current = null;
+                void a.play();
+              }
+            }}
+          />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className="font-semibold text-ink">Play:</span>
+            {(["track", "original"] as const).map((w) => (
+              <button key={w} type="button" disabled={!files[w]} onClick={() => pickFile(w)} aria-pressed={playingWhich === w} className={`${playingWhich === w ? button : ghost} ${sm} disabled:opacity-40`}>
+                {w === "track" ? "Backing track" : "Original with vocals"}
+              </button>
+            ))}
+            <span className="ml-2 font-semibold text-ink">Speed:</span>
+            {SPEEDS.map((v) => (
+              <button key={v} type="button" onClick={() => setSpeed(v)} aria-pressed={speed === v} className={`${speed === v ? button : ghost} ${sm}`}>
+                {v}×
+              </button>
+            ))}
+            <span className="basis-full">
+              {files.original ? "Syncing is easiest with the original: you hear where each line starts." : "Pick the original with vocals above too, to sync by the singer's voice."} It plays from your
+              computer; nothing is uploaded until you add the song.
+            </span>
+          </div>
+        </div>
       ) : (
-        <p className="text-sm text-muted">Choose the backing track above to play it here while you set the times.</p>
+        <p className="rounded-2xl border border-dashed border-line p-3 text-sm text-muted">
+          Pick the backing track (and the original with vocals, if you have it) above: they play here straight from your computer, so you can listen, set the times and
+          check the lyrics before uploading anything.
+        </p>
       )}
 
-      {view === "text" ? (
+      {view === "preview" ? (
+        <Preview lines={lines} playing={playing} hasAudio={!!src} />
+      ) : view === "text" ? (
         <>
           <p className="text-xs text-muted">
             Paste lyrics with or without times, one line per line. Lines without a time get one in Lines and times. Format: <code>[00:12.50]words</code>
@@ -240,6 +307,27 @@ export function LrcEditor({ initial, trackUrl }: { initial?: string; trackUrl?: 
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+// The lyrics as the app shows them while the song plays: the line being sung big and lit, a little before and after.
+function Preview({ lines, playing, hasAudio }: { lines: Lrc["lines"]; playing: number; hasAudio: boolean }) {
+  const timed = lines.filter((l) => l.t !== null);
+  const k = playing < 0 ? -1 : timed.indexOf(lines[playing]!);
+  const show = [-2, -1, 0, 1, 2].map((d) => ({ d, line: timed[k + d] ?? (k + d === 0 && k < 0 ? timed[0] : undefined) }));
+  return (
+    <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-2xl bg-[#1b1033] px-4 py-8 text-center" aria-live="polite">
+      {!timed.length ? (
+        <p className="text-sm text-white/60">Give the lines times first, then play the song here to check them.</p>
+      ) : (
+        show.map(({ d, line }) => (
+          <p key={d} className={d === 0 && k >= 0 ? "text-xl font-extrabold text-[#FFC94D]" : `text-sm font-semibold ${Math.abs(d) === 1 ? "text-white/75" : "text-white/40"}`}>
+            {line ? line.text || "♪" : "\u00a0"}
+          </p>
+        ))
+      )}
+      {timed.length > 0 && !hasAudio && <p className="mt-2 text-xs text-white/50">Pick the backing track above to play along.</p>}
     </div>
   );
 }
