@@ -902,3 +902,17 @@ export async function updateCheckinDay(f: FormData) {
     return `Day ${str(f, "day")} saved.`;
   });
 }
+
+// Banned words (chat filter): add one or many (one per line or comma-separated), or remove one.
+export async function addBannedWords(f: FormData) {
+  await run("/admin/words", async () => {
+    const r = await api<{ added: number }>("POST", "/admin/words", { words: str(f, "words"), whole: str(f, "whole") === "on" });
+    return r.added === 1 ? "Word added. It's blocked within a minute." : `${r.added} words added. They're blocked within a minute.`;
+  });
+}
+export async function removeBannedWord(f: FormData) {
+  await run("/admin/words", async () => {
+    await api("DELETE", `/admin/words/${encodeURIComponent(str(f, "id"))}`);
+    return `"${str(f, "word")}" removed`;
+  });
+}
