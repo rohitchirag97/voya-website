@@ -26,8 +26,8 @@ type Song = {
 
 const length = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
-// The karaoke song library: a backing track (no vocals) and LRC lyrics are needed; the original with vocals and a
-// cover are optional. Songs show in the app's Karaoke song list at once; Hide takes one out without deleting it. Songs
+// The karaoke song library: a backing track (no vocals) and LRC lyrics are needed; the original with vocals is
+// optional, a cover is needed. Songs show in the app's Karaoke song list at once; Hide takes one out without deleting it. Songs
 // users add wait under Waiting (unless Song approval is automatic): Approve shows them, Turn down keeps them hidden.
 export default async function Songs({ searchParams }: PageProps<"/admin/songs">) {
   const me = await requireMe();
@@ -49,7 +49,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
           <h1 className="text-2xl font-extrabold">Karaoke songs</h1>
           <p className="mt-1 text-sm text-muted">
             Each song needs a backing track (MP3 or M4A, no vocals) and synced lyrics (an .lrc file: lines like <code>[00:12.50]text</code>, optional word times
-            like <code>&lt;00:12.80&gt;</code>). The original with vocals and a cover are optional.
+            like <code>&lt;00:12.80&gt;</code>). A cover picture is needed too; the original with vocals is optional.
           </p>
         </div>
         <form className="flex gap-2" role="search">

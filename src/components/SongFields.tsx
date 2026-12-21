@@ -49,9 +49,9 @@ export function SongFields({ song: s }: { song?: Song }) {
       <Section title="Lyrics" description="Load an .lrc file and fix it, or paste the words and tap along with the song to time each line." cols={1}>
         <LrcEditor initial={s?.lyrics} trackUrl={s?.track} originalUrl={s?.original ?? undefined} />
       </Section>
-      <Section title="Cover" description="An optional picture.">
-        <Field label={s?.cover ? "Replace cover" : "Cover"} hint={s?.cover ? keep : "JPEG or PNG, optional"}>
-          <input name="cover" type="file" accept="image/jpeg,image/png" className={fileInput} />
+      <Section title="Cover" description="The song's picture in the app's song list.">
+        <Field label={s?.cover ? "Replace cover" : "Cover"} hint={s?.cover ? keep : "JPEG or PNG"}>
+          <input name="cover" type="file" required={!s?.cover} accept="image/jpeg,image/png" className={fileInput} />
         </Field>
       </Section>
     </>
