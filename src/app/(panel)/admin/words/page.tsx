@@ -6,6 +6,7 @@ import { addBannedWords, removeBannedWord } from "../../../actions";
 type Word = { id: string; word: string; whole: boolean };
 type Hit = { id: number; userId: string; displayName: string | null; publicId: number; place: string; text: string; word: string; createdAt: string };
 type Top = { word: string; n: number };
+type Offender = { userId: string; displayName: string | null; publicId: number; n: number; last: string };
 const PLACE: Record<string, string> = { ROOM_CHAT: "Room chat", DM: "Inbox", FAMILY_CHAT: "Family chat", NAME: "Name", BIO: "Bio", ROOM: "Room title/notice", CAPTION: "Post/cover caption", FAMILY_NAME: "Family name" };
 
 // The chat filter (server lib/wordFilter.ts). Spelling tricks are undone before matching: f.u.c.k, f u c k, fuuuck, f4ck,
@@ -14,7 +15,7 @@ export default async function BannedWords({ searchParams }: PageProps<"/admin/wo
   const me = await requireMe();
   if (!can(me, "words.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { words, hits, top } = await api<{ words: Word[]; hits: Hit[]; top: Top[] }>("GET", "/admin/words");
+  const { words, hits, top, offenders } = await api<{ words: Word[]; hits: Hit[]; top: Top[]; offenders: Offender[] }>("GET", "/admin/words");
 
   return (
     <>
@@ -22,7 +23,8 @@ export default async function BannedWords({ searchParams }: PageProps<"/admin/wo
         <h1 className="text-2xl font-extrabold">Banned words</h1>
         <p className="mt-1 text-sm text-muted">
           Messages, names, bios, room titles and captions with these words are refused. Add only the plain spelling: dots, spaces, repeated letters, numbers for
-          letters (f4ck, $h1t) and fancy fonts are caught automatically. 3 refused messages in 10 minutes stop that person from sending messages for 10 minutes.
+          letters (f4ck, $h1t) and fancy fonts are caught automatically. The sender is asked to change it; nobody is muted automatically, so check the
+          repeat offenders below.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
@@ -55,6 +57,21 @@ export default async function BannedWords({ searchParams }: PageProps<"/admin/wo
             </form>
           ))}
           {!words.length && <p className="text-sm text-muted">No words yet: nothing is filtered.</p>}
+        </div>
+      </Card>
+
+      <Card title="Repeat offenders (last 24 hours)" hint="Most caught words per person. Open their profile in Users to warn or ban them.">
+        <div className="divide-y divide-line">
+          {offenders.map((o) => (
+            <div key={o.userId} className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm">
+              <span className="w-48 font-semibold">
+                {o.displayName ?? "—"} <span className="text-xs text-muted">ID {o.publicId}</span>
+              </span>
+              <Pill tone={o.n >= 10 ? "danger" : "gold"}>{o.n} caught</Pill>
+              <span className="text-xs text-muted">last {ist(o.last)}</span>
+            </div>
+          ))}
+          {!offenders.length && <p className="text-sm text-muted">Nobody in the last 24 hours.</p>}
         </div>
       </Card>
 
