@@ -84,8 +84,9 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  const startSync = () => {
-    const from = Math.max(0, lines.findIndex((l) => l.t === null));
+  // Sync from the first line without a time, or from a chosen line (re-tapping lines that already have times).
+  const startSync = (at?: number) => {
+    const from = at ?? Math.max(0, lines.findIndex((l) => l.t === null));
     setSyncAt(from);
     const a = audio.current;
     if (a) {
@@ -147,9 +148,21 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
           />
         </label>
         {lines.some((l) => l.t !== null) && (
-          <button type="button" className={`${ghost} ${sm}`} onClick={() => update({ ...lrc, lines: lines.map((l) => ({ ...l, t: null })) })}>
-            Clear all times
-          </button>
+          <>
+            <button type="button" className={`${ghost} ${sm}`} onClick={() => update({ ...lrc, lines: lines.map((l) => ({ ...l, t: null })) })}>
+              Clear all times
+            </button>
+            {/* The whole file early or late (a downloaded .lrc made for another version of the song): move every line. */}
+            <span className="flex items-center gap-1 text-xs text-muted">
+              Shift all lines
+              {[-1000, -100, 100, 1000].map((d) => (
+                <button key={d} type="button" className={`${ghost} ${sm}`} aria-label={`All lines ${Math.abs(d) / 1000} seconds ${d < 0 ? "earlier" : "later"}`} onClick={() => update({ ...lrc, lines: lines.map((l) => (l.t === null ? l : { ...l, t: Math.max(0, l.t + d) })) })}>
+                  {d < 0 ? "−" : "+"}
+                  {Math.abs(d) / 1000}s
+                </button>
+              ))}
+            </span>
+          </>
         )}
       </div>
 
@@ -224,10 +237,10 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
             <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-3 shadow-sm">
               {syncAt === null ? (
                 <>
-                  <button type="button" className={button} onClick={startSync}>
+                  <button type="button" className={button} onClick={() => startSync()}>
                     Tap to sync
                   </button>
-                  <span className="text-xs text-muted">The song plays; tap Mark (or press Space) the moment each line starts.</span>
+                  <span className="text-xs text-muted">The song plays; tap Mark (or press Space) the moment each line starts. To redo part of it, use Sync from here on a line.</span>
                 </>
               ) : (
                 <>
@@ -272,6 +285,11 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
                   {src && l.t !== null && (
                     <button type="button" className={`${ghost} ${sm}`} aria-label={`Play from line ${i + 1}`} onClick={() => playFrom(l.t!)}>
                       ▶
+                    </button>
+                  )}
+                  {src && syncAt === null && (
+                    <button type="button" className={`${ghost} ${sm}`} title="Play and tap Space from this line on" onClick={() => startSync(i)}>
+                      Sync from here
                     </button>
                   )}
                   {l.t !== null && (
