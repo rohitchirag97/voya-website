@@ -572,9 +572,11 @@ const noticeBody = (f: FormData) => ({
   body: String(f.get("body") ?? "").trim(),
   color: str(f, "color") || "#08C9D9",
   startsAt: istDate(f, "startsAt"),
-  endsAt: istDate(f, "endsAt"),
+  // Empty end (fine for inbox-only notices: it only stops the banner): 30 days after the start.
+  endsAt: istDate(f, "endsAt") ?? new Date(Date.parse(istDate(f, "startsAt") ?? new Date().toISOString()) + 30 * 86_400_000).toISOString(),
   published: f.get("published") === "on",
   inInbox: f.get("inInbox") === "on",
+  inCarousel: f.get("inCarousel") === "on",
   homeTab: str(f, "homeTab") || "BOTH",
   sortOrder: num(f, "sortOrder"),
 });
