@@ -373,6 +373,11 @@ export async function updateCategory(f: FormData) {
 const songBody = (f: FormData) => {
   const body = new FormData();
   for (const k of ["title", "artist", "enabled", "lyrics"]) if (str(f, k)) body.append(k, str(f, k));
+  // The song form's genre ticks and voice (sent even when empty, so unticking clears them); Show/Hide buttons send neither.
+  if (str(f, "tags")) {
+    body.append("genres", f.getAll("genres").map(String).join(","));
+    body.append("voice", str(f, "voice"));
+  }
   const mins = str(f, "minutes");
   if (mins) body.append("durationMs", String(Math.round(Number(mins.replace(",", ".")) * 60_000)));
   for (const k of ["track", "original", "cover", "lyricsFile"]) {
@@ -392,6 +397,7 @@ export async function createSong(f: FormData) {
 // The Add songs page (song uploaders, or everyone while Free song upload is on).
 export async function uploadSong(f: FormData) {
   await run("/songs", async () => {
+    if (!f.getAll("genres").length || !str(f, "voice")) throw new ApiError(400, "VALIDATION_ERROR", "Pick at least one genre and the voice, so people can find the song.");
     const s = await api<{ title: string; pending: boolean }>("POST", "/song-uploads", songBody(f));
     return s.pending ? `"${s.title}" added. It shows in the app once the VoyaLive team approves it.` : `"${s.title}" added. It's in the app's karaoke song list now.`;
   });

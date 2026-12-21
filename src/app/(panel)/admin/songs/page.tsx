@@ -8,6 +8,8 @@ type Song = {
   songId: string;
   title: string;
   artist: string;
+  genres: string[];
+  voice: string | null;
   cover: string | null;
   durationMs: number;
   givenDurationMs: number | null;
@@ -33,8 +35,8 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
   const sp = await searchParams;
   const { songs } = await api<{ songs: Song[] }>("GET", "/admin/songs");
   const q = first(sp.q).trim().toLowerCase();
-  const view = first(sp.view); // "" all, "waiting" for approval, "users" added by users on the Add songs page, "hidden"
-  const VIEWS = { "": () => true, waiting: (s: Song) => s.pending, users: (s: Song) => !!s.uploadedBy, hidden: (s: Song) => !s.enabled && !s.pending } as Record<string, (s: Song) => boolean>;
+  const view = first(sp.view); // "" all, "waiting" for approval, "users" added by users on the Add songs page, "hidden", "untagged" (no genre or voice)
+  const VIEWS = { "": () => true, waiting: (s: Song) => s.pending, users: (s: Song) => !!s.uploadedBy, hidden: (s: Song) => !s.enabled && !s.pending, untagged: (s: Song) => !s.genres.length || !s.voice } as Record<string, (s: Song) => boolean>;
   const inView = VIEWS[view] ?? VIEWS[""];
   const shown = songs.filter((s) => inView(s) && (!q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)));
   const link = (v: string) => `/admin/songs${v || q ? `?${new URLSearchParams({ ...(v && { view: v }), ...(q && { q }) })}` : ""}`;
@@ -64,6 +66,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
           ["waiting", `Waiting (${songs.filter(VIEWS.waiting).length})`],
           ["users", `Added by users (${songs.filter(VIEWS.users).length})`],
           ["hidden", `Hidden (${songs.filter(VIEWS.hidden).length})`],
+          ["untagged", `No genre or voice (${songs.filter(VIEWS.untagged).length})`],
         ].map(([v, label]) => (
           <a key={v} href={link(v)} aria-current={view === v ? "page" : undefined} className={`${view === v ? button : ghost} inline-flex items-center`}>
             {label}
@@ -107,6 +110,10 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
               <span className="flex flex-wrap gap-1">
                 {s.pending ? <Pill tone="gold">waiting</Pill> : <Pill tone={s.enabled ? "success" : "muted"}>{s.enabled ? "shown" : "hidden"}</Pill>}
                 {s.hasOriginal && <Pill tone="primary">vocals</Pill>}
+                {s.voice && <Pill tone="muted">{s.voice}</Pill>}
+                {s.genres.map((g) => (
+                  <Pill key={g} tone="muted">{g}</Pill>
+                ))}
               </span>
             </summary>
 
