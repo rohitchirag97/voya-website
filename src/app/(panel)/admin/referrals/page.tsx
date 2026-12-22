@@ -32,7 +32,7 @@ export default async function Referrals({ searchParams }: PageProps<"/admin/refe
       <div>
         <h1 className="text-2xl font-extrabold">Referrals</h1>
         <p className="mt-1 text-sm text-muted">
-          Users share their invite code (their ID) from Invite friends in the app. A new user who enters it while setting up their profile gets the new-user coins at once. The inviter is paid only once per phone: a second account from the same phone, or one from the inviter&apos;s own phone, still gets its new-user coins, but the inviter gets nothing and it doesn&apos;t count in events. To rank inviters, add a board with &ldquo;Friends invited&rdquo; in Events.
+          Every user has their own random 6-character invite code (Invite friends in the app). A new user who enters it while setting up their profile gets the new-user coins at once, and the inviter gets theirs. One reward per phone: a second account on the same phone, or one on the inviter&apos;s own phone, can&apos;t use a code at all (no coins for anyone, and it doesn&apos;t count in events). To rank inviters, add a board with &ldquo;Friends invited&rdquo; in Events.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
