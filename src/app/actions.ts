@@ -924,3 +924,12 @@ export async function removeBannedWord(f: FormData) {
     return `"${str(f, "word")}" removed`;
   });
 }
+
+// Referrals: on/off and the coins each side gets.
+export async function saveReferralSettings(f: FormData) {
+  const coins = (k: string) => Math.max(0, Math.floor(Number(str(f, k).replace(/[^0-9]/g, "")) || 0));
+  await run("/admin/referrals", async () => {
+    await api("PUT", "/admin/referrals/settings", { enabled: str(f, "enabled") === "on", inviteeCoins: coins("inviteeCoins"), inviterCoins: coins("inviterCoins") });
+    return "Referral settings saved.";
+  });
+}

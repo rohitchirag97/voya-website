@@ -35,6 +35,7 @@ const METRIC_NAME: Record<string, string> = {
   RECHARGE: "recharge coins",
   GAME_WINS: "game winnings",
   CP_POINTS: "CP points",
+  REFERRALS: "friends invited",
 };
 // datetime-local wants "YYYY-MM-DDTHH:mm" in India time.
 const local = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 3_600_000).toISOString().slice(0, 16);

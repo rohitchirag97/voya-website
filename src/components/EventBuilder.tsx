@@ -16,6 +16,7 @@ const METRICS = [
   { v: "RECHARGE", l: "Recharge (coins received)" },
   { v: "GAME_WINS", l: "Game winnings (coins won)" },
   { v: "CP_POINTS", l: "CP points (pairs, both win)" },
+  { v: "REFERRALS", l: "Friends invited (referrals that counted)" },
 ];
 const GAMES = [
   { v: "ALL", l: "All games" },
@@ -100,7 +101,7 @@ export function EventPartBuilder({
   );
   const [over, setOver] = useState<string | null>(null);
   const set = (patch: Partial<Part>) => setP((x) => ({ ...x, ...patch }));
-  const metrics = METRICS.filter((m) => kind === "board" || (m.v !== "ROOM_GIFTS" && m.v !== "CP_POINTS"));
+  const metrics = METRICS.filter((m) => kind === "board" || (m.v !== "ROOM_GIFTS" && m.v !== "CP_POINTS" && m.v !== "REFERRALS"));
 
   // Prizes: a board's rank cards, or a task's single reward (held as card 0).
   const prizes: Prize[] = kind === "board" ? (p.rewards ?? []) : [{ from: 1, to: 1, items: p.reward?.items ?? [] }];
