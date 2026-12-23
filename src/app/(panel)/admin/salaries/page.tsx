@@ -12,8 +12,10 @@ type Sheet = {
   run: { startedAt: string; finishedAt: string | null } | null;
   hosts: { user: Person; agency: AgencyRef; sheet: "AUDIO" | "LIVE"; level: number; diamonds: number; micMinutes: number; validDays: number; converted: number; grossPaise: number; payPaise: number; paidIn: "COINS" | "CASH" | "NONE"; coins: number; paid: boolean }[];
   owners: { user: Person; agency: AgencyRef; payPaise: number; leveledHosts: number; belowMinimum: boolean; paid: boolean }[];
+  team?: { user: Person; agency: AgencyRef; role: "BD" | "ADMIN" | "SUPER_ADMIN"; giftPaise: number; payPaise: number; paid: boolean }[];
   agencyMinHosts: number;
 };
+const ROLE = { BD: "BD · 3%", ADMIN: "Admin · 2%", SUPER_ADMIN: "Super Admin · 1%" };
 
 const rs = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const hrs = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
@@ -36,7 +38,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
   const month = /^\d{4}-\d{2}$/.test(first(sp.month)) ? first(sp.month) : lastMonth();
   const s = await api<Sheet>("GET", `/admin/salaries/${month}`);
   const toPay = s.hosts.filter((h) => !h.paid);
-  const cash = s.hosts.filter((h) => h.paidIn === "CASH").reduce((t, h) => t + h.payPaise, 0) + s.owners.reduce((t, o) => t + o.payPaise, 0);
+  const cash = s.hosts.filter((h) => h.paidIn === "CASH").reduce((t, h) => t + h.payPaise, 0) + s.owners.reduce((t, o) => t + o.payPaise, 0) + (s.team ?? []).reduce((t, m) => t + m.payPaise, 0);
   const coins = s.hosts.reduce((t, h) => t + h.coins, 0);
 
   return (
@@ -45,7 +47,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
         <div>
           <h1 className="text-2xl font-extrabold">Salaries · {month}</h1>
           <p className="mt-1 text-sm text-muted">
-            Each host gets their level&apos;s salary minus what they converted early (₹0.005 a diamond), as cash, or as coins +20% if they chose coins in the app. Owners get 25% of their hosts&apos; full salaries as cash. The rest of each pool lapses.
+            Each host gets their level&apos;s salary minus what they converted early (₹0.005 a diamond), as cash, or as coins +20% if they chose coins in the app. Owners get 10% of their hosts&apos; full salaries as cash. The owner&apos;s BD, Admin and Super Admin get 3%, 2% and 1% of the gift price of what those hosts earned, as cash. The rest of each pool lapses.
           </p>
         </div>
         <nav className="flex gap-2" aria-label="Month">
@@ -103,7 +105,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
         )}
       </Card>
 
-      <Card title="Agency owners" hint={`25% of their hosts' full level salaries. Flagged: fewer than ${s.agencyMinHosts} hosts reached a level this month.`}>
+      <Card title="Agency owners" hint={`10% of their hosts' full level salaries. Flagged: fewer than ${s.agencyMinHosts} hosts reached a level this month.`}>
         {s.owners.length ? (
           <ul className="divide-y divide-line text-sm">
             {s.owners.map((o) => (
@@ -118,6 +120,23 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
           </ul>
         ) : (
           <p className="text-sm text-muted">No owner bonuses this month.</p>
+        )}
+      </Card>
+
+      <Card title="Team commission" hint="The first BD, Admin and Super Admin above each agency owner: a share of the gift price of what that agency's hosts earned. Coin sellers never count.">
+        {s.team?.length ? (
+          <ul className="divide-y divide-line text-sm">
+            {s.team.map((m) => (
+              <li key={`${m.role}-${m.user.userId}-${m.agency.agencyId}`} className="flex flex-wrap items-center gap-3 py-2.5">
+                <span className="flex-1"><b>{m.user.displayName}</b> · {ROLE[m.role]} · from {m.agency.name} <span className="font-mono text-muted">#{m.agency.code}</span></span>
+                <span className="text-muted">on {rs(m.giftPaise)} of gifts</span>
+                <b className="tabular-nums">{rs(m.payPaise)}</b>
+                {m.paid && <Pill tone="success">paid</Pill>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">No team commission this month.</p>
         )}
       </Card>
     </>
