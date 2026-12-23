@@ -675,6 +675,14 @@ export async function setGamesSwitch(f: FormData) {
   });
 }
 
+export async function setGameLevelLockSwitch(f: FormData) {
+  const enabled = str(f, "enabled") === "true";
+  await run("/admin/features", async () => {
+    await api("POST", "/admin/features/game-level-lock", { enabled });
+    return enabled ? "Games are locked below Level 3 again." : "Games are open to every level now, even Level 0.";
+  });
+}
+
 // ---------- give to user (owner) ----------
 
 // Take a grant back; says how many coins came back (the rest had been spent).

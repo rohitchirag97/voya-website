@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { button, Card, Flash, ghost } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { setFreeSongsSwitch, setGamesSwitch, setSongApprovalSwitch } from "../../../actions";
+import { setFreeSongsSwitch, setGameLevelLockSwitch, setGamesSwitch, setSongApprovalSwitch } from "../../../actions";
 
 // Feature switches: features that ship hidden and are turned on here when the time comes. Needs the Feature switches
 // switch (the owner has it).
@@ -9,7 +9,7 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
   const me = await requireMe();
   if (!can(me, "features.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { games, freeSongUpload, songAutoApprove } = await api<{ games: boolean; freeSongUpload: boolean; songAutoApprove: boolean }>("GET", "/admin/features");
+  const { games, gameLevelLock, freeSongUpload, songAutoApprove } = await api<{ games: boolean; gameLevelLock: boolean; freeSongUpload: boolean; songAutoApprove: boolean }>("GET", "/admin/features");
 
   return (
     <>
@@ -35,6 +35,25 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
           <form action={setGamesSwitch}>
             <input type="hidden" name="enabled" value={games ? "false" : "true"} />
             <button className={games ? ghost : button}>{games ? "Turn games off" : "Turn games on"}</button>
+          </form>
+        </div>
+      </Card>
+
+      <Card title="Lock games behind level" hint="Whether the coin games wait until a user reaches Level 3.">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold">
+              Status: <span className={gameLevelLock ? "text-success" : "text-muted"}>{gameLevelLock ? "On" : "Off"}</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {gameLevelLock
+                ? "Users below Level 3 see the games locked and can't bet."
+                : "Everyone can play the games, even at Level 0."}
+            </p>
+          </div>
+          <form action={setGameLevelLockSwitch}>
+            <input type="hidden" name="enabled" value={gameLevelLock ? "false" : "true"} />
+            <button className={gameLevelLock ? ghost : button}>{gameLevelLock ? "Unlock games for all levels" : "Lock games behind level"}</button>
           </form>
         </div>
       </Card>
