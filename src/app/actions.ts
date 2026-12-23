@@ -522,8 +522,6 @@ export async function saveEventBoard(f: FormData) {
   await run(eventPath(id), async () => {
     const p = partOf(f);
     const rewards = p.metric === "ROOM_GIFTS" ? [] : (p.rewards ?? []).filter((r) => r.items.length);
-    const missing = rewards.find((r) => !r.min || r.min < 1);
-    if (missing) throw new ApiError(400, "PRIZE_NEEDS_MIN", `Set a Reward threshold (1 or more) for the prize of rank ${missing.from}${missing.to > missing.from ? ` to ${missing.to}` : ""}`);
     await changeConfig(id, (c) => {
       const board = { id: index === "" ? "" : c.boards[Number(index)]!.id, title: p.title, metric: p.metric, game: p.game, filters: p.filters, size: p.size ?? 10, rewards };
       return { ...c, boards: index === "" ? [...c.boards, board] : c.boards.map((b, i) => (i === Number(index) ? board : b)) };
