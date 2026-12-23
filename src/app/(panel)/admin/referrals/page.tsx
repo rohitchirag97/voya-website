@@ -6,7 +6,7 @@ import { saveReferralSettings } from "../../../actions";
 type Person = { userId: string; displayName: string | null; publicId: number } | null;
 type Row = { inviter: Person; invitee: Person; counted: boolean; reason: string | null; deviceId: string | null; inviteeCoins: number; inviterCoins: number; createdAt: string };
 type Data = {
-  settings: { enabled: boolean; inviteeCoins: number; inviterCoins: number };
+  settings: { enabled: boolean; inviteeCoins: number; inviterCoins: number; joinCoins: number };
   totals: { joined: number; counted: number; inviteeCoins: number; inviterCoins: number };
   rows: Row[];
 };
@@ -38,19 +38,22 @@ export default async function Referrals({ searchParams }: PageProps<"/admin/refe
       <Flash ok={sp.ok} error={sp.error} />
 
       <Card title="Rewards">
-        <form action={saveReferralSettings} className="grid gap-4 sm:grid-cols-3">
+        <form action={saveReferralSettings} className="grid gap-4 sm:grid-cols-2">
           <Field label="New user gets (coins)">
             <input name="inviteeCoins" defaultValue={s.inviteeCoins} inputMode="numeric" className={input} />
           </Field>
           <Field label="Inviter gets per friend (coins)" hint={s.inviterCoins === 0 ? "Not set yet: inviters get nothing" : undefined}>
             <input name="inviterCoins" defaultValue={s.inviterCoins} inputMode="numeric" className={input} />
           </Field>
+          <Field label="Joining bonus without a code (coins)" hint="One per phone, and not on a phone that already got an invite reward">
+            <input name="joinCoins" defaultValue={s.joinCoins} inputMode="numeric" className={input} />
+          </Field>
           <Field label="Invite codes">
             <label className="flex h-10 items-center gap-2 text-sm font-semibold">
               <input type="checkbox" name="enabled" defaultChecked={s.enabled} className="h-4 w-4 accent-primary-strong" /> Accept invite codes
             </label>
           </Field>
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-2">
             <button className={button}>Save</button>
           </div>
         </form>
