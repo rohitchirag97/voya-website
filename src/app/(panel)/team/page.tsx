@@ -1,11 +1,12 @@
 import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, ist, Pill, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { addTeamMember, decideTeamMember, setTeamLook } from "../../actions";
+import { addTeamMember, decideTeamMember, moveTeamMember, removeTeamMember, setTeamLook } from "../../actions";
 
 type Role = "SUPER_ADMIN" | "ADMIN" | "BD" | "AGENCY" | "COIN_SELLER";
 type Member = { userId: string; displayName: string | null; publicId: number; role: Role; status: "PENDING" | "APPROVED"; agencyName: string | null; createdAt: string };
 type Mine = { me: { role: Role; status: string } | null; canAdd: Role[]; approver: boolean; members: Member[] };
 type Pending = Member & { addedBy: { displayName: string | null; publicId: number } };
+type Anyone = Member & { under: { userId: string; displayName: string | null; publicId: number } | null };
 type Look = { role: Role; badgeId: string | null; frameId: string | null };
 type Item = { id: string; name: string; kind: string };
 
@@ -19,6 +20,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
   const sp = await searchParams;
   const t = await api<Mine>("GET", "/team");
   const queue = t.approver ? (await api<{ pending: Pending[] }>("GET", "/team/pending")).pending : [];
+  const everyone = t.approver ? (await api<{ members: Anyone[] }>("GET", "/team/all")).members : [];
   const looks = t.approver ? await api<{ looks: Look[]; items: Item[] }>("GET", "/team/looks") : null;
   const editLooks = can(me, "roles.manage");
 
@@ -28,13 +30,13 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
         <h1 className="text-2xl font-extrabold">Business team</h1>
         <p className="mt-1 text-sm text-muted">
           {t.me ? `You're a ${NAMES[t.me.role]}${t.me.status === "PENDING" ? " (waiting for approval)" : ""}.` : "Super Admins add Admins, BDs, Agencies and Coin sellers; Admins add BDs, Agencies and Coin sellers; BDs add Agencies and Coin sellers."}{" "}
-          Admins, BDs and Agencies start at once; a Coin seller needs approval from someone else.
+          Nobody gets a role until they accept the offer in the app; a Coin seller then also needs approval from someone else.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
 
       {t.canAdd.length > 0 && (
-        <Card title="Add someone to your team" hint="They join under you at once. A Coin seller waits for approval, then becomes a top seller. To change the role of someone under you, add them again with the new role.">
+        <Card title="Add someone to your team" hint="They get an offer in the app and join under you when they accept it. A Coin seller then waits for approval and becomes a top seller. To change the role of someone under you, add them again with the new role.">
           <form action={addTeamMember}>
             <Section title="Person" description="Who joins, and in which role.">
               <Field label="User" hint="Profile ID or Special ID">
@@ -67,7 +69,7 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
               </Section>
             )}
             <Actions>
-              <button className={button}>Add to team</button>
+              <button className={button}>Send offer</button>
             </Actions>
           </form>
         </Card>
@@ -120,6 +122,47 @@ export default async function Team({ searchParams }: PageProps<"/team">) {
             </ul>
           ) : (
             <p className="text-sm text-muted">Nothing waiting.</p>
+          )}
+        </Card>
+      )}
+
+      {t.approver && (
+        <Card
+          title="Whole team"
+          hint="Move someone under another leader (their whole branch moves with them), or take them out of the team (the people under them move up to their leader; an agency or coin-seller account they run stays)."
+        >
+          {everyone.length ? (
+            <ul className="divide-y divide-line">
+              {everyone.map((m) => (
+                <li key={m.userId} className="flex flex-wrap items-center gap-3 py-3">
+                  <div className="min-w-48 flex-1">
+                    <p className="font-semibold">{who(m)}</p>
+                    <p className="text-xs text-muted">
+                      {NAMES[m.role]}
+                      {m.agencyName ? ` "${m.agencyName}"` : ""} · under {m.under ? who(m.under) : "VoyaLive"}
+                      {m.status === "PENDING" ? " · waiting for approval" : ""}
+                    </p>
+                  </div>
+                  <form action={moveTeamMember} className="flex items-center gap-2">
+                    <Hidden name="userId" value={m.userId} />
+                    <Hidden name="name" value={m.displayName ?? String(m.publicId)} />
+                    <input name="to" placeholder="New leader's ID (empty: VoyaLive)" aria-label={`New leader for ${who(m)}`} className={`${input} w-60`} />
+                    <button className={`${ghost} ${sm}`}>Move</button>
+                  </form>
+                  <details className="relative">
+                    <summary className={`${danger} ${sm} cursor-pointer list-none`}>Remove</summary>
+                    <form action={removeTeamMember} className="absolute right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-3 shadow-lg">
+                      <Hidden name="userId" value={m.userId} />
+                      <Hidden name="name" value={m.displayName ?? String(m.publicId)} />
+                      <p className="mb-2 text-sm">Take {m.displayName ?? "them"} out of the team?</p>
+                      <button className={`${danger} ${sm}`}>Yes, remove</button>
+                    </form>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">Nobody in the team yet.</p>
           )}
         </Card>
       )}

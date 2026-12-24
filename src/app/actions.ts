@@ -889,7 +889,23 @@ export async function deleteSplash(f: FormData) {
 export async function addTeamMember(f: FormData) {
   await run("/team", async () => {
     const r = await api<{ status: string }>("POST", "/team", { user: str(f, "user"), role: str(f, "role"), agencyName: str(f, "agencyName") || undefined, agencyKind: str(f, "agencyKind") || undefined });
-    return r.status === "APPROVED" ? "Added" : "Added. Waiting for approval";
+    return r.status === "OFFERED" ? "Offer sent. They join when they accept it in the app" : r.status === "APPROVED" ? "Added" : "Added. Waiting for approval";
+  });
+}
+
+// Staff: move a member (with their branch) under another leader (profile or special ID; empty: directly under VoyaLive).
+export async function moveTeamMember(f: FormData) {
+  await run("/team", async () => {
+    await api("POST", `/team/${str(f, "userId")}/move`, { to: str(f, "to") || null });
+    return `${str(f, "name")} moved ${str(f, "to") ? `under ID ${str(f, "to")}` : "directly under VoyaLive"}`;
+  });
+}
+
+// Staff: take a member out of the team; the people under them move up to their leader.
+export async function removeTeamMember(f: FormData) {
+  await run("/team", async () => {
+    await api("DELETE", `/team/${str(f, "userId")}`);
+    return `${str(f, "name")} removed from the team`;
   });
 }
 
