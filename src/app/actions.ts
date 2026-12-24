@@ -230,7 +230,8 @@ export async function mintCoins(f: FormData) {
 
 export async function createAgency(f: FormData) {
   await run("/admin/agencies", async () => {
-    const a = await api<{ name: string; code: number }>("POST", "/admin/agencies", { owner: str(f, "owner"), name: str(f, "name"), kind: str(f, "kind") });
+    const a = await api<{ name?: string; code?: number; status: string }>("POST", "/admin/agencies", { owner: str(f, "owner"), name: str(f, "name"), kind: str(f, "kind") });
+    if (a.status === "OFFERED") return `Offer sent. The agency "${str(f, "name")}" opens when they accept it in the app.`;
     return `Agency "${a.name}" created. Its Agency ID is ${a.code}.`;
   });
 }
@@ -298,7 +299,7 @@ export async function sellCoins(f: FormData) {
 export async function addSubSeller(f: FormData) {
   await run("/seller", async () => {
     await api("POST", "/coin-sellers/sub-sellers", { user: str(f, "user") });
-    return "Sub seller added";
+    return "Offer sent. They become your sub seller when they accept it in the app.";
   });
 }
 
