@@ -6,7 +6,7 @@ import { api, can, requireMe } from "@/lib/api";
 import type { ItemOption, RewardItem } from "@/lib/rewards";
 import { updateFamilyLevel } from "../../../actions";
 
-type Level = { level: number; tier: "BRONZE" | "SILVER" | "GOLD" | "PLATINUM"; step: number; minPoints: number; maxMembers: number; maxAdmins: number; art: string | null; rewards: RewardItem[] };
+type Level = { level: number; tier: "BRONZE" | "SILVER" | "GOLD" | "PLATINUM"; step: number; minPoints: number; maxMembers: number; maxAdmins: number; maxCoOwners: number; art: string | null; rewards: RewardItem[] };
 
 const TIER = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", PLATINUM: "Platinum" } as const;
 const ROMAN = ["I", "II", "III", "IV", "V"];
@@ -26,7 +26,7 @@ export default async function FamilyLevels({ searchParams }: PageProps<"/admin/f
       <div>
         <h1 className="text-2xl font-extrabold">Family levels</h1>
         <p className="mt-1 text-sm text-muted">
-          Points are the coins a family&apos;s members gift this month, so every family starts again on the 1st. Each step sets how many members and admins the family can have (people
+          Points are the coins a family&apos;s members gift this month, so every family starts again on the 1st. Each step sets how many members, co-owners and admins the family can have (people
           already in stay if it drops), its badge, and rewards every member gets once a month on reaching it (people who join later that month get them too).
         </p>
       </div>
@@ -56,6 +56,9 @@ export default async function FamilyLevels({ searchParams }: PageProps<"/admin/f
                     <Section title="Limits" description="People already in stay if the level drops." cols={3}>
                       <Field label="Max members">
                         <input name="maxMembers" required inputMode="numeric" defaultValue={l.maxMembers} className={input} />
+                      </Field>
+                      <Field label="Max co-owners" hint="Named by the owner">
+                        <input name="maxCoOwners" required inputMode="numeric" defaultValue={l.maxCoOwners} className={input} />
                       </Field>
                       <Field label="Max admins">
                         <input name="maxAdmins" required inputMode="numeric" defaultValue={l.maxAdmins} className={input} />

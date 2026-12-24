@@ -899,7 +899,7 @@ const FAMILY_LEVELS = "/admin/family-levels";
 export async function updateFamilyLevel(f: FormData) {
   await run(FAMILY_LEVELS, async () => {
     const body = new FormData();
-    for (const k of ["minPoints", "maxMembers", "maxAdmins"]) body.append(k, str(f, k).replace(/[^0-9]/g, ""));
+    for (const k of ["minPoints", "maxMembers", "maxAdmins", "maxCoOwners"]) body.append(k, str(f, k).replace(/[^0-9]/g, ""));
     body.append("rewards", str(f, "items") || "[]");
     if (f.get("clearArt") === "on") body.append("clearArt", "true");
     const art = f.get("art");
