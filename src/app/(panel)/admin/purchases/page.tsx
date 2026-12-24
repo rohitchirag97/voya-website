@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { button, Card, first, fmt, ghost, input, ist, Pill } from "@/components/ui";
 import { api, ApiError, can, requireMe } from "@/lib/api";
 
-type Row = { at: string; userId: string; publicId: number; displayName: string | null; packageId: string; coins: number; rupees: number; source: string; orderId: string | null };
+type Row = { at: string; userId: string; publicId: number; displayName: string | null; packageId: string; coins: number; rupees: number; source: string; orderId: string | null; sellerPublicId: number | null; sellerName: string | null };
 type Data = { rows: Row[]; nextBefore: string | null; totals: { count: number; rupees: number; buyers: number } };
 
 const SOURCES = { google: "Google Play (real money)", test: "Google Play test orders", seller: "Coin sellers", all: "All" } as const;
@@ -102,6 +102,7 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
                       <th className="py-2 pr-4 text-right font-semibold">Coins</th>
                       <th className="py-2 pr-4 text-right font-semibold">Paid</th>
                       <th className="py-2 pr-4 font-semibold">Source</th>
+                      <th className="py-2 pr-4 font-semibold">Sold by</th>
                       <th className="py-2 font-semibold">Order number</th>
                     </tr>
                   </thead>
@@ -119,6 +120,16 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
                           <td className="py-2 pr-4 text-right">{fmt(r.coins)}</td>
                           <td className="py-2 pr-4 text-right font-semibold">{rupees(r.rupees)}</td>
                           <td className="py-2 pr-4 whitespace-nowrap"><Pill tone={s.tone}>{s.text}</Pill></td>
+                          <td className="py-2 pr-4 whitespace-nowrap">
+                            {r.sellerPublicId ? (
+                              <>
+                                <span className="font-semibold">{r.sellerName ?? "No name"}</span>
+                                <span className="ml-1 text-muted">{r.sellerPublicId}</span>
+                              </>
+                            ) : (
+                              <span className="text-muted">–</span>
+                            )}
+                          </td>
                           <td className="py-2 font-mono text-xs text-muted break-all">{r.orderId ?? "–"}</td>
                         </tr>
                       );
