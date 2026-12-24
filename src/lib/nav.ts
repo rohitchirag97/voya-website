@@ -29,6 +29,7 @@ export const MENUS = [
   { group: "Money", href: "/admin/game-profit", label: "Game profit", icon: "wallet", perm: "games.profit" },
   { group: "Money", href: "/admin/purchases", label: "Purchases", icon: "wallet", perm: "purchases.view" },
   { group: "Money", href: "/admin/coin-audit", label: "Coin audit", icon: "coins", perm: "coins.audit" },
+  { group: "Users", href: "/admin/audit", label: "Audit log", icon: "shield", perm: "audit.view" },
   { group: "Money", href: "/admin/salaries", label: "Salaries", icon: "salary", perm: "salaries.pay" },
   { group: "Money", href: "/admin/withdrawals", label: "Withdrawals", icon: "withdraw", perm: "withdrawals.decide" },
   { group: "Money", href: "/admin/grants", label: "Give to user", icon: "coins", perm: "grants.give" },
