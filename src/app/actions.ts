@@ -668,6 +668,19 @@ export async function setEmoteRule(f: FormData) {
   });
 }
 
+// Flying messages: price, free a day by level (rows lv0.., lvFree0..) and by SVIP tier (svip1..svip9).
+export async function saveFlyingMessage(f: FormData) {
+  const n = (k: string) => (str(f, k) === "" ? null : Number(str(f, k)));
+  await run("/admin/flying-messages", async () => {
+    const freeByLevel = Array.from({ length: 8 }, (_, i) => ({ minLevel: n(`lv${i}`), perDay: n(`lvFree${i}`) }))
+      .filter((r): r is { minLevel: number; perDay: number } => r.minLevel !== null && r.perDay !== null);
+    const freeBySvip = Array.from({ length: 9 }, (_, i) => ({ minSvip: i + 1, perDay: n(`svip${i + 1}`) }))
+      .filter((r): r is { minSvip: number; perDay: number } => r.perDay !== null && r.perDay > 0);
+    await api("PUT", "/admin/flying-message", { price: n("price") ?? 0, freeByLevel, freeBySvip });
+    return "Flying messages saved";
+  });
+}
+
 export async function setGamesSwitch(f: FormData) {
   const enabled = str(f, "enabled") === "true";
   await run("/admin/features", async () => {
