@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { Actions, button, Flash, first, fmt, ghost, Hidden, input, Pill, sm } from "@/components/ui";
+import { Actions, button, Flash, first, fmt, ghost, Hidden, input, Pill } from "@/components/ui";
 import { SongFields } from "@/components/SongFields";
 import { api, can, requireMe } from "@/lib/api";
-import { createSong, updateSong } from "../../../actions";
+import { createSong } from "../../../actions";
 
 type Song = {
   songId: string;
@@ -19,7 +19,6 @@ type Song = {
   plays: number;
   track: string;
   original: string | null;
-  lyrics: string;
   createdAt: string;
   uploadedBy: { displayName: string | null; publicId: number } | null;
 };
@@ -96,9 +95,8 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
         </div>
         {!shown.length && <p className="px-4 py-6 text-sm text-muted">{q ? "No songs match that search." : view ? "No songs here." : "No songs yet. Add the first one above."}</p>}
         {shown.map((s) => (
-          <details key={s.songId} className="group border-b border-line last:border-b-0">
-            <summary className="grid cursor-pointer list-none grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 hover:bg-surface-high sm:grid-cols-[48px_minmax(0,2fr)_minmax(0,1fr)_70px_70px_140px]">
-              {s.cover ? <img src={s.cover} alt="" width={40} height={40} className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-high text-lg" aria-hidden>🎤</span>}
+          <a key={s.songId} href={`/admin/songs/${s.songId}?back=${encodeURIComponent(back)}`} className="grid border-b border-line last:border-b-0 grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 hover:bg-surface-high sm:grid-cols-[48px_minmax(0,2fr)_minmax(0,1fr)_70px_70px_140px]">
+              {s.cover ? <img loading="lazy" src={s.cover} alt="" width={40} height={40} className="h-10 w-10 rounded-lg object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-high text-lg" aria-hidden>🎤</span>}
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{s.title}</span>
                 <span className="block truncate text-xs text-muted sm:hidden">{s.artist}</span>
@@ -115,69 +113,7 @@ export default async function Songs({ searchParams }: PageProps<"/admin/songs">)
                   <Pill key={g} tone="muted">{g}</Pill>
                 ))}
               </span>
-            </summary>
-
-            <div className="space-y-4 border-t border-line bg-bg px-4 py-5 sm:px-6">
-              {s.uploadedBy && (
-                <p className="text-sm text-muted">
-                  Added by <span className="font-semibold text-ink">{s.uploadedBy.displayName ?? "(no name)"}</span> · ID {s.uploadedBy.publicId}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-4 text-sm">
-                <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-                  Backing track
-                  <audio controls preload="none" src={s.track} className="h-9" />
-                </label>
-                {s.original && (
-                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-                    Original
-                    <audio controls preload="none" src={s.original} className="h-9" />
-                  </label>
-                )}
-              </div>
-
-              <form action={updateSong} className="rounded-2xl border border-line bg-surface p-5">
-                <Hidden name="back" value={back} />
-                <Hidden name="songId" value={s.songId} />
-                <SongFields song={s} />
-                <Actions>
-                  <button className={ghost}>Save changes</button>
-                </Actions>
-              </form>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {s.pending ? (
-                  <>
-                    <form action={updateSong}>
-                      <Hidden name="back" value={back} />
-                      <Hidden name="songId" value={s.songId} />
-                      <Hidden name="enabled" value="true" />
-                      <button className={`${button} ${sm}`}>Approve: add to the app</button>
-                    </form>
-                    <form action={updateSong}>
-                      <Hidden name="back" value={back} />
-                      <Hidden name="songId" value={s.songId} />
-                      <Hidden name="enabled" value="false" />
-                      <button className={`${ghost} ${sm}`}>Turn down</button>
-                    </form>
-                    <span className="text-sm text-muted">Listen to the backing track and check the lyrics first.</span>
-                  </>
-                ) : (
-                  <form action={updateSong}>
-                    <Hidden name="back" value={back} />
-                    <Hidden name="songId" value={s.songId} />
-                    <Hidden name="enabled" value={String(!s.enabled)} />
-                    <button className={`${s.enabled ? ghost : button} ${sm}`}>{s.enabled ? "Hide from the song list" : "Show in the song list"}</button>
-                  </form>
-                )}
-              </div>
-
-              <details>
-                <summary className="cursor-pointer text-sm font-semibold">Lyrics</summary>
-                <pre className="mt-2 max-h-72 overflow-auto rounded-xl border border-line bg-surface p-3 text-xs">{s.lyrics}</pre>
-              </details>
-            </div>
-          </details>
+            </a>
         ))}
       </section>
     </>
