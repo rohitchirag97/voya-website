@@ -969,3 +969,18 @@ export async function saveReferralSettings(f: FormData) {
     return "Referral settings saved.";
   });
 }
+
+// ---------- set levels ----------
+
+export async function setUserLevel(f: FormData) {
+  await run("/admin/levels", async () => {
+    const r = await api<{ displayName: string | null; publicId: number; was: number; level: number }>("POST", "/admin/levels/user", { user: str(f, "user"), level: Number(str(f, "level")) });
+    return `${r.displayName ?? "User"} (ID ${r.publicId}) is now Lv ${r.level} (was Lv ${r.was})`;
+  });
+}
+export async function setRoomLevel(f: FormData) {
+  await run("/admin/levels", async () => {
+    const r = await api<{ title: string; number: number; was: number; level: number }>("POST", "/admin/levels/room", { number: Number(str(f, "number")), level: Number(str(f, "level")) });
+    return `Room ${r.number} "${r.title}" is now Lv ${r.level} (was Lv ${r.was})`;
+  });
+}
