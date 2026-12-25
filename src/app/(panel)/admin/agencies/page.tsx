@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Actions, button, Card, danger, Field, fileInput, Flash, ghost, Hidden, input, Pill, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { createAgency, setAgencyImage, updateAgency } from "../../../actions";
+import { createAgency, moveTeamMember, setAgencyImage, updateAgency } from "../../../actions";
 
 type Status = "ACTIVE" | "SUSPENDED" | "CLOSED";
 type Agency = {
@@ -14,7 +14,10 @@ type Agency = {
   createdAt: string;
   hosts: number;
   owner: { userId: string; displayName: string | null; publicId: number };
+  team: { leader: { displayName: string | null; publicId: number; role: string } | null } | null; // null: not in the business team
 };
+
+const ROLE = { SUPER_ADMIN: "Super Admin", ADMIN: "Admin", BD: "BD" } as Record<string, string>;
 
 const TONE = { ACTIVE: "success", SUSPENDED: "gold", CLOSED: "muted" } as const;
 
@@ -24,6 +27,7 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
   if (!can(me, "agencies.manage")) redirect("/dashboard");
   const sp = await searchParams;
   const { agencies } = await api<{ agencies: Agency[] }>("GET", "/admin/agencies");
+  const canMove = can(me, "team.approve"); // moving in the business team is a team permission
 
   return (
     <>
@@ -85,8 +89,28 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
                 Owner <b>{a.owner.displayName ?? "(no name yet)"}</b> <span className="font-mono text-muted">· {a.owner.publicId}</span>
                 <br />
                 <b>{a.hosts}</b> {a.hosts === 1 ? "host" : "hosts"}
+                <br />
+                {!a.team ? (
+                  <span className="text-muted">Not in the business team (nobody earns its commission)</span>
+                ) : a.team.leader ? (
+                  <>
+                    Under {ROLE[a.team.leader.role] ?? a.team.leader.role} <b>{a.team.leader.displayName ?? "(no name)"}</b> <span className="font-mono text-muted">· {a.team.leader.publicId}</span>
+                  </>
+                ) : (
+                  <span className="text-muted">Directly under VoyaLive</span>
+                )}
               </p>
             </div>
+            {a.status !== "CLOSED" && canMove && (
+              <form action={moveTeamMember} className="mt-3 flex flex-wrap items-center gap-2">
+                <Hidden name="userId" value={a.owner.userId} />
+                <Hidden name="name" value={a.name} />
+                <Hidden name="back" value="/admin/agencies" />
+                <input name="to" maxLength={40} placeholder="BD, Admin or Super Admin ID" aria-label={`Move ${a.name} under`} className={`${input} w-56`} />
+                <button className={ghost}>Move under</button>
+                <span className="text-xs text-muted">Empty: directly under VoyaLive</span>
+              </form>
+            )}
 
             {a.status !== "CLOSED" && (
               <div className="mt-5 space-y-4 border-t border-line pt-4">

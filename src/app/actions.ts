@@ -895,7 +895,7 @@ export async function addTeamMember(f: FormData) {
 
 // Staff: move a member (with their branch) under another leader (profile or special ID; empty: directly under VoyaLive).
 export async function moveTeamMember(f: FormData) {
-  await run("/team", async () => {
+  await run(backTo(f, "/team"), async () => {
     await api("POST", `/team/${str(f, "userId")}/move`, { to: str(f, "to") || null });
     return `${str(f, "name")} moved ${str(f, "to") ? `under ID ${str(f, "to")}` : "directly under VoyaLive"}`;
   });
