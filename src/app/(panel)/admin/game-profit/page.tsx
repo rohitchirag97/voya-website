@@ -4,10 +4,10 @@ import { button, Card, first, fmt, ghost, input } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
 
 type Group = "day" | "week" | "month" | "year";
-type Game = "jungle" | "galaxy" | "fortune" | "derby" | "rocket" | "slot" | "roulette" | "wheel" | "mahjong" | "goat" | "lucky";
+type Game = "jungle" | "galaxy" | "fortune" | "derby" | "food" | "teenpatti" | "lions" | "rocket" | "slot" | "roulette" | "wheel" | "mahjong" | "goat" | "lucky";
 type Row = { period: string; game: Game; bet: number; paid: number };
 
-const GAMES: Record<Game, string> = { jungle: "Greedy Jungle", galaxy: "Greedy Galaxy", fortune: "Fortune Wheel", derby: "Derby Racing", rocket: "Rocket", slot: "Lucky Slots", roulette: "Roulette", wheel: "Wheel", mahjong: "Mahjong Tiles", goat: "Goat Dash", lucky: "Lucky gifts" };
+const GAMES: Record<Game, string> = { jungle: "Greedy Jungle", galaxy: "Greedy Galaxy", fortune: "Fortune Wheel", derby: "Derby Racing", food: "Greedy Food", teenpatti: "Teen Patti", lions: "Lion Leopard Tiger", rocket: "Rocket", slot: "Lucky Slots", roulette: "Roulette", wheel: "Wheel", mahjong: "Mahjong Tiles", goat: "Goat Dash", lucky: "Lucky gifts" };
 const GROUPS: Record<Group, string> = { day: "Day", week: "Week", month: "Month", year: "Year" };
 
 // Dates are India days, as YYYY-MM-DD.
