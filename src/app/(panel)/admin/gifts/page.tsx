@@ -15,6 +15,7 @@ type Gift = {
   svg: string | null;
   effect: string | null;
   lightup: boolean;
+  muted: boolean;
   lucky: boolean;
   minLevel: number;
   coinPrice: number;
@@ -35,6 +36,7 @@ const FIELD: Record<string, string> = {
   enabled: "In the gift box",
   lightup: "Gift Wall gift",
   lucky: "Lucky gift",
+  muted: "Sound muted",
   minLevel: "Min level",
   assetUrl: "Icon",
   effect: "Animation",
@@ -186,6 +188,7 @@ export default async function Gifts({ searchParams }: PageProps<"/admin/gifts">)
                 <Pill tone={g.enabled ? "success" : "muted"}>{g.enabled ? "shown" : "hidden"}</Pill>
                 {g.effect && <Pill tone="primary">anim</Pill>}
                 {g.lightup && <Pill tone="primary">gift wall</Pill>}
+                {g.muted && <Pill tone="muted">muted</Pill>}
                 {g.lucky && <Pill tone="primary">lucky</Pill>}
                 {g.minLevel > 0 && <Pill tone="muted">Lv {g.minLevel}+</Pill>}
               </span>
@@ -300,6 +303,8 @@ function GiftForm({ categories, back, gift: g, category }: { categories: Categor
         <Field label={g ? (g.effect ? "Replace animation" : "Add animation") : "Animation file"} hint={g ? "Leave empty to keep the current one." : undefined}>
           <SvgaGiftInput required={!g} />
         </Field>
+        <Hidden name="mutedField" value="1" />
+        <Option name="muted" label="Mute sound" hint="The animation plays without the music or sound inside the file." defaultChecked={g?.muted} />
       </Section>
       <Section title="Gift type" description="Special behaviour. Leave both unticked for a normal gift.">
         <Hidden name="lightupField" value="1" />
