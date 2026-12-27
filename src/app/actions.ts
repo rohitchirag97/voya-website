@@ -132,6 +132,41 @@ export async function setVTags(f: FormData) {
   });
 }
 
+// Roles and V tags pages: add someone by their ID (or Special ID), without searching Users first.
+type Found = { userId: string; displayName: string | null; vTags?: string[] };
+async function findById(f: FormData) {
+  const q = str(f, "user");
+  const { users } = await api<{ users: (Found & { publicId: number; specialId: string | null })[] }>("GET", `/admin/users?q=${encodeURIComponent(q)}`);
+  const u = users.find((x) => String(x.publicId) === q || x.specialId === q.toUpperCase());
+  if (!u) throw new ApiError(404, "USER_NOT_FOUND", "Not found");
+  return u;
+}
+
+export async function addRoleMember(f: FormData) {
+  await run(backTo(f, "/admin/roles"), async () => {
+    const u = await findById(f);
+    await api("POST", `/admin/users/${u.userId}/staff-role`, { role: str(f, "role") });
+    return `Role given to ${u.displayName ?? "them"}`;
+  });
+}
+
+export async function addVTagHolder(f: FormData) {
+  await run(backTo(f, V_TAGS_PAGE), async () => {
+    const u = await findById(f);
+    const tag = str(f, "tag");
+    await api("POST", `/admin/users/${u.userId}/v-tags`, { vTags: [...new Set([...(u.vTags ?? []), tag])] });
+    return `V tag given to ${u.displayName ?? "them"}`;
+  });
+}
+
+// Takes one type off; the person's other V tags stay (sent along as "keep").
+export async function removeVTagHolder(f: FormData) {
+  await run(backTo(f, V_TAGS_PAGE), async () => {
+    await api("POST", `/admin/users/${str(f, "userId")}/v-tags`, { vTags: f.getAll("keep").map(String) });
+    return "V tag removed";
+  });
+}
+
 // V tag types (admin panel > V tags).
 const V_TAGS_PAGE = "/admin/v-tags";
 const vTagBody = (f: FormData) => ({

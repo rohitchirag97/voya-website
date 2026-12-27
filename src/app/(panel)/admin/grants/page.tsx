@@ -34,7 +34,7 @@ export default async function Grants({ searchParams }: PageProps<"/admin/grants"
         <form action={giveToUser}>
           <Section title="Who and why" description="They get your reason in their inbox.">
             <Field label="User ID" hint="9-digit ID or Special ID">
-              <input name="user" required minLength={3} maxLength={20} placeholder="1234567890 or KING7" className={input} />
+              <input name="user" required minLength={3} maxLength={20} defaultValue={typeof sp.user === "string" ? sp.user : undefined} placeholder="1234567890 or KING7" className={input} />
             </Field>
             <Field label="Reason">
               <input name="reason" required minLength={3} maxLength={300} placeholder="Sorry for the failed recharge" className={input} />

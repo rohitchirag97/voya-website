@@ -3,7 +3,8 @@ import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, Sect
 import { VTagMark } from "@/components/VTagMark";
 import { VTagOrder } from "@/components/VTagOrder";
 import { api, can, requireMe } from "@/lib/api";
-import { createVTag, deleteVTag, updateVTag } from "../../../actions";
+import { MemberList, type Member } from "@/components/MemberList";
+import { addVTagHolder, createVTag, deleteVTag, removeVTagHolder, updateVTag } from "../../../actions";
 
 type VTag = { key: string; label: string; color: string; description: string; sortOrder: number };
 
@@ -12,7 +13,7 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
   const me = await requireMe();
   if (!can(me, "vTags.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { vTags } = await api<{ vTags: VTag[] }>("GET", "/admin/v-tags");
+  const { vTags, holders } = await api<{ vTags: VTag[]; holders: (Member & { vTags: string[] })[] }>("GET", "/admin/v-tags");
 
   return (
     <>
@@ -72,6 +73,16 @@ export default async function VTags({ searchParams }: PageProps<"/admin/v-tags">
                   <Hidden name="id" value={t.key} />
                   <button className={danger} title="Deleting takes it off everyone">Delete</button>
                 </form>
+                <div className="w-full">
+                  <MemberList
+                    people={holders.filter((h) => h.vTags.includes(t.key))}
+                    back="/admin/v-tags"
+                    addAction={addVTagHolder}
+                    removeAction={removeVTagHolder}
+                    add={<Hidden name="tag" value={t.key} />}
+                    remove={(m) => holders.find((h) => h.userId === m.userId)!.vTags.filter((k) => k !== t.key).map((k) => <Hidden key={k} name="keep" value={k} />)}
+                  />
+                </div>
               </div>
             ))}
           </div>

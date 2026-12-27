@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { Actions, button, Card, danger, Field, Flash, ghost, Hidden, input, Option, Pill, Section } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { createRole, deleteRole, updateRole } from "../../../actions";
+import { MemberList, type Member } from "@/components/MemberList";
+import { addRoleMember, createRole, deleteRole, setStaffRole, updateRole } from "../../../actions";
 
-type Role = { id: string; name: string; color: string; permissions: string[]; showTag: boolean; badgeId: string | null; frameId: string | null; fixed: boolean; members: number };
+type Role = { id: string; name: string; color: string; permissions: string[]; showTag: boolean; badgeId: string | null; frameId: string | null; fixed: boolean; members: number; people: Member[] };
 type Perm = { key: string; group: string; label: string };
 type Item = { kind: string; id: string; name: string; svg: string; svga: string | null };
 
@@ -23,7 +24,7 @@ export default async function Roles({ searchParams }: PageProps<"/admin/roles">)
       <div>
         <h1 className="text-2xl font-extrabold">Roles</h1>
         <p className="mt-1 text-sm text-muted">
-          Each role decides what its staff can open and do, and how they look in the app. Give someone a role in Users. You can only give access you have yourself.
+          Each role decides what its staff can open and do, and how they look in the app. Open a role to see who has it, add someone by their ID, or remove them. You can only give access you have yourself.
         </p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
@@ -71,6 +72,14 @@ export default async function Roles({ searchParams }: PageProps<"/admin/roles">)
                   ))}
                 </ul>
               )}
+              <MemberList
+                people={r.people}
+                back="/admin/roles"
+                addAction={addRoleMember}
+                removeAction={setStaffRole}
+                add={r.fixed ? undefined : <Hidden name="role" value={r.id} />}
+                remove={(m) => (r.fixed || m.userId === me.userId ? null : <Hidden name="role" value="" />)}
+              />
             </div>
           </details>
         ))}
