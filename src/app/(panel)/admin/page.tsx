@@ -26,6 +26,9 @@ type AdminUser = {
   seller: { status: "PENDING" | "APPROVED" | "REJECTED"; balance: number; parentId: string | null } | null; // null: never applied
 };
 
+// The user deleted their own account (the server marks it banned with this reason so it can't be signed in to).
+const deleted = (u: { status: string; banReason: string | null }) => u.status === "BANNED" && u.banReason === "Account deleted";
+
 type Owned = { id: string; name: string; kind: string; expiresAt: string | null };
 type Role = { id: string; name: string };
 const BAN_LENGTHS = [
@@ -87,7 +90,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                   {seller && <Pill tone="success">{u.seller?.parentId ? "Sub seller" : "Coin seller"}</Pill>}
                   {u.songUploader && <Pill tone="primary">Song uploader</Pill>}
                   {u.seller?.status === "PENDING" && <Pill>Seller application pending</Pill>}
-                  {u.status !== "ACTIVE" && <Pill tone="danger">{u.status}</Pill>}
+                  {u.status !== "ACTIVE" && <Pill tone="danger">{deleted(u) ? "USER DATA DELETED" : u.status}</Pill>}
                   <span>· {fmt(u.coins ?? 0)} coins in main wallet</span>
                   {seller && <span>· {fmt(u.seller?.balance ?? 0)} in seller wallet</span>}
                 </span>
@@ -251,7 +254,11 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
               {/* Ban / unban: not for staff (change their role first) or yourself. */}
               {!u.staffRole && !self && can(me, "users.ban") && (
                 <Section title="Moderation" description="Banned people are signed out at once and see the reason when they try to sign in." cols={3}>
-                  {u.status === "BANNED" ? (
+                  {deleted(u) ? (
+                    <Tool title="User data deleted" hint="They deleted their account: the name, photo, phone and Google login were wiped, so it can't be signed in to or restored.">
+                      <p className="text-sm text-muted">Nothing to do here.</p>
+                    </Tool>
+                  ) : u.status === "BANNED" ? (
                     <Tool title="Banned" hint={u.banReason ? `Reason: ${u.banReason}` : undefined}>
                       <form action={unbanUser} className="space-y-2">
                         <Hidden name="userId" value={u.userId} />
