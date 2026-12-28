@@ -282,6 +282,13 @@ export async function updateAgency(f: FormData) {
   });
 }
 
+export async function transferAgency(f: FormData) {
+  await run("/admin/agencies", async () => {
+    await api("POST", `/admin/agencies/${str(f, "agencyId")}/owner`, { owner: str(f, "owner") });
+    return `Agency moved to ${str(f, "owner")}. They run it now.`;
+  });
+}
+
 export async function setAgencyImage(f: FormData) {
   const file = f.get("file");
   await run("/admin/agencies", async () => {

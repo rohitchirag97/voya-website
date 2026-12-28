@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Actions, button, Card, danger, Field, fileInput, Flash, ghost, Hidden, input, Pill, Section, sm } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { createAgency, moveTeamMember, setAgencyImage, updateAgency } from "../../../actions";
+import { createAgency, moveTeamMember, setAgencyImage, transferAgency, updateAgency } from "../../../actions";
 
 type Status = "ACTIVE" | "SUSPENDED" | "CLOSED";
 type Agency = {
@@ -119,6 +119,13 @@ export default async function Agencies({ searchParams }: PageProps<"/admin/agenc
                     <Hidden name="agencyId" value={a.agencyId} />
                     <input name="name" required minLength={2} maxLength={30} defaultValue={a.name} aria-label={`New name for ${a.name}`} className={`${input} w-full`} />
                     <button className={ghost}>Rename</button>
+                  </form>
+                </Group>
+                <Group title="Owner" hint="Move it to someone else. They run it from now on, this month included.">
+                  <form action={transferAgency} className="flex gap-2">
+                    <Hidden name="agencyId" value={a.agencyId} />
+                    <input name="owner" required maxLength={40} placeholder="New owner: profile ID, special ID or name" aria-label={`New owner for ${a.name}`} className={`${input} w-full`} />
+                    <button className={ghost}>Transfer</button>
                   </form>
                 </Group>
                 <Group title="Image" hint="JPEG or PNG">
