@@ -129,17 +129,17 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
                       )}
                     </Tool>
                   )}
-                  {can(me, "users.specialId") && (u.staffRole || u.publicId < 1000) && (
+                  {can(me, "users.specialId") && (u.staffRole || u.publicId < 10000) && (
                     <Tool title="Official ID" hint="3 digits, staff only. Shown as a plain “ID 111”; the old ID stops working.">
                       {u.staffRole && (
                         <form action={setOfficialId} className="space-y-2">
                           <Hidden name="userId" value={u.userId} />
                           <Hidden name="back" value={back} />
-                          <input name="officialId" defaultValue={u.publicId < 1000 ? u.publicId : ""} required pattern="[1-9][0-9]{2}" maxLength={3} inputMode="numeric" placeholder="e.g. 111 or 999" aria-label="Official ID" className={`${input} w-full`} />
-                          <button className={`${ghost} w-full`}>{u.publicId < 1000 ? "Change official ID" : "Give official ID"}</button>
+                          <input name="officialId" defaultValue={u.publicId < 10000 ? u.publicId : ""} required pattern="[1-9][0-9]{2,3}" maxLength={4} inputMode="numeric" placeholder="e.g. 111 or 2026" aria-label="Official ID" className={`${input} w-full`} />
+                          <button className={`${ghost} w-full`}>{u.publicId < 10000 ? "Change official ID" : "Give official ID"}</button>
                         </form>
                       )}
-                      {u.publicId < 1000 && (
+                      {u.publicId < 10000 && (
                         <form action={setOfficialId}>
                           <Hidden name="userId" value={u.userId} />
                           <Hidden name="back" value={back} />
