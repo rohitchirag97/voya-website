@@ -1,3 +1,5 @@
+import { usd } from "./money";
+
 // The host salary policy, from the API (server/src/lib/salaryLevels.ts is the only copy of the numbers).
 
 export type Level = { level: number; diamonds: number; hours: number; salary: number };
@@ -10,6 +12,7 @@ export type Policy = {
   rupeesPerDiamond: number;
   diamondSharePercent: number; // diamonds a host earns per 100 coins gifted
   rupeesPerCoin: number;
+  coinsPerDollar?: number;
   minWithdrawalRupees: number;
   live: { levels: (Level & { days: number })[]; rupeesPerDiamond: number; validDayMinutes: number }; // live agencies' sheet
 };
@@ -25,4 +28,4 @@ export async function getPolicy(): Promise<Policy> {
 export const levelFor = (p: Policy, diamonds: number, hours: number) => p.levels.findLast((l) => diamonds >= l.diamonds && hours >= l.hours);
 
 export const num = (n: number) => Math.round(n).toLocaleString("en-IN");
-export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: n < 1 ? 3 : 2 }); // a diamond is ₹0.005
+export const dollars = (p: Policy, rupees: number) => usd(rupees * 100, p.coinsPerDollar);

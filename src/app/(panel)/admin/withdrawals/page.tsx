@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Card, danger, first, Flash, ghost, Hidden, input } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
+import { inr, usd } from "@/lib/money";
 import { decideWithdrawal } from "../../../actions";
 
 type Status = "PENDING" | "PAID" | "REJECTED";
@@ -23,12 +24,12 @@ const TABS: { status: Status; label: string }[] = [
   { status: "PAID", label: "Paid" },
   { status: "REJECTED", label: "Rejected" },
 ];
-const rs = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
 // Send the money by bank transfer, then mark it paid with the reference. Rejecting returns the amount to their balance.
 export default async function Withdrawals({ searchParams }: PageProps<"/admin/withdrawals">) {
   const me = await requireMe();
+  const rs = (paise: number) => usd(paise, me.coinsPerDollar);
   if (!can(me, "withdrawals.decide")) redirect("/dashboard");
   const sp = await searchParams;
   const status = (TABS.find((t) => t.status === first(sp.status))?.status ?? "PENDING") as Status;
@@ -53,7 +54,7 @@ export default async function Withdrawals({ searchParams }: PageProps<"/admin/wi
 
       <div className="grid gap-4 md:grid-cols-2">
         {withdrawals.map((w) => (
-          <Card key={w.id} title={rs(w.amountPaise)} hint={`${w.user.displayName ?? "(no name)"} · ID ${w.user.publicId} · requested ${when(w.createdAt)}`}>
+          <Card key={w.id} title={`${rs(w.amountPaise)} · transfer ${inr(w.amountPaise)}`} hint={`${w.user.displayName ?? "(no name)"} · ID ${w.user.publicId} · requested ${when(w.createdAt)}`}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               <dt className="text-muted">Account holder</dt>
               <dd className="font-semibold">{w.accountName}</dd>

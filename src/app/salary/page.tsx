@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPolicy, num, rupees } from "@/lib/salary";
+import { getPolicy, num, dollars } from "@/lib/salary";
 import { Calculator } from "./Calculator";
 
 export const metadata: Metadata = {
@@ -39,9 +39,9 @@ export default async function Salary() {
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-extrabold">How hosts earn</h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Step big="100 coins" small="gifted to a host" />
-          <Step big={`${perGift} diamonds`} small="credited to the host instantly" />
-          <Step big={rupees(perGift * p.rupeesPerDiamond)} small={`salary value (1 diamond = ${rupees(p.rupeesPerDiamond)})`} />
+          <Step big="10,000 coins" small="gifted to a host" />
+          <Step big={`${num(perGift * 100)} diamonds`} small="credited to the host instantly" />
+          <Step big={dollars(p, perGift * 100 * p.rupeesPerDiamond)} small={`salary value (1,000 diamonds = ${dollars(p, 1000 * p.rupeesPerDiamond)})`} />
         </div>
       </section>
 
@@ -69,16 +69,16 @@ export default async function Salary() {
                   <td className="px-4 py-2.5 text-left text-base font-extrabold">{l.level}</td>
                   <td className="px-4 py-2.5">{num(l.diamonds)}</td>
                   <td className="px-4 py-2.5">{l.hours ? `${l.hours} h` : "Not needed"}</td>
-                  <td className="px-4 py-2.5 font-bold">{rupees(l.salary)}</td>
+                  <td className="px-4 py-2.5 font-bold">{dollars(p, l.salary)}</td>
                   <td className="px-4 py-2.5 text-gold">{num((l.salary / p.rupeesPerCoin) * (1 + p.coinBonus))}</td>
-                  <td className="px-4 py-2.5">{rupees(l.salary * p.agencyShare)}</td>
+                  <td className="px-4 py-2.5">{dollars(p, l.salary * p.agencyShare)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="text-sm text-muted">
-          Hosts choose in the app how they take their salary: cash you can withdraw to your bank account, or coins worth {bonusPct}% more ({rupees(p.rupeesPerCoin)} a coin).
+          Hosts choose in the app how they take their salary: cash you can withdraw to your bank account, or coins worth {bonusPct}% more ({dollars(p, 1000 * p.rupeesPerCoin)} per 1,000 coins).
         </p>
       </section>
 
@@ -108,9 +108,9 @@ export default async function Salary() {
                   <td className="px-4 py-2.5">{num(l.diamonds)}</td>
                   <td className="px-4 py-2.5">{l.hours ? `${l.hours} h` : "Not needed"}</td>
                   <td className="px-4 py-2.5">{l.days || "Not needed"}</td>
-                  <td className="px-4 py-2.5 font-bold">{rupees(l.salary)}</td>
+                  <td className="px-4 py-2.5 font-bold">{dollars(p, l.salary)}</td>
                   <td className="px-4 py-2.5 text-gold">{num((l.salary / p.rupeesPerCoin) * (1 + p.coinBonus))}</td>
-                  <td className="px-4 py-2.5">{rupees(l.salary * p.agencyShare)}</td>
+                  <td className="px-4 py-2.5">{dollars(p, l.salary * p.agencyShare)}</td>
                 </tr>
               ))}
             </tbody>
@@ -127,7 +127,7 @@ export default async function Salary() {
         <h2 className="text-2xl font-extrabold">Rules</h2>
         <ul className="flex max-w-2xl list-disc flex-col gap-2 pl-5 marker:text-primary">
           <li>The salary month runs from the 1st to the last day of the month, India time.</li>
-          <li>Each level pays a fixed salary: the level&apos;s diamond target × {rupees(p.rupeesPerDiamond)}.</li>
+          <li>Each level pays a fixed salary: the level&apos;s diamond target at {dollars(p, 1000 * p.rupeesPerDiamond)} per 1,000 diamonds.</li>
           <li>Diamonds earned above the reached level&apos;s target do not add to the salary.</li>
           <li>The level is the highest one where both the diamond and the mic-hour targets are met.</li>
           <li>
@@ -141,14 +141,14 @@ export default async function Salary() {
           </li>
           <li>
             Hosts can convert their diamonds to coins at any time ({Math.round(p.rupeesPerCoin / p.rupeesPerDiamond)} diamonds = 1 coin). What they convert is taken off that
-            month&apos;s salary at {rupees(p.rupeesPerDiamond)} a diamond.
+            month&apos;s salary at {dollars(p, 1000 * p.rupeesPerDiamond)} per 1,000 diamonds.
           </li>
           <li>When the month is paid, the host&apos;s remaining diamonds from that month are settled by the salary: anything above the level reached, or all of them below level 1, lapses.</li>
           <li>The agency owner&apos;s bonus is {agencyPct}% of each host&apos;s full level salary. It is paid by VoyaLive, not taken from the host, and always paid in cash.</li>
           <li>An agency must keep at least {p.agencyMinHosts} hosts reaching level 1 each month. Agencies below that may be reviewed by VoyaLive.</li>
           <li>A host leaves an agency only when the agency owner agrees, or after 3 months with no activity on their account.</li>
           <li>Room owners get 15% of the coins of every gift sent in their room, added up over each week (Monday to Sunday) and paid as coins on Monday.</li>
-          <li>Cash can be withdrawn to a bank account from {rupees(p.minWithdrawalRupees)}.</li>
+          <li>Cash can be withdrawn to a bank account from {dollars(p, p.minWithdrawalRupees)}.</li>
           <li>Tax is deducted at source where Indian law requires it.</li>
         </ul>
       </section>

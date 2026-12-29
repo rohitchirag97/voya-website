@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { levelFor, num, rupees, type Policy } from "@/lib/salary";
+import { levelFor, num, dollars, type Policy } from "@/lib/salary";
 
 const field = "w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-lg tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
@@ -31,9 +31,9 @@ export function Calculator({ policy: p }: { policy: Policy }) {
       </div>
       <div aria-live="polite" className="grid grid-cols-2 content-start gap-2.5">
         <Stat label="Level reached" value={lv ? `Level ${lv.level}` : "Below level 1"} />
-        <Stat label="Host salary (cash)" value={rupees(salary)} />
+        <Stat label="Host salary (cash)" value={dollars(p, salary)} />
         <Stat label="Or as coins" value={lv ? `${num((salary / p.rupeesPerCoin) * (1 + p.coinBonus))} coins` : "–"} />
-        <Stat label="Agency bonus" value={rupees(salary * p.agencyShare)} />
+        <Stat label="Agency bonus" value={dollars(p, salary * p.agencyShare)} />
         <p className="col-span-2 text-sm text-muted">
           {extra > 0 && `${num(extra)} diamonds above the level ${lv!.level} target are not paid. `}
           {next

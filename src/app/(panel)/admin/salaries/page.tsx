@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Card, first, Flash, fmt, ghost, Hidden, Pill } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
+import { usd } from "@/lib/money";
 import { paySalaries } from "../../../actions";
 
 type Person = { userId: string; displayName: string | null; publicId: number };
@@ -17,7 +18,6 @@ type Sheet = {
 };
 const ROLE = { BD: "BD · 3%", ADMIN: "Admin · 2%", SUPER_ADMIN: "Super Admin · 1%" };
 
-const rs = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const hrs = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
 // The month before the current India month, as YYYY-MM.
 function lastMonth() {
@@ -33,6 +33,7 @@ const shift = (month: string, by: number) => {
 // Review a finished month's host salaries and owner bonuses, then pay them once.
 export default async function Salaries({ searchParams }: PageProps<"/admin/salaries">) {
   const me = await requireMe();
+  const rs = (paise: number) => usd(paise, me.coinsPerDollar);
   if (!can(me, "salaries.pay")) redirect("/dashboard");
   const sp = await searchParams;
   const month = /^\d{4}-\d{2}$/.test(first(sp.month)) ? first(sp.month) : lastMonth();
@@ -47,7 +48,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
         <div>
           <h1 className="text-2xl font-extrabold">Salaries · {month}</h1>
           <p className="mt-1 text-sm text-muted">
-            Each host gets their level&apos;s salary minus what they converted early (₹0.005 a diamond), as cash, or as coins +20% if they chose coins in the app. Owners get 10% of their hosts&apos; full salaries as cash. The owner&apos;s BD, Admin and Super Admin get 3%, 2% and 1% of the gift price of what those hosts earned, as cash. The rest of each pool lapses.
+            Each host gets their level&apos;s salary minus what they converted early ({rs(500)} per 1,000 diamonds), as cash, or as coins +20% if they chose coins in the app. Owners get 10% of their hosts&apos; full salaries as cash. The owner&apos;s BD, Admin and Super Admin get 3%, 2% and 1% of the gift price of what those hosts earned, as cash. The rest of each pool lapses.
           </p>
         </div>
         <nav className="flex gap-2" aria-label="Month">

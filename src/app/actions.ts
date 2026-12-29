@@ -2,7 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, getMe } from "@/lib/api";
+import { usd } from "@/lib/money";
 import type { Part, Prize } from "@/lib/rewards";
 import { ACCESS, REFRESH, setTokens, type Tokens } from "@/lib/session";
 
@@ -220,6 +221,27 @@ export async function deleteVTag(f: FormData) {
   });
 }
 
+// Countries (admin panel > Countries).
+const COUNTRIES_PAGE = "/admin/countries";
+export async function createCountry(f: FormData) {
+  await run(COUNTRIES_PAGE, async () => {
+    await api("POST", "/admin/countries", { name: str(f, "name"), code: str(f, "code"), idPrefix: Number(str(f, "idPrefix")) });
+    return `${str(f, "name")} added`;
+  });
+}
+export async function updateCountry(f: FormData) {
+  await run(COUNTRIES_PAGE, async () => {
+    await api("PATCH", `/admin/countries/${encodeURIComponent(str(f, "code"))}`, { ...(f.has("name") && { name: str(f, "name") }), ...(f.has("enabled") && { enabled: str(f, "enabled") === "true" }) });
+    return "Saved";
+  });
+}
+export async function setUserCountry(f: FormData) {
+  await run(backTo(f, "/admin"), async () => {
+    await api("POST", `/admin/users/${str(f, "userId")}/country`, { country: str(f, "country") });
+    return "Country changed";
+  });
+}
+
 // Staff only. Empty officialId gives them a regular 9-digit ID again.
 export async function setOfficialId(f: FormData) {
   const raw = str(f, "officialId");
@@ -272,8 +294,9 @@ export async function decideSeller(f: FormData) {
 
 export async function mintCoins(f: FormData) {
   await run(backTo(f, "/admin/sellers"), async () => {
+    const me = await getMe();
     const r = await api<{ balance: number; rupees: number }>("POST", `/admin/coin-sellers/${str(f, "userId")}/mint`, { amount: amount(f), idempotencyKey: str(f, "key") });
-    return `Added ${fmt(amount(f))} coins (seller pays ₹${r.rupees.toLocaleString("en-IN")} upfront). Seller wallet: ${fmt(r.balance)}`;
+    return `Added ${fmt(amount(f))} coins (seller pays ${usd(r.rupees * 100, me?.coinsPerDollar)} upfront). Seller wallet: ${fmt(r.balance)}`;
   });
 }
 

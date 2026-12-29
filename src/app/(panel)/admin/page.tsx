@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { button, Card, danger, first, Flash, fmt, ghost, Hidden, IdemKey, input, Pill, Section, sm, textarea } from "@/components/ui";
 import { VTagMark } from "@/components/VTagMark";
 import { api, can, requireMe, type StaffRole } from "@/lib/api";
-import { banUser, decideSeller, deductFromUser, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setVTags, unbanUser } from "../../actions";
+import type { Country } from "./countries/page";
+import { banUser, decideSeller, deductFromUser, mintCoins, setOfficialId, setSongUploader, setSpecialId, setStaffRole, setUserCountry, setVTags, unbanUser } from "../../actions";
 
 type AdminUser = {
   userId: string;
@@ -17,6 +18,7 @@ type AdminUser = {
   badges: Owned[];
   items: Owned[]; // kind: "frame", "chat bubble", …
   songUploader: boolean;
+  country?: string | null;
   staffRole: StaffRole | null;
   vTags?: string[];
   status: string;
@@ -55,6 +57,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
   const owner = me.staffRole === "OWNER";
   const vTags = can(me, "users.vTag") ? (await api<{ vTags: { key: string; label: string; color: string }[] }>("GET", "/admin/v-tags")).vTags : [];
   const roles = can(me, "roles.assign") ? (await api<{ roles: Role[] }>("GET", "/admin/roles")).roles : null;
+  const countries = (await api<{ countries: Country[] }>("GET", "/admin/countries").catch(() => ({ countries: [] }))).countries;
   const roleName = (id: string) => roles?.find((r) => r.id === id)?.name ?? id;
 
   return (
@@ -100,6 +103,23 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin">) 
               <dl className="mb-6 grid gap-x-8 gap-y-3 rounded-2xl bg-bg p-4 text-sm sm:grid-cols-2">
                 <Info label="Phone"><span className="font-mono">{u.phone ?? "—"}</span></Info>
                 <Info label="Email">{u.email ?? (u.googleLinked ? "Google linked (shows after their next Google sign-in)" : "— (no Google account)")}</Info>
+                <Info label="Country">
+                  {can(me, "features.manage") && countries.length ? (
+                    <form action={setUserCountry} className="flex gap-2">
+                      <Hidden name="userId" value={u.userId} />
+                      <Hidden name="back" value={back} />
+                      <select name="country" required defaultValue={u.country ?? ""} aria-label="Country" className={input}>
+                        {!u.country && <option value="">Not chosen yet</option>}
+                        {countries.filter((c) => c.enabled || c.code === u.country).map((c) => (
+                          <option key={c.code} value={c.code}>{c.name}</option>
+                        ))}
+                      </select>
+                      <button className={`${ghost} ${sm}`}>Save</button>
+                    </form>
+                  ) : (
+                    countries.find((c) => c.code === u.country)?.name ?? "Not chosen yet"
+                  )}
+                </Info>
                 <Info label="Badges">{u.badges.length ? u.badges.map((b) => `${b.name}${b.expiresAt ? ` (until ${when(b.expiresAt)})` : ""}`).join(", ") : "—"}</Info>
                 <Info label="Items">{u.items.length ? u.items.map((i) => `${i.name} ${i.kind}${i.expiresAt ? ` (until ${when(i.expiresAt)})` : ""}`).join(", ") : "—"}</Info>
               </dl>

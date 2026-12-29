@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Card, fmt } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
+import { usd } from "@/lib/money";
 
 type Day = { day: string; newUsers: number; activeUsers: number; googleRupees: number; sellerRupees: number };
 type Data = {
@@ -24,12 +25,12 @@ type Data = {
 
 export const dynamic = "force-dynamic";
 
-const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 // Users, activity and money in at a glance, then the last 30 India days. Live numbers on every visit.
 export default async function Analytics() {
   const me = await requireMe();
+  const money = (rupees: number) => usd(rupees * 100, me.coinsPerDollar);
   if (!can(me, "analytics.view")) redirect("/dashboard");
   const d = await api<Data>("GET", "/admin/analytics");
 
@@ -55,17 +56,17 @@ export default async function Analytics() {
       </Card>
 
       <Card title="Money in">
-        <Periods rows={[["Google Play", d.googleToday, d.google7d, d.google30d]]} format={rupees} />
+        <Periods rows={[["Google Play", d.googleToday, d.google7d, d.google30d]]} format={money} />
         <p className="mt-3 text-sm text-muted">
-          Coin sellers paid {rupees(d.seller30d)} for coins in the last 30 days (₹8.50 per 1,000, upfront). Users sent {fmt(d.giftCoins30d)} coins in gifts.
+          Coin sellers paid {money(d.seller30d)} for coins in the last 30 days ({money(8.5)} per 1,000, upfront). Users sent {fmt(d.giftCoins30d)} coins in gifts.
         </p>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Chart title="New sign-ups per day" days={d.days} pick={(x) => x.newUsers} format={fmt} />
         <Chart title="People in rooms per day" days={d.days} pick={(x) => x.activeUsers} format={fmt} />
-        <Chart title="Google Play per day" days={d.days} pick={(x) => x.googleRupees} format={rupees} />
-        <Chart title="Coin seller payments per day" days={d.days} pick={(x) => x.sellerRupees} format={rupees} />
+        <Chart title="Google Play per day" days={d.days} pick={(x) => x.googleRupees} format={money} />
+        <Chart title="Coin seller payments per day" days={d.days} pick={(x) => x.sellerRupees} format={money} />
       </div>
 
       <details className="rounded-3xl border border-line bg-surface shadow-[0_10px_30px_-18px_rgb(76_29_149/0.35)] p-4">
@@ -87,8 +88,8 @@ export default async function Analytics() {
                   <td className="py-1.5 text-left">{dayLabel(x.day)}</td>
                   <td>{fmt(x.newUsers)}</td>
                   <td>{fmt(x.activeUsers)}</td>
-                  <td>{rupees(x.googleRupees)}</td>
-                  <td>{rupees(x.sellerRupees)}</td>
+                  <td>{money(x.googleRupees)}</td>
+                  <td>{money(x.sellerRupees)}</td>
                 </tr>
               ))}
             </tbody>

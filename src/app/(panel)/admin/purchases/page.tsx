@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Card, first, fmt, ghost, input, ist, Pill } from "@/components/ui";
 import { api, ApiError, can, requireMe } from "@/lib/api";
+import { usd } from "@/lib/money";
 
 type Row = { at: string; userId: string; publicId: number; displayName: string | null; packageId: string; coins: number; rupees: number; source: string; orderId: string | null; sellerPublicId: number | null; sellerName: string | null };
 type Data = { rows: Row[]; nextBefore: string | null; totals: { count: number; rupees: number; buyers: number } };
@@ -14,12 +15,12 @@ const SOURCE_LABEL: Record<string, { text: string; tone: "success" | "muted" | "
   DEV: { text: "Dev", tone: "muted" },
 };
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 // Who bought coins: every successful purchase, newest first. Google Play rows show Google's order number (GPA.…),
 // the same one Play Console shows under Order management, so a refund request can be matched to the user.
 export default async function Purchases({ searchParams }: PageProps<"/admin/purchases">) {
   const me = await requireMe();
+  const money = (rupees: number) => usd(rupees * 100, me.coinsPerDollar);
   if (!can(me, "purchases.view")) redirect("/dashboard");
   const sp = await searchParams;
   const src = first(sp.source);
@@ -84,7 +85,7 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
         <>
           <section className="grid gap-3 sm:grid-cols-3" aria-label="Totals for the filters above">
             <Total label="Purchases" value={fmt(data.totals.count)} />
-            <Total label="Amount" value={rupees(data.totals.rupees)} />
+            <Total label="Amount" value={money(data.totals.rupees)} />
             <Total label="Buyers" value={fmt(data.totals.buyers)} />
           </section>
 
@@ -118,7 +119,7 @@ export default async function Purchases({ searchParams }: PageProps<"/admin/purc
                           </td>
                           <td className="py-2 pr-4 font-mono text-xs whitespace-nowrap">{r.packageId}</td>
                           <td className="py-2 pr-4 text-right">{fmt(r.coins)}</td>
-                          <td className="py-2 pr-4 text-right font-semibold">{rupees(r.rupees)}</td>
+                          <td className="py-2 pr-4 text-right font-semibold">{money(r.rupees)}</td>
                           <td className="py-2 pr-4 whitespace-nowrap"><Pill tone={s.tone}>{s.text}</Pill></td>
                           <td className="py-2 pr-4 whitespace-nowrap">
                             {r.sellerPublicId ? (

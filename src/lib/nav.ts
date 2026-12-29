@@ -26,6 +26,7 @@ export const MENUS = [
   { group: "App content", href: "/admin/checkin", label: "New user check-in", icon: "gift", perm: "events.manage" },
   { group: "App content", href: "/admin/level-badges", label: "Level badges", icon: "crown", perm: "items.manage" },
   { group: "App content", href: "/admin/splash", label: "Splash screens", icon: "megaphone", perm: "splash.manage" },
+  { group: "App content", href: "/admin/countries", label: "Countries", icon: "toggle", perm: "features.manage" },
   { group: "App content", href: "/admin/features", label: "Feature switches", icon: "toggle", perm: "features.manage" },
   { group: "Money", href: "/admin/game-profit", label: "Game profit", icon: "wallet", perm: "games.profit" },
   { group: "Money", href: "/admin/purchases", label: "Purchases", icon: "wallet", perm: "purchases.view" },
