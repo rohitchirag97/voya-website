@@ -40,7 +40,7 @@ async function run(back: string, fn: () => Promise<string>, next?: () => string)
 
 // API messages written for people pass through; technical ones (validation dumps, bare codes) get a plain sentence.
 const FRIENDLY: Record<string, string> = {
-  VALIDATION_ERROR: "Please check what you entered. Amounts must be whole numbers of at least 1.",
+  VALIDATION_ERROR: "Please check what you entered. Numbers must be whole and at least 1.",
   AMOUNT_TOO_LARGE: "That’s more coins than a wallet can hold (about 214 crore). Use a smaller amount.",
   USER_NOT_FOUND: "We couldn’t find that user. Check the ID or name and try again.",
   CANNOT_BAN_STAFF: "Staff can’t be banned. Remove their staff role first.",
@@ -49,7 +49,23 @@ const FRIENDLY: Record<string, string> = {
   RATE_LIMITED: "Too many attempts in a short time. Wait a minute and try again.",
   INTERNAL: "Something went wrong on our side. Nothing was changed. Please try again.",
 };
-const friendly = (e: ApiError) => FRIENDLY[e.code] ?? (e.message === e.code || /^[A-Z_]+$/.test(e.message) ? "That didn’t work. Please try again." : e.message);
+// A field check that failed: name the field (zod's "→ at durationMs") instead of a generic line.
+const FIELD_NAMES: Record<string, string> = {
+  durationMs: "Length in minutes must be between 10 seconds and 30 minutes (e.g. 3.5)",
+  title: "Title is needed, up to 80 characters",
+  artist: "Artist can be up to 80 characters",
+  lyrics: "Lyrics are too long",
+  genres: "Pick up to 5 genres from the list",
+  voice: "Pick the voice from the list",
+};
+function friendly(e: ApiError) {
+  if (e.code === "VALIDATION_ERROR") {
+    if (!e.message.startsWith("✖") && e.message !== e.code) return e.message; // already written for people
+    const field = /→ at (\w+)/.exec(e.message)?.[1];
+    if (field && FIELD_NAMES[field]) return `Please check what you entered. ${FIELD_NAMES[field]}.`;
+  }
+  return FRIENDLY[e.code] ?? (e.message === e.code || /^[A-Z_]+$/.test(e.message) ? "That didn’t work. Please try again." : e.message);
+}
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
