@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { button, Card, Flash, ghost } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { setFreeSongsSwitch, setGameLevelLockSwitch, setGamesSwitch, setSongApprovalSwitch } from "../../../actions";
+import { setFreeSongsSwitch, setGameLevelLockSwitch, setGamesSwitch, setLiveSwitch, setSongApprovalSwitch } from "../../../actions";
 
 // Feature switches: features that ship hidden and are turned on here when the time comes. Needs the Feature switches
 // switch (the owner has it).
@@ -9,7 +9,7 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
   const me = await requireMe();
   if (!can(me, "features.manage")) redirect("/dashboard");
   const sp = await searchParams;
-  const { games, gameLevelLock, freeSongUpload, songAutoApprove } = await api<{ games: boolean; gameLevelLock: boolean; freeSongUpload: boolean; songAutoApprove: boolean }>("GET", "/admin/features");
+  const { live, games, gameLevelLock, freeSongUpload, songAutoApprove } = await api<{ live: boolean; games: boolean; gameLevelLock: boolean; freeSongUpload: boolean; songAutoApprove: boolean }>("GET", "/admin/features");
 
   return (
     <>
@@ -18,6 +18,28 @@ export default async function Features({ searchParams }: PageProps<"/admin/featu
         <p className="mt-1 text-sm text-muted">Turn features on or off for everyone. A change reaches open apps right away.</p>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
+
+      <Card title="Live streaming" hint="Video live streams only. Voice rooms are not affected.">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold">
+              Status: <span className={live ? "text-success" : "text-muted"}>{live ? "On" : "Off"}</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {live
+                ? "Everyone can go live. Turning it off ends every running stream at once."
+                : "Nobody can go live or watch. Turn it on when the issues are solved."}
+            </p>
+            {new Date() < new Date("2027-01-01T00:00:00+05:30") ? (
+              <p className="mt-1 text-sm text-muted">Closes by itself on 1 January 2027 at 12:00 AM India time, whatever is set here before then.</p>
+            ) : null}
+          </div>
+          <form action={setLiveSwitch}>
+            <input type="hidden" name="enabled" value={live ? "false" : "true"} />
+            <button className={live ? ghost : button}>{live ? "Turn live off" : "Turn live on"}</button>
+          </form>
+        </div>
+      </Card>
 
       <Card title="Games" hint="Greedy Jungle, Greedy Galaxy, Rocket, Lucky Slots and Roulette, all together.">
         <div className="flex flex-wrap items-center justify-between gap-4">

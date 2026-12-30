@@ -763,6 +763,14 @@ export async function saveFlyingMessage(f: FormData) {
   });
 }
 
+export async function setLiveSwitch(f: FormData) {
+  const enabled = str(f, "enabled") === "true";
+  await run("/admin/features", async () => {
+    await api("POST", "/admin/features/live", { enabled });
+    return enabled ? "Live streaming is on. Everyone can go live now." : "Live streaming is off. Running streams were ended.";
+  });
+}
+
 export async function setGamesSwitch(f: FormData) {
   const enabled = str(f, "enabled") === "true";
   await run("/admin/features", async () => {
