@@ -51,6 +51,14 @@ export function readTime(s: string): number | null {
 export const serializeLrc = ({ tags, lines }: Lrc) =>
   [...tags, ...lines.map((l) => (l.t === null ? l.text : `[${formatTime(l.t)}]${l.text}`))].join("\n") + "\n";
 
+// Who sings a line, kept as the mark the app colours it by: [A] female (pink), [B] male (blue), [AB] both (gold).
+const PART = /^\s*\[(AB|A|B)\]/;
+export const singers = (text: string) => {
+  const p = PART.exec(text)?.[1] ?? "";
+  return { male: p.includes("B"), female: p.includes("A"), words: text.replace(PART, "") };
+};
+export const withSingers = (words: string, male: boolean, female: boolean) => (male || female ? `[${female ? "A" : ""}${male ? "B" : ""}]${words}` : words);
+
 // What to fix before saving: the app needs at least two timed lines, in order.
 export function lrcProblems(lines: LrcLine[]) {
   const timed = lines.filter((l) => l.t !== null);

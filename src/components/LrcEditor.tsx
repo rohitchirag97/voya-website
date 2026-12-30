@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatTime, lrcProblems, parseLrc, readTime, serializeLrc, type Lrc } from "@/lib/lrc";
+import { formatTime, lrcProblems, parseLrc, readTime, serializeLrc, singers, withSingers, type Lrc } from "@/lib/lrc";
 import { button, ghost, input, sm } from "./ui";
 
 // Synced lyrics, made or fixed by hand: load an .lrc file or paste lyrics, then set each line's time while the backing
@@ -12,6 +12,7 @@ import { button, ghost, input, sm } from "./ui";
 // up as in the app.
 type Which = "track" | "original";
 const SPEEDS = [0.5, 0.75, 1];
+const rowTint = (male: boolean, female: boolean) => (male && female ? "border-gold/50 bg-gold/5" : male ? "border-blue-300 bg-blue-500/10" : female ? "border-red-300 bg-red-500/10" : "border-line");
 export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string; trackUrl?: string; originalUrl?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -245,7 +246,7 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
               ) : (
                 <>
                   <button type="button" className={`${button} min-w-0 flex-1 justify-start`} onClick={mark}>
-                    <span className="truncate">Mark line {syncAt + 1}: {lines[syncAt]?.text || "(empty line)"}</span>
+                    <span className="truncate">Mark line {syncAt + 1}: {singers(lines[syncAt]?.text ?? "").words || "(empty line)"}</span>
                   </button>
                   <button type="button" className={ghost} onClick={() => (setSyncAt(null), audio.current?.pause())}>
                     Stop
@@ -255,11 +256,14 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
             </div>
           )}
           {!lines.length && <p className="text-sm text-muted">No lines yet. Load an .lrc file, or paste the lyrics in Text.</p>}
+          {lines.length > 0 && <p className="text-xs text-muted">Duet? Tick who sings each line: Male shows blue in the app, Female pink, both gold. Leave both empty for a normal song.</p>}
           <ol className="flex flex-col gap-1.5">
-            {lines.map((l, i) => (
+            {lines.map((l, i) => {
+              const { male, female, words } = singers(l.text);
+              return (
               <li
                 key={i}
-                className={`flex flex-wrap items-center gap-1.5 rounded-xl border p-1.5 ${i === syncAt ? "border-primary bg-primary/5" : i === playing ? "border-gold bg-gold/10" : "border-line"}`}
+                className={`flex flex-wrap items-center gap-1.5 rounded-xl border p-1.5 ${i === syncAt ? "border-primary bg-primary/5" : i === playing ? "border-gold bg-gold/10" : rowTint(male, female)}`}
               >
                 <span className="w-6 text-right text-xs text-muted">{i + 1}</span>
                 <input
@@ -275,7 +279,20 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
                   }}
                   className={`${input} h-8! w-24! px-2! font-mono text-xs`}
                 />
-                <input value={l.text} onChange={(e) => setLine(i, { text: e.target.value })} aria-label={`Words of line ${i + 1}`} className={`${input} h-8! min-w-40 flex-1 px-2! text-sm`} />
+                <input
+                  value={words}
+                  onChange={(e) => setLine(i, { text: withSingers(e.target.value, male, female) })}
+                  aria-label={`Words of line ${i + 1}`}
+                  className={`${input} h-8! min-w-40 flex-1 px-2! text-sm`}
+                />
+                <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 px-2 text-xs font-semibold text-white">
+                  <input type="checkbox" checked={male} onChange={(e) => setLine(i, { text: withSingers(words, e.target.checked, female) })} aria-label={`Line ${i + 1}: male`} className="size-4 accent-blue-400" />
+                  Male
+                </label>
+                <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-red-600 px-2 text-xs font-semibold text-white">
+                  <input type="checkbox" checked={female} onChange={(e) => setLine(i, { text: withSingers(words, male, e.target.checked) })} aria-label={`Line ${i + 1}: female`} className="size-4 accent-red-400" />
+                  Female
+                </label>
                 <span className="flex gap-1">
                   {src && (
                     <button type="button" className={`${ghost} ${sm}`} title="Set to the song's current time" onClick={() => setLine(i, { t: at() })}>
@@ -310,7 +327,8 @@ export function LrcEditor({ initial, trackUrl, originalUrl }: { initial?: string
                   </button>
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ol>
           <button type="button" className={`${ghost} ${sm} self-start`} onClick={() => update({ ...lrc, lines: [...lines, { t: null, text: "" }] })}>
             + Add a line
@@ -339,11 +357,15 @@ function Preview({ lines, playing, hasAudio }: { lines: Lrc["lines"]; playing: n
       {!timed.length ? (
         <p className="text-sm text-white/60">Give the lines times first, then play the song here to check them.</p>
       ) : (
-        show.map(({ d, line }) => (
-          <p key={d} className={d === 0 && k >= 0 ? "text-xl font-extrabold text-[#FFC94D]" : `text-sm font-semibold ${Math.abs(d) === 1 ? "text-white/75" : "text-white/40"}`}>
-            {line ? line.text || "♪" : "\u00a0"}
+        show.map(({ d, line }) => {
+          const { male, female, words } = singers(line?.text ?? "");
+          const lit = male === female ? "text-[#FFC94D]" : male ? "text-[#5CC8FF]" : "text-[#FF7AB6]"; // the app's part colours
+          return (
+          <p key={d} className={d === 0 && k >= 0 ? `text-xl font-extrabold ${lit}` : `text-sm font-semibold ${Math.abs(d) === 1 ? "text-white/75" : "text-white/40"}`}>
+            {line ? words || "♪" : "\u00a0"}
           </p>
-        ))
+          );
+        })
       )}
       {timed.length > 0 && !hasAudio && <p className="mt-2 text-xs text-white/50">Pick the backing track above to play along.</p>}
     </div>
