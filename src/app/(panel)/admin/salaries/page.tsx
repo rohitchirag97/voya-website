@@ -129,7 +129,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
         )}
       </Card>
 
-      <Card title="Team commission" hint="The first BD, Admin and Super Admin above each agency owner: a share of the gift price of what that agency's hosts earned. Coin sellers never count.">
+      <Card title="Team commission" hint="The first BD, Admin and Super Admin above each agency owner: a share of the gift price of what that agency's hosts earned. Coin sellers never count, and from January 2027 neither do room rewards.">
         {s.team?.length ? (
           <ul className="divide-y divide-line text-sm">
             {s.team.map((m) => (
