@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Card, first, Flash, fmt, ghost, Hidden, Pill } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { inr, usd } from "@/lib/money";
+import { inr, usd, usdInr } from "@/lib/money";
 import { paySalaries } from "../../../actions";
 
 type Person = { userId: string; displayName: string | null; publicId: number };
@@ -35,7 +35,8 @@ const shift = (month: string, by: number) => {
 // Review a finished month's host salaries and owner bonuses, then pay them once.
 export default async function Salaries({ searchParams }: PageProps<"/admin/salaries">) {
   const me = await requireMe();
-  const rs = (paise: number) => usd(paise, me.coinsPerDollar);
+  const rs = (paise: number) => usd(paise, me.coinsPerDollar); // where the rupees have their own column
+  const both = (paise: number) => usdInr(paise, me.coinsPerDollar);
   if (!can(me, "salaries.pay")) redirect("/dashboard");
   const sp = await searchParams;
   const month = /^\d{4}-\d{2}$/.test(first(sp.month)) ? first(sp.month) : lastMonth();
@@ -51,7 +52,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
         <div>
           <h1 className="text-2xl font-extrabold">Salaries · {month}</h1>
           <p className="mt-1 text-sm text-muted">
-            Each host gets their level&apos;s salary minus what they converted early ({rs(500)} per 1,000 diamonds), as cash, or as coins +{rate.coins}% if they chose coins in the app. Owners get 10% of their hosts&apos; full salaries as cash. The owner&apos;s BD, Admin and Super Admin get {rate.BD}%, {rate.ADMIN}% and {rate.SUPER_ADMIN}% of the gift price of what those hosts earned, as cash. The rest of each pool lapses.
+            Each host gets their level&apos;s salary minus what they converted early ({both(500)} per 1,000 diamonds), as cash, or as coins +{rate.coins}% if they chose coins in the app. Owners get 10% of their hosts&apos; full salaries as cash. The owner&apos;s BD, Admin and Super Admin get {rate.BD}%, {rate.ADMIN}% and {rate.SUPER_ADMIN}% of the gift price of what those hosts earned, as cash. The rest of each pool lapses.
           </p>
         </div>
         <nav className="flex gap-2" aria-label="Month">
@@ -95,8 +96,8 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
                     <td className="px-5 py-2.5">{h.level || "–"}{h.sheet === "LIVE" ? <span className="text-muted"> · live</span> : null}</td>
                     <td className="px-5 py-2.5">{fmt(h.diamonds)}</td>
                     <td className="px-5 py-2.5">{hrs(h.micMinutes)}{h.sheet === "LIVE" ? <span className="text-muted"> · {h.validDays} days</span> : null}</td>
-                    <td className="px-5 py-2.5">{rs(h.grossPaise)}</td>
-                    <td className="px-5 py-2.5">{h.converted ? `−${rs(h.converted * 0.5)}` : "–"}</td>
+                    <td className="px-5 py-2.5">{both(h.grossPaise)}</td>
+                    <td className="px-5 py-2.5">{h.converted ? `−${both(h.converted * 0.5)}` : "–"}</td>
                     <td className="px-5 py-2.5 font-semibold">{h.paidIn === "NONE" ? "–" : h.paidIn === "COINS" ? `${fmt(h.coins)} coins` : rs(h.payPaise)}</td>
                     <td className="px-5 py-2.5 font-semibold">{h.paidIn === "CASH" ? inr(h.payPaise) : "–"}</td>
                     <td className="px-5 py-2.5">{h.paid && <Pill tone="success">paid</Pill>}</td>
@@ -135,7 +136,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
             {s.team.map((m) => (
               <li key={`${m.role}-${m.user.userId}-${m.agency.agencyId}`} className="flex flex-wrap items-center gap-3 py-2.5">
                 <span className="flex-1"><b>{m.user.displayName}</b> · {ROLE[m.role]} · {rate[m.role]}% · from {m.agency.name} <span className="font-mono text-muted">#{m.agency.code}</span></span>
-                <span className="text-muted">on {rs(m.giftPaise)} of gifts</span>
+                <span className="text-muted">on {both(m.giftPaise)} of gifts</span>
                 <b className="w-20 text-right tabular-nums">{rs(m.payPaise)}</b>
                 <b className="w-24 text-right tabular-nums">{inr(m.payPaise)}</b>
                 {m.paid && <Pill tone="success">paid</Pill>}

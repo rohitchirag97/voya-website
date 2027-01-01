@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Card, fmt } from "@/components/ui";
 import { api, can, requireMe } from "@/lib/api";
-import { usd } from "@/lib/money";
+import { usdInr } from "@/lib/money";
 
 type Day = { day: string; newUsers: number; activeUsers: number; googleRupees: number; sellerRupees: number };
 type Data = {
@@ -30,7 +30,7 @@ const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("e
 // Users, activity and money in at a glance, then the last 30 India days. Live numbers on every visit.
 export default async function Analytics() {
   const me = await requireMe();
-  const money = (rupees: number) => usd(rupees * 100, me.coinsPerDollar);
+  const money = (rupees: number) => usdInr(rupees * 100, me.coinsPerDollar);
   if (!can(me, "analytics.view")) redirect("/dashboard");
   const d = await api<Data>("GET", "/admin/analytics");
 
@@ -58,7 +58,7 @@ export default async function Analytics() {
       <Card title="Money in">
         <Periods rows={[["Google Play", d.googleToday, d.google7d, d.google30d]]} format={money} />
         <p className="mt-3 text-sm text-muted">
-          Coin sellers paid {money(d.seller30d)} for coins in the last 30 days ({money(8.5)} per 1,000, upfront). Users sent {fmt(d.giftCoins30d)} coins in gifts.
+          Coin sellers paid {money(d.seller30d)} for coins in the last 30 days (upfront, at 103.5 or 108 coins per ₹1 since January 2027). Users sent {fmt(d.giftCoins30d)} coins in gifts.
         </p>
       </Card>
 
@@ -139,7 +139,8 @@ function Periods({ rows, format }: { rows: [string, number, number, number][]; f
 // One measure per chart (never two scales on one axis): thin bars rounded at the top, a 2px gap between them,
 // a light grid at the top value and half way, and the exact number on hover or focus.
 function Chart({ title, days, pick, format }: { title: string; days: Day[]; pick: (d: Day) => number; format: (n: number) => string }) {
-  const W = 600, H = 180, left = 52, bottom = 22, top = 8;
+  const [W, H, left] = [600, 180, format(0).includes("(") ? 84 : 52]; // money labels are wider
+  const bottom = 22, top = 8;
   const values = days.map(pick);
   const max = Math.max(...values, 1);
   const slot = (W - left) / days.length;
@@ -156,7 +157,10 @@ function Chart({ title, days, pick, format }: { title: string; days: Day[]; pick
         {[max, max / 2].map((g) => (
           <g key={g}>
             <line x1={left} x2={W} y1={y(g)} y2={y(g)} stroke="var(--border)" strokeWidth="1" />
-            <text x={left - 8} y={y(g) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">{format(g)}</text>
+            <text y={y(g) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
+              {/* "$5.35 (₹500)": the rupees on a second line */}
+              {format(g).split(" ").map((t, i) => <tspan key={i} x={left - 8} dy={i * 12}>{t}</tspan>)}
+            </text>
           </g>
         ))}
         <line x1={left} x2={W} y1={H - bottom} y2={H - bottom} stroke="var(--muted)" strokeWidth="1" />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { button, Card, first, fmt, ghost, input, ist, Pill } from "@/components/ui";
 import { api, ApiError, can, requireMe } from "@/lib/api";
-import { usd } from "@/lib/money";
+import { usdInr } from "@/lib/money";
 
 type Row = { at: string; userId: string; publicId: number; displayName: string | null; packageId: string; coins: number; rupees: number; source: string; orderId: string | null; sellerPublicId: number | null; sellerName: string | null };
 type Data = { rows: Row[]; nextBefore: string | null; totals: { count: number; rupees: number; buyers: number } };
@@ -20,7 +20,7 @@ const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 // the same one Play Console shows under Order management, so a refund request can be matched to the user.
 export default async function Purchases({ searchParams }: PageProps<"/admin/purchases">) {
   const me = await requireMe();
-  const money = (rupees: number) => usd(rupees * 100, me.coinsPerDollar);
+  const money = (rupees: number) => usdInr(rupees * 100, me.coinsPerDollar);
   if (!can(me, "purchases.view")) redirect("/dashboard");
   const sp = await searchParams;
   const src = first(sp.source);

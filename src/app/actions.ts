@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError, getMe } from "@/lib/api";
-import { usd } from "@/lib/money";
+import { usdInr } from "@/lib/money";
 import type { Part, Prize } from "@/lib/rewards";
 import { ACCESS, REFRESH, setTokens, type Tokens } from "@/lib/session";
 
@@ -296,7 +296,7 @@ export async function mintCoins(f: FormData) {
   await run(backTo(f, "/admin/sellers"), async () => {
     const me = await getMe();
     const r = await api<{ balance: number; rupees: number }>("POST", `/admin/coin-sellers/${str(f, "userId")}/mint`, { amount: amount(f), idempotencyKey: str(f, "key") });
-    return `Added ${fmt(amount(f))} coins (seller pays ${usd(r.rupees * 100, me?.coinsPerDollar)} upfront). Seller wallet: ${fmt(r.balance)}`;
+    return `Added ${fmt(amount(f))} coins (seller pays ${usdInr(r.rupees * 100, me?.coinsPerDollar)} upfront). Seller wallet: ${fmt(r.balance)}`;
   });
 }
 
