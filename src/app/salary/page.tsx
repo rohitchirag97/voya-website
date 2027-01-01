@@ -50,7 +50,7 @@ export default async function Salary() {
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl font-extrabold">Salary levels: audio agencies</h2>
         <p className="max-w-2xl text-muted">
-          A host reaches a level when both targets are met in the same month, and is paid that level&apos;s fixed salary. Diamonds earned above the level&apos;s target are not paid
+          A host reaches a level with its diamonds and is paid that level&apos;s fixed salary. If the level&apos;s mic hours aren&apos;t completed in the same month, {Math.round(p.mic.missedShare * 100)}% of the salary is paid. Diamonds earned above the level&apos;s target are not paid
           until the next level is reached.
         </p>
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
@@ -131,13 +131,13 @@ export default async function Salary() {
           <li>The salary month runs from the 1st to the last day of the month, India time.</li>
           <li>Each level pays the fixed salary shown in the table.</li>
           <li>Diamonds earned above the reached level&apos;s target do not add to the salary.</li>
-          <li>The level is the highest one where both the diamond and the mic-hour targets are met.</li>
+          <li>The level is the highest one whose diamond target is met.</li>
           <li>
             Mic hours count while the host is on a seat in an audio room, muted or not. Each stay must be at least {p.mic.minSessionMinutes} minutes, and a host can take a seat
             several times a day. A day counts once its stays add up to {p.mic.minMinutesPerDay} minutes, and at most {p.mic.maxMinutesPerDay / 60} hours count each day.
           </li>
           <li>
-            Lower levels need more mic hours. A host who misses the hours for their level can&apos;t be paid for a lower level instead, unless they have that level&apos;s hours.
+            Lower levels need more mic hours. A host who doesn&apos;t complete the hours for their level is paid {Math.round(p.mic.missedShare * 100)}% of its salary.
           </li>
           {firstNoMic ? <li>Levels {firstNoMic} and above need no mic hours: gifts alone reach them.</li> : null}
           <li>Only diamonds and mic time from after the host joined the agency count.</li>

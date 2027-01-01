@@ -11,11 +11,11 @@ export function Calculator({ policy: p }: { policy: Policy }) {
   const [hours, setHours] = useState("30");
   const d = Math.max(0, Number(diamonds) || 0);
   const h = Math.max(0, Number(hours) || 0);
-  const lv = levelFor(p, d, h);
-  // Same target as the app (server standing()): the level the diamonds already reach, if only its hours are missing.
-  const byDiamonds = p.levels.findLast((l) => d >= l.diamonds)?.level ?? 0;
-  const next = p.levels.find((l) => l.level === Math.max((lv?.level ?? 0) + 1, byDiamonds));
-  const salary = lv?.salary ?? 0;
+  const lv = levelFor(p, d);
+  const short = !!lv && h < lv.hours; // the level's mic hours are missing
+  // Same target as the app (server standing()): this level in full if its hours are missing, else the next one.
+  const next = short ? lv : p.levels.find((l) => l.level === (lv?.level ?? 0) + 1);
+  const salary = (lv?.salary ?? 0) * (short ? p.mic.missedShare : 1);
   const extra = lv ? d - lv.diamonds : 0;
   const needHours = next ? Math.max(0, next.hours - h) : 0;
 
@@ -39,7 +39,7 @@ export function Calculator({ policy: p }: { policy: Policy }) {
         <p className="col-span-2 text-sm text-muted">
           {extra > 0 && `${num(extra)} diamonds above the level ${lv!.level} target are not paid. `}
           {next
-            ? `Next: level ${next.level} needs ${[next.diamonds > d && `${num(next.diamonds - d)} more diamonds`, needHours > 0 && `${needHours} more mic hours`].filter(Boolean).join(" and ")}.`
+            ? `${short ? `Mic hours not completed: ${Math.round(p.mic.missedShare * 100)}% of the salary is paid. For the full salary, level ${next.level}` : `Next: level ${next.level}`} needs ${[next.diamonds > d && `${num(next.diamonds - d)} more diamonds`, needHours > 0 && `${needHours} more mic hours`].filter(Boolean).join(" and ")}.`
             : "Top level reached."}
         </p>
       </div>
