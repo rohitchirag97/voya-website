@@ -7,9 +7,9 @@ export type Policy = {
   levels: Level[];
   mic: { minSessionMinutes: number; maxMinutesPerDay: number };
   agencyShare: number; // the owner's share of each host's salary
-  coinBonus: number; // extra on a salary taken as coins (0.2 = +20%)
+  coinBonus: number; // extra on a salary taken as coins (0.1 = +10%)
   agencyMinHosts: number; // hosts at level 1+ an agency should have each month
-  rupeesPerDiamond: number;
+  rupeesPerDiamond: number; // what an early conversion takes off the salary
   diamondSharePercent: number; // diamonds a host earns per 100 coins gifted
   rupeesPerCoin: number;
   coinsPerDollar?: number;

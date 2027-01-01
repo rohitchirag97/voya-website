@@ -18,6 +18,8 @@ export default async function Salary() {
   const agencyPct = Math.round(p.agencyShare * 100);
   const bonusPct = Math.round(p.coinBonus * 100);
   const perGift = p.diamondSharePercent; // diamonds per 100 coins
+  // Salary as a share of the gifts that reach each level's target.
+  const shares = p.levels.map((l) => Math.round((l.salary / ((l.diamonds / perGift) * 100 * p.rupeesPerCoin)) * 100));
   const firstNoMic = p.levels.find((l) => !l.hours)?.level;
 
   return (
@@ -32,7 +34,7 @@ export default async function Salary() {
         </h1>
         <p className="max-w-2xl text-muted">
           Hosts earn diamonds from every gift they receive. At the end of each month their diamonds decide their level, and each level pays a fixed salary, as cash or as
-          coins with {bonusPct}% extra. Agency owners earn {agencyPct}% of every host&apos;s salary, and room owners get 15% of the gifts sent in their room every week.
+          coins with {bonusPct}% extra. Agency owners earn {agencyPct}% of every host&apos;s salary, and room owners get 10% of the gifts sent in their room every week.
         </p>
       </header>
 
@@ -41,7 +43,7 @@ export default async function Salary() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Step big="10,000 coins" small="gifted to a host" />
           <Step big={`${num(perGift * 100)} diamonds`} small="credited to the host instantly" />
-          <Step big={dollars(p, perGift * 100 * p.rupeesPerDiamond)} small={`salary value (1,000 diamonds = ${dollars(p, 1000 * p.rupeesPerDiamond)})`} />
+          <Step big={`${Math.min(...shares)}–${Math.max(...shares)}%`} small="of the gift value is the host's salary at each level's target" />
         </div>
       </section>
 
@@ -127,7 +129,7 @@ export default async function Salary() {
         <h2 className="text-2xl font-extrabold">Rules</h2>
         <ul className="flex max-w-2xl list-disc flex-col gap-2 pl-5 marker:text-primary">
           <li>The salary month runs from the 1st to the last day of the month, India time.</li>
-          <li>Each level pays a fixed salary: the level&apos;s diamond target at {dollars(p, 1000 * p.rupeesPerDiamond)} per 1,000 diamonds.</li>
+          <li>Each level pays the fixed salary shown in the table.</li>
           <li>Diamonds earned above the reached level&apos;s target do not add to the salary.</li>
           <li>The level is the highest one where both the diamond and the mic-hour targets are met.</li>
           <li>
@@ -147,7 +149,7 @@ export default async function Salary() {
           <li>The agency owner&apos;s bonus is {agencyPct}% of each host&apos;s full level salary. It is paid by VoyaLive, not taken from the host, and always paid in cash.</li>
           <li>An agency must keep at least {p.agencyMinHosts} hosts reaching level 1 each month. Agencies below that may be reviewed by VoyaLive.</li>
           <li>A host leaves an agency only when the agency owner agrees, or after 3 months with no activity on their account.</li>
-          <li>Room owners get 15% of the coins of every gift sent in their room, added up over each week (Monday to Sunday) and paid as coins on Monday.</li>
+          <li>Room owners get 10% of the coins of every gift sent in their room (15% for gifts sent before 4 January 2027), added up over each week (Monday to Sunday) and paid as diamonds on Monday.</li>
           <li>Cash can be withdrawn to a bank account from {dollars(p, p.minWithdrawalRupees)}.</li>
           <li>Tax is deducted at source where Indian law requires it.</li>
         </ul>
