@@ -5,7 +5,7 @@ import { usd } from "./money";
 export type Level = { level: number; diamonds: number; hours: number; salary: number };
 export type Policy = {
   levels: Level[];
-  mic: { minSessionMinutes: number; maxMinutesPerDay: number };
+  mic: { minSessionMinutes: number; minMinutesPerDay: number; maxMinutesPerDay: number };
   agencyShare: number; // the owner's share of each host's salary
   coinBonus: number; // extra on a salary taken as coins (0.1 = +10%)
   agencyMinHosts: number; // hosts at level 1+ an agency should have each month

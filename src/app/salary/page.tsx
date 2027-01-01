@@ -133,8 +133,11 @@ export default async function Salary() {
           <li>Diamonds earned above the reached level&apos;s target do not add to the salary.</li>
           <li>The level is the highest one where both the diamond and the mic-hour targets are met.</li>
           <li>
-            Mic hours count while the host is on a seat in a live audio room or hosting a live stream, muted or not. A stretch shorter than {p.mic.minSessionMinutes} minutes
-            doesn&apos;t count, and at most {p.mic.maxMinutesPerDay / 60} hours count each day.
+            Mic hours count while the host is on a seat in an audio room, muted or not. Each stay must be at least {p.mic.minSessionMinutes} minutes, and a host can take a seat
+            several times a day. A day counts once its stays add up to {p.mic.minMinutesPerDay} minutes, and at most {p.mic.maxMinutesPerDay / 60} hours count each day.
+          </li>
+          <li>
+            Lower levels need more mic hours. A host who misses the hours for their level can&apos;t be paid for a lower level instead, unless they have that level&apos;s hours.
           </li>
           {firstNoMic ? <li>Levels {firstNoMic} and above need no mic hours: gifts alone reach them.</li> : null}
           <li>Only diamonds and mic time from after the host joined the agency count.</li>
