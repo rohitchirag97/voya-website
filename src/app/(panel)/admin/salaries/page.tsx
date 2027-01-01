@@ -96,7 +96,7 @@ export default async function Salaries({ searchParams }: PageProps<"/admin/salar
                     <td className="px-5 py-2.5">{fmt(h.diamonds)}</td>
                     <td className="px-5 py-2.5">{hrs(h.micMinutes)}{h.sheet === "LIVE" ? <span className="text-muted"> · {h.validDays} days</span> : null}</td>
                     <td className="px-5 py-2.5">{rs(h.grossPaise)}</td>
-                    <td className="px-5 py-2.5">{h.converted ? `−${rs(h.converted * 5)}` : "–"}</td>
+                    <td className="px-5 py-2.5">{h.converted ? `−${rs(h.converted * 0.5)}` : "–"}</td>
                     <td className="px-5 py-2.5 font-semibold">{h.paidIn === "NONE" ? "–" : h.paidIn === "COINS" ? `${fmt(h.coins)} coins` : rs(h.payPaise)}</td>
                     <td className="px-5 py-2.5 font-semibold">{h.paidIn === "CASH" ? inr(h.payPaise) : "–"}</td>
                     <td className="px-5 py-2.5">{h.paid && <Pill tone="success">paid</Pill>}</td>
