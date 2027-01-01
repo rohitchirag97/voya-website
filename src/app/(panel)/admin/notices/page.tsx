@@ -9,6 +9,7 @@ type Notice = {
   title: string;
   body: string;
   imageUrl: string | null;
+  page?: "salary" | null;
   color: string;
   startsAt: string;
   endsAt: string;
@@ -102,6 +103,12 @@ function NoticeForm({ action, submit, n }: { action: (f: FormData) => Promise<vo
         </Field>
         <Field label="Colour">
           <input name="color" type="color" defaultValue={n?.color ?? "#08C9D9"} className="h-10 w-20 cursor-pointer rounded-xl border border-line bg-surface p-1" />
+        </Field>
+        <Field label="Banner opens" hint="A designed page opens from the home banner. The inbox still shows the text.">
+          <select name="page" defaultValue={n?.page ?? ""} className={input}>
+            <option value="">This notice&apos;s text</option>
+            <option value="salary">New Year salary page</option>
+          </select>
         </Field>
         {n?.imageUrl && <Option name="removeImage" label="Remove image" hint="Use the drawn slide instead." />}
       </Section>

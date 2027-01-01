@@ -651,6 +651,7 @@ const NOTICES = "/admin/notices";
 const noticeBody = (f: FormData) => ({
   title: str(f, "title"),
   body: String(f.get("body") ?? "").trim(),
+  page: str(f, "page") || null,
   color: str(f, "color") || "#08C9D9",
   startsAt: istDate(f, "startsAt"),
   // Empty end (fine for inbox-only notices: it only stops the banner): 30 days after the start.
