@@ -88,7 +88,8 @@ export default async function Salary() {
         <h2 className="text-2xl font-extrabold">Salary levels: live agencies</h2>
         <p className="max-w-2xl text-muted">
           Hosts of a live agency are paid on this sheet. Only gifts received while live-streaming count; gifts in voice rooms become ordinary diamonds. A level needs its diamonds, live
-          hours and valid days (a day with at least {p.live.validDayMinutes / 60} hour live) in the same month. From level 5 up, only diamonds count.
+          hours and valid days (a day with at least {p.live.validDayMinutes / 60} hour live) in the same month. Live time counts only with the camera on, muted or not,
+          and each stay must be at least {p.live.minSessionMinutes} minutes. From level 5 up, only diamonds count.
         </p>
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full min-w-190 border-collapse text-right tabular-nums">
